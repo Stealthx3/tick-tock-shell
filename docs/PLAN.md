@@ -19,13 +19,13 @@ project edits this file.
 - [x] **0.10** Build and test commands in every `CLAUDE.md`; every `docs/status.md` updated
 
 ## Phase 1 — First test (M1)
-- [ ] **1.1** Menu model and its versioned data format (`tick-tock-pie-engine`, `docs/menu-model.md`)
-- [ ] **1.2** Engine: layout, hit testing by angle to the screen edge, state machine with unit tests
-- [ ] **1.3** QML renderer with a plain placeholder look
-- [ ] **1.4** Input layer: intents and the release 1 desktop rows of the matrix as data
-- [ ] **1.5** Check first: the pointer position at the moment Meta is pressed
-- [ ] **1.6** Window list pie from libtaskmanager in the nested session; version pins moved
-- [ ] **1.7** Exit check: a pie opens at the cursor on Meta and switches windows, with no KWin plugin
+- [x] **1.1** Menu model and its versioned data format (`tick-tock-pie-engine`, `docs/menu-model.md`)
+- [x] **1.2** Engine: layout, hit testing by angle to the screen edge, state machine with unit tests
+- [x] **1.3** QML renderer with a plain placeholder look
+- [x] **1.4** Input layer: intents and the release 1 desktop rows of the matrix as data
+- [x] **1.5** Check first: the pointer position at the moment Meta is pressed
+- [x] **1.6** Window list pie from libtaskmanager in the nested session; version pins moved
+- [x] **1.7** Exit check: a pie opens at the cursor on Meta and switches windows, with no KWin plugin
 
 ## Phase 2 — Licensing groundwork (M2)
 - [ ] **2.1** REUSE/SPDX headers on every file of every project, copied KDE files keeping theirs

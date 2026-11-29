@@ -24,9 +24,15 @@ What M0 contains here:
 
 `version-pins.txt` pins every component to its M0 merge commit on `main`.
 
+## Milestone M1 (first test): done
+
+Exit check, *a pie opens at the cursor on Meta and switches windows on Plasma Wayland with no KWin plugin, and the engine's state machine tests pass*: **passed** in the lab's integration build on Plasma 6.8.3 and 6.6.7 (`tick-tock-input.e2e.first-test`). Merged 2026-11-29: tick-tock-pie-engine #2 (menu model and format, layout, hit testing, state machine, placeholder renderer) and tick-tock-input #2 (intents, the desktop matrix rows as data, the first-test app and its end-to-end check). This project's `m1-pins` pins both merge commits and adds the Wayland packages the end-to-end check builds with. Both add shared interfaces, version 1, now owned by those projects: the menu format (`tick-tock-pie-engine/docs/menu-model.md`) and the matrix data (`tick-tock-input/docs/matrix-data.md`); later changes to either come here for review.
+
+Meta and the pointer position come from a KWin script (no compiled plugin): KWin 6.8 no longer reads kwinrc's `[ModifierOnlyShortcuts]`. Details in tick-tock-pie-engine's `docs/status.md`.
+
 ## Next
 
-- Merge this project's M0 pull request, then start M1 with Prompt 2 (`docs/handoff/starting-prompts.md`): the pie engine and input layer session.
+- M2 (licensing groundwork): REUSE lint already passes in every project; confirm and close it.
 - Run the Linux machine checklist below.
 
 ## Decisions at M0 (integration session; engineering only, no design)
@@ -65,6 +71,8 @@ The workstation runs Plasma 6.6.7, inside the supported range. Running Tick-Tock
 - [ ] Refusal at a real login: temporarily remove the `6.6` line from the installed `supported-plasma.conf`, log in to Tick-Tock: the message window appears and closing it returns to the login screen; `journalctl -t tick-tock-session` has the message. Restore the line.
 - [ ] Nested window on the running desktop: `scripts/nested-session.sh --data build/share` opens a window with an empty Tick-Tock desktop; closing it leaves the running desktop untouched.
 - [ ] Crash recovery: in a Tick-Tock session, `pkill plasmashell`; `plasma-plasmashell.service` restarts it with the Tick-Tock shell, not the desktop shell.
+- [ ] M1 first test on the real desktop: install, enable the KWin script `tick-tock-first-test` (System Settings, Window Management, KWin Scripts), run `tick-tock-first-test`, tap Meta: the pie of open windows opens at the pointer and a flick plus click switches windows. Note what Meta does when plasmashell's launcher also has it (open point: who owns Meta).
+- [ ] M1 with a pen and with a touch screen, if available: aim, select and the barrel button or press and hold for back.
 
 ## Interface needs
 
