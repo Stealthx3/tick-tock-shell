@@ -1,6 +1,6 @@
 # Tick-Tock device and input matrix
 
-Nov 28, 2026 · @Mica
+Nov 28, 2026 · Stealthx3
 
 The shell picks the pie mode from the device and the input in hand. Free pointers that travel get node chains. On the desktop and on TV, every pointing device (mouse, touchpad, pen and pointer remote) opens submenus as node chains. Inputs that spring back to center or step get child rings, and so do small screens. Meta or Home always opens the home pie, and each input's context trigger opens the context pie directly.
 
