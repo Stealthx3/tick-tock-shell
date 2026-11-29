@@ -39,10 +39,10 @@ project edits this file.
 - [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
 
 ## Phase 4 — Shell surfaces (M4)
-- [ ] **4.1** The Timepiece: clock button, bands and the status pie
-- [ ] **4.2** Dodge, bead, sliver and behind fullscreen
+- [x] **4.1** The Timepiece: clock button, bands and the status pie
+- [x] **4.2** Dodge, bead, sliver and behind fullscreen
 - [ ] **4.3** Notifications: bead and pill, countdown, recall and history
-- [ ] **4.4** The Table: empty layout, Table pie and Plasma widgets
+- [x] **4.4** The Table: empty layout, Table pie and Plasma widgets
 - [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
 
 ## Phase 5 — Windows and context (M5)
