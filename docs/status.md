@@ -30,9 +30,13 @@ Exit check, *a pie opens at the cursor on Meta and switches windows on Plasma Wa
 
 Meta and the pointer position come from a KWin script (no compiled plugin): KWin 6.8 no longer reads kwinrc's `[ModifierOnlyShortcuts]`. Details in tick-tock-pie-engine's `docs/status.md`.
 
+## Milestone M2 (licensing groundwork): done
+
+Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green on `main` of all eleven projects (checked 2026-11-29), and every pull request runs it. Copied KDE files keep their own SPDX headers; files that cannot carry one are covered by each project's `REUSE.toml`. The verbatim workstation scripts (`scripts/*.mjs`, `scripts/lab.sh`) are annotated GPL-2.0-or-later there, like the rest of the project. REUSE is a required check on tick-tock-shell's `main`; the component projects run it on every change but do not block merges on it.
+
 ## Next
 
-- M2 (licensing groundwork): REUSE lint already passes in every project; confirm and close it.
+- Milestone M3 (core interaction): open the home pie and search session (Prompt 3) and the controls session (Prompt 4) in `docs/handoff/starting-prompts.md`; Prompts 5 to 7 (the Table, the Timepiece, themes) follow as review time allows.
 - Run the Linux machine checklist below.
 
 ## Decisions at M0 (integration session; engineering only, no design)
