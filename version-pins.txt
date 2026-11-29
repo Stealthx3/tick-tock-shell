@@ -5,7 +5,6 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockContextPies    tick-tock-context-pies   9da4853a226fd83ec07326b64091b1007aa77b3b
 TickTockPieEngine      tick-tock-pie-engine     f656fe294980ca70460e78de1ceb231bcfd157bc
 TickTockInput          tick-tock-input          fc37ca153dd60d9bbc2ffd71eadf3b794b0b5156
 TickTockHomeSearch     tick-tock-home-search    494d95bad58972cc4975b1d1207df435be012a15

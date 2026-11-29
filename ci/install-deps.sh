@@ -25,7 +25,7 @@ arch)
     pacman -Syu --noconfirm --needed $pkgs
     ;;
 ubuntu|debian)
-    base="build-essential git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev reuse"
+    base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev reuse"
     plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev plasma-wayland-protocols libkf6package-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
