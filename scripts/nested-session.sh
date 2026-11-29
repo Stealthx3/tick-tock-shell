@@ -11,7 +11,9 @@
 # ~/.cache/tick-tock-nested), so plasmashell's settings never mix with yours.
 #
 # Usage: scripts/nested-session.sh [options] [-- command [args...]]
-#   --virtual          headless: KWin's virtual backend, no window
+#   --virtual          headless: KWin's virtual backend, no window. In the lab,
+#                      when TICKTOCK_LAB_DISPLAY names the lab display's
+#                      socket, a window on it instead, so it can be watched
 #   --size WxH         size of the nested screen (default 1600x900)
 #   --shell ID         shell package to load (default org.ticktock.desktop)
 #   --data DIR         put DIR first in XDG_DATA_DIRS; use <build>/share, where
@@ -86,7 +88,12 @@ session="$home/session.sh"
 chmod 700 "$session"
 
 set -- --width "$width" --height "$height" --no-lockscreen --exit-with-session "$session"
-if [ "$virtual" = 1 ]; then
+if [ "$virtual" = 1 ] && [ -n "${TICKTOCK_LAB_DISPLAY:-}" ] && [ -S "$TICKTOCK_LAB_DISPLAY" ]; then
+    # Watchable in the lab: a window on the lab display (KWin's Wayland backend).
+    export WAYLAND_DISPLAY="$TICKTOCK_LAB_DISPLAY"
+    export LIBGL_ALWAYS_SOFTWARE=1
+    unset DISPLAY
+elif [ "$virtual" = 1 ]; then
     set -- --virtual "$@"
     # No GPU in CI or the lab: render in software.
     export LIBGL_ALWAYS_SOFTWARE=1
