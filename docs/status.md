@@ -2,9 +2,9 @@
 
 Design documents: `docs/design-sources.md`. Milestone checklist and progress page: `docs/PLAN.md`. Lab: `docs/LAB.md`.
 
-## Milestone M0 (Groundwork): built, in review
+## Milestone M0 (Groundwork): built; components merged
 
-Pull requests on branch `m0-groundwork` in all eleven projects. Exit check: *core and renderer targets build with no Plasma packages installed in CI, and the Tick-Tock session starts and refuses a Plasma outside the supported range.*
+The ten component pull requests were merged on 2026-11-29 (merge commits); this project's pull request merges once its CI is green. Exit check: *core and renderer targets build with no Plasma packages installed in CI, and the Tick-Tock session starts and refuses a Plasma outside the supported range.*
 
 | Part of the exit check | Result (2026-11-29) |
 |---|---|
@@ -22,11 +22,11 @@ What M0 contains here:
 - CI: `ci.yml` (plasma-free; plasma on Arch, Ubuntu 26.04 and Debian 13), `nightly.yml` (documented stub), `reuse.yml`.
 - Workstation standards: the lab (`lab.env`, `scripts/lab.sh`, `scripts/provision.sh`, `scripts/in-container.sh`, `ci/`), PII scan with hooks, phone alerts, the progress page; masters in `docs/standards/`.
 
-Pins point at the components' `m0-groundwork` commits. **After the component pull requests merge, move every pin to its merge result on `main`** (a squash merge makes a new commit) and merge this project's pull request last.
+`version-pins.txt` pins every component to its M0 merge commit on `main`.
 
 ## Next
 
-- Merge the M0 pull requests, move the pins, then start M1 with Prompt 2 (`docs/handoff/starting-prompts.md`): the pie engine and input layer session.
+- Merge this project's M0 pull request, then start M1 with Prompt 2 (`docs/handoff/starting-prompts.md`): the pie engine and input layer session.
 - Run the Linux machine checklist below.
 
 ## Decisions at M0 (integration session; engineering only, no design)
