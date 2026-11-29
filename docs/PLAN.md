@@ -28,8 +28,8 @@ project edits this file.
 - [x] **1.7** Exit check: a pie opens at the cursor on Meta and switches windows, with no KWin plugin
 
 ## Phase 2 — Licensing groundwork (M2)
-- [ ] **2.1** REUSE/SPDX headers on every file of every project, copied KDE files keeping theirs
-- [ ] **2.2** Exit check: REUSE lint passes in every project
+- [x] **2.1** REUSE/SPDX headers on every file of every project, copied KDE files keeping theirs
+- [x] **2.2** Exit check: REUSE lint passes in every project
 
 ## Phase 3 — Core interaction (M3)
 - [ ] **3.1** Input layer for the five release 1 rows: mouse, touchpad, keyboard, pen, touch screen

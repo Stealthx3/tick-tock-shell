@@ -1,6 +1,6 @@
 # Starting prompts for Claude Code
 
-Two prompts start development. Use the first one now; it also creates the GitHub repositories. Use the second once the M0 pull requests are merged.
+Prompts 1 and 2 started development (milestones M0 and M1, both done). Prompts 3 to 7 open the threads the plan starts after M1 (plan section 6, "Splitting the work across threads"); each runs in its own Claude Code session, in its own project. Open no more of them at once than there are people to review their pull requests (plan section 10). Suggested order: 3 and 4 first (milestone M3), then 5, 6 and 7. Later prompts (context pies, notifications, windows) follow when their dependencies are ready.
 
 Before the first prompt:
 
@@ -74,3 +74,105 @@ Task: build milestone M1, the first test. A pie opens at the cursor on Meta, lis
 Exit check: a pie opens at the cursor on Meta and switches windows in the nested kwin_wayland session, with no KWin plugin, and the engine's state machine tests pass.
 
 Design questions the documents do not answer go to docs/status.md under Open points, with a clearly marked placeholder in code. When done, report what merged, the exit check result, what needs testing on real hardware, and the open points.
+
+## Common rules for prompts 3 to 7
+
+Every component session follows its project's `CLAUDE.md` (standing rules, build and test, workstation standards) and reads tick-tock-shell read only. Shared interfaces it uses, read before changing anything: the menu model (`tick-tock-pie-engine/docs/menu-model.md`) and the matrix data (`tick-tock-input/docs/matrix-data.md`); a change to either is a pull request in the owning project, reviewed by tick-tock-shell. The placeholder pie look (`PieView.qml`) and the first-test app (`tick-tock-input/src/host/firsttest`) are scaffolding from M1: build on them, do not polish them. Design questions the documents do not answer go to the project's `docs/status.md` under Open points, with a clearly marked placeholder in code. When done, report what merged or waits for review, the exit check result, what needs real hardware, and the open points. A pull request that moves version pins in tick-tock-shell is the integration session's to merge.
+
+## Prompt 3: home pie and search, milestone M3
+
+```text
+You are the home pie and search session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-home-search; tick-tock-pie-engine and tick-tock-input are read only (propose interface changes there as pull requests), tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-home-search; docs/status.md of tick-tock-pie-engine and tick-tock-input.
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.3, 6 (milestone M3) and 8.
+3. Artbook rules 1.2 to 1.5 and 2.44 to 2.49 in tick-tock-shell/docs/design/artbook-rules.md (plates pp. 58 to 62 are described in artbook-ed5.11.txt); the matrix's "Typing and quick-selects"; the motion studies' "Typing searches".
+4. tick-tock-pie-engine/docs/menu-model.md and tick-tock-input/docs/matrix-data.md.
+
+Task, in this order:
+1. Check first, and report early in docs/status.md: whether KRunner's ResultsModel and RunnerManager give the grouping and ranking the overlay needs (results grouped by source, an open window above its app, a best match), and how a context pie's target can be passed in as a filter.
+2. The home pie as a menu in the menu model: the eight slices clockwise from the top (Apps, Windows, Context, Table, Power actions, Settings, Music dimmed in place, Favorites), with the Power actions and Favorites rings. Slices whose components do not exist yet stay dimmed in place with a clear placeholder.
+3. The search overlay on the KRunner framework: typing a letter or number in the pie swaps it for the overlay in place; results grouped by source; the best match in the accent; Enter launches it; Backspace or Esc restores the pie.
+4. Meta opens the home pie at the pointer, taking over from the first-test app's window list; who owns Meta in a full session with plasmashell is an open point to settle with tick-tock-shell (see tick-tock-pie-engine's status).
+
+Exit check (your share of M3): typing in the home pie swaps it for the overlay with grouped KRunner results and Enter launches the best match, in the nested kwin_wayland session, with an end-to-end test; every home slice that exists works from the mouse, keyboard and touchpad rows.
+```
+
+## Prompt 4: controls, milestone M3
+
+```text
+You are the controls session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-controls; tick-tock-pie-engine and tick-tock-input are read only (propose interface changes there as pull requests), tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-controls; docs/status.md of tick-tock-pie-engine and tick-tock-input.
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.4, 6 (milestones M3 and M5) and 8.
+3. Artbook rules 2.7 to 2.16 (plates pp. 39 to 46 in artbook-ed5.11.txt); the matrix's "Controls own the hub"; the motion studies' desktop entries for the dial, detent dial, flip slices, color wheel, pull past the rim, reel and hub pad (motion-brief.md and motion-guesses.md; default speed is the half-speed look).
+4. tick-tock-pie-engine/docs/menu-model.md: controls are slices, so the menu model needs a way to declare one; propose that change in tick-tock-pie-engine.
+
+Task, in this order:
+1. Check first, and report early in docs/status.md: the haptic tick on haptic touchpads (what Linux, libinput and KWin offer today).
+2. The binding model: a control bound to a value, with the built-in bindings for output volume (PipeWire) and screen brightness (PowerDevil's org.kde.ScreenBrightness).
+3. The dial bound to output volume: turned with the wheel, a finger, a two-finger twist; one tick per step; the orbiting Back button (rule 2.7).
+4. Flip slices (rule 2.12).
+5. The A to Z reel (rules 2.15, 2.21), which replaces the pie engine's plain-list placeholder for more than eight slices; context pies wait for the reel, flip slices and pull past the rim.
+
+Exit check (your share of M3): the dial turns output volume from the mouse wheel, a touchpad and the keyboard in the nested session, flip slices toggle, and the reel replaces the engine's list for long menus; tests cover the binding model and each control's state.
+```
+
+## Prompt 5: the Table and widgets, milestone M4
+
+```text
+You are the Table session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-table; tick-tock-pie-engine and tick-tock-input are read only, and tick-tock-shell is read only except for a pull request that replaces its shell package's placeholder layout.js with yours. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-table; tick-tock-shell's docs/status.md and its shell package (shell/org.ticktock.desktop and its README).
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.9, 6 (milestone M4) and 8.
+3. Artbook rules 5.1 to 5.9 (plates pp. 103 to 119) and rule 7.1 (p. 146).
+
+Task, in this order:
+1. Check first, and report early: which shortcuts other apps register against Meta+Space on a real system (a checklist item for the Linux machine if it needs one).
+2. The empty Table: the shell package's layout.js creating an empty Table containment, no panels and no widgets.
+3. The Table pie on right-click, as a menu in the menu model.
+4. The widget overlay as a second containment.
+
+Exit check (your share of M4): in the nested session the Tick-Tock shell package loads with the empty Table, the Table pie opens on right-click, and a Plasma widget installed from the KDE Store runs on the Table; an end-to-end test covers the first two.
+```
+
+## Prompt 6: the Timepiece, milestone M4
+
+```text
+You are the Timepiece session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-timepiece; tick-tock-pie-engine and tick-tock-input are read only, tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-timepiece; docs/status.md of tick-tock-pie-engine.
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.6, 6 (milestone M4) and 8.
+3. Artbook chapter 4, rules 4.1 to 4.21 (plates pp. 81 to 102); the shell settings list's Timepiece entries; the motion studies' Timepiece entries (dodge, bead, sliver, the status pie).
+
+Task, in this order:
+1. Check first, and report early: whether the plasma window-management protocol reports enough (maximized, fullscreen, geometry, playing media) to drive dodge, sliver and behind-fullscreen.
+2. The clock and one status band on a layer-shell surface, at the drawn default placement (bottom center).
+3. The status pie opening from the band; the clock opening the home pie as a hubless fan (rule 4.2).
+4. Dodge, then bead, sliver and behind-fullscreen, in that order.
+
+Exit check (your share of M4): in the nested session the clock and a band show at bottom center, the status pie opens from the band, and the Timepiece dodges a window placed over it; end-to-end tests cover each.
+```
+
+## Prompt 7: themes and the theme format, after M1
+
+```text
+You are the themes session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-themes, which owns the theme format (a shared interface). tick-tock-pie-engine is read only except for a pull request that splits its geometry from its look; tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-themes; tick-tock-pie-engine's docs/status.md, src/core/geometry.h and src/renderer/PieView.qml (the placeholder look to replace).
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.11, 6 (milestone M6) and 8.
+3. Artbook rules 1.13 to 1.20 (pp. 27 to 30); the shell settings list ("Looks", "Animation speed", "Sound"); the motion studies' timing table.
+
+Task, in this order:
+1. Check first, and report early: the delay from an event to its feedback sound with Qt Multimedia and with PipeWire, measured.
+2. The theme format, versioned from its first commit and documented in docs/theme-format.md: shape, color, texture, animation and sound, and nothing that can change slice order or behavior (rule 1.19).
+3. The default look (rule 1.17: a glass disc with clock ticks, a hub and one accent) as the first theme, replacing the engine's placeholder through the geometry and look split.
+4. A second theme that changes shape, color, texture, animation and sound while slice order and behavior stay the same.
+
+Exit check: the second-theme test passes (the same strokes choose the same items in both themes, checked by a test), and the theme format document is up for review by tick-tock-shell.
+```
