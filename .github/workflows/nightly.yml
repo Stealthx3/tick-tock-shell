@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# STUB. The nightly build against Plasma's development branch (KDE foundations
+# p. 11; plan sections 4 and 8). Milestone M0 allows it to start as a stub.
+#
+# What the real job will do (tracked in docs/status.md and docs/PLAN.md):
+#   1. Get Plasma's development branch: build it with kde-builder, or use KDE
+#      Linux's nightly image.
+#   2. Build the whole shell against it with TICKTOCK_BUILD_HOST=ON.
+#   3. Run every test, with TICKTOCK_SKIP_PLASMA_CHECK=1 for the session, since a
+#      development Plasma is outside the supported range by design.
+#   4. Report breakages upstream while the change is fresh.
+name: Nightly (stub)
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plasma-development-branch:
+    name: Plasma development branch (stub)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stub
+        run: |
+          echo "::notice::Nightly build against Plasma's development branch is a stub (milestone M0)."
+          echo "See .github/workflows/nightly.yml and docs/status.md for what it will do."

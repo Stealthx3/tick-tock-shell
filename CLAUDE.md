@@ -26,4 +26,32 @@ Scope, dependencies, prototype and done check are in `README.md`. Design sources
 
 ## Build and test
 
-Set at milestone M0 by the integration session. Until then there is no code; do not invent a build system here before `tick-tock-shell` defines the shared one.
+Set at milestone M0 (plan sections 4, 7 and 8). One build covers the whole shell: `CMakeLists.txt` pulls every component project with CMake `FetchContent` at the commit pinned in `version-pins.txt` (only this project moves pins), then builds this project's Plasma host (the session in `session/`, the shell package in `shell/`).
+
+Requirements: CMake 3.24, ECM and KDE Frameworks 6.13 (Package), Qt 6.8 (Core, Qml, Quick); for the host also Plasma 6 (KWin, plasma-workspace, plasma-desktop, libplasma, layer-shell-qt, plasma-wayland-protocols). `ci/install-deps.sh <arch|ubuntu|debian> <plasma-free|plasma>` installs them.
+
+```sh
+cmake -S . -B build -G Ninja -DBUILD_TESTING=ON        # add -DTICKTOCK_BUILD_HOST=OFF for the Plasma-free build
+cmake --build build
+ctest --test-dir build --output-on-failure             # -LE e2e skips the nested-session test
+# Against local checkouts instead of the pins (folder holding tick-tock-pie-engine, ...):
+cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DTICKTOCK_LOCAL_SOURCES=..
+# Run the shell in a nested KWin (a window on the running desktop; never the desktop itself):
+scripts/nested-session.sh --data build/share            # --virtual for headless; --help for options
+# The session's version check alone, against the installed Plasma:
+build/session/tick-tock-session --check
+```
+
+- Tests: every component's placeholder test; `tick-tock-shell.integration.cores` (all ten cores linked into one binary); `...integration.qml-modules` (every QML module loads); `...session.version-check` (the script's range check with stand-in binaries); `...session.installed-plasma` (the check against this machine's real KWin and plasmashell; with `TICKTOCK_EXPECT_PLASMA=in-range|out-of-range` it must match); `...e2e.nested-shell-package` (in `kwin_wayland --virtual`, plasmashell loads `org.ticktock.desktop` with no panels).
+- In the lab (workstation): `scripts/lab.sh run 'scripts/in-container.sh <arch-plasma-free|arch-plasma|ubuntu-plasma> tick-tock-shell sh -c "cmake -S . -B build-lab/<name> -G Ninja -DBUILD_TESTING=ON -DTICKTOCK_LOCAL_SOURCES=/src && cmake --build build-lab/<name> && ctest --test-dir build-lab/<name>"'` after `scripts/lab.sh push` in each component project. Debian's own Plasma 6.3 in the guest is the out-of-range Plasma.
+- CI (`.github/workflows/ci.yml`): `plasma-free` (every core and renderer with no Plasma installed, then every exported package found after install) and `plasma` on Arch Linux (current release), Ubuntu 26.04 (6.6 LTS) and Debian 13 (Plasma 6.3, which the check must refuse). `nightly.yml` is a documented stub for Plasma's development branch. `reuse.yml` runs REUSE lint.
+- Install: `cmake --install build` puts `tick-tock-session` in the bin folder, `tick-tock.desktop` in `share/wayland-sessions`, the range file in `share/tick-tock/supported-plasma.conf` and the shell package in `share/plasma/shells/org.ticktock.desktop`. Installing into `/usr` and logging in is a test for the Linux machine (`docs/status.md`, checklist).
+
+## Workstation standards
+
+The masters are in `tick-tock-shell/docs/standards/`; their scripts are copied verbatim into `scripts/` and are never edited per project.
+
+- **Lab (VM-LAB-STANDARD):** on the workstation, build, test and run code only inside the lab guest, through `scripts/lab.sh` (see `tick-tock-shell/docs/LAB.md`). All Tick-Tock projects share one guest, `lab-tick-tock-main`, watchable in virt-manager; each syncs to `/home/lab/src/<project>`. Cloud sessions are already isolated containers and run the build commands above directly.
+- **PII (PII-REDACTION-STANDARD):** nothing may identify the maintainer or their machines. Commit as the public identity in `.pii-redaction.json`; after a fresh clone run `node scripts/pii-scan.mjs install-hooks`. Scan with `node scripts/pii-scan.mjs scan` before every push or publish.
+- **Phone alerts (PHONE-ALERTS-STANDARD):** hooks are installed in `.claude/settings.json`; check with `node scripts/phone-alerts.mjs check`.
+- **Progress (PROGRESS-BAR-STANDARD):** the release 1 progress page is generated from `tick-tock-shell/docs/PLAN.md`; only the integration session ticks it and republishes the page.

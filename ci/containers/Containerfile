@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Development image for the lab and for local runs; CI installs the same
+# packages through ci/install-deps.sh. Build from the repository root:
+#   podman build -f ci/containers/Containerfile --build-arg BASE=archlinux:latest \
+#     --build-arg DISTRO=arch --build-arg PROFILE=plasma -t ticktock-dev:arch-plasma .
+ARG BASE=docker.io/library/archlinux:latest
+FROM ${BASE}
+ARG DISTRO=arch
+ARG PROFILE=plasma
+COPY ci/install-deps.sh /usr/local/bin/ticktock-install-deps
+RUN ticktock-install-deps "${DISTRO}" "${PROFILE}"
+WORKDIR /src

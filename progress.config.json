@@ -1,0 +1,14 @@
+{
+  "pageTitle": "Tick-Tock Progress",
+  "eyebrow": "Tick-Tock · Release 1 · KDE Plasma desktop",
+  "heading": "Release 1 progress",
+  "plan": "docs/PLAN.md",
+  "out": "docs/progress/index.html",
+  "timezone": "America/Los_Angeles",
+  "artifactUrl": "",
+  "theme": {
+    "light": { "brand": "#a8431a", "brand-soft": "#ead8c8" },
+    "dark":  { "brand": "#ef8a5c", "brand-soft": "#4a3227" }
+  },
+  "fonts": { }
+}

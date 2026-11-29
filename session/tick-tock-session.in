@@ -1,0 +1,168 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2019-2021 Aleix Pol <apol@kde.org>
+# SPDX-FileCopyrightText: 2019-2021 Bhushan Shah <bshah@kde.org>
+# SPDX-FileCopyrightText: 2019-2020 Jonah Brüchert <jbb@kaidan.im>
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Start the Tick-Tock session on the installed Plasma (KDE foundations p. 12).
+# Follows Plasma Mobile's bin/startplasmamobile.in:
+#   1. put ~/.config/tick-tock first in XDG_CONFIG_DIRS (the settings overlay);
+#   2. check the installed KWin and plasmashell against the supported range in
+#      supported-plasma.conf, and refuse to start outside it;
+#   3. set PLASMA_DEFAULT_SHELL to the Tick-Tock shell package and run
+#      startplasma-wayland.
+#
+# Usage: tick-tock-session            start the session (from the login manager)
+#        tick-tock-session --check    only run the version check; exit 0 or 1
+#
+# Environment (tests and development only):
+#   TICKTOCK_SUPPORTED_PLASMA   another supported-range file
+#   TICKTOCK_SKIP_PLASMA_CHECK  1 = start outside the range (a Plasma built from
+#                               source; never for users, KDE foundations p. 12)
+#   TICKTOCK_NO_DIALOG          1 = no message window on refusal
+#   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
+
+SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
+SUPPORTED_FILE="${TICKTOCK_SUPPORTED_PLASMA:-@TICKTOCK_SUPPORTED_PLASMA_FILE@}"
+
+log() {
+    echo "tick-tock-session: $*" >&2
+    command -v logger >/dev/null 2>&1 && logger -t tick-tock-session -- "$*" 2>/dev/null
+    return 0
+}
+
+# Print "major.minor" for a version, or "major.minor-dev" for a pre-release of
+# the next feature release (x.y.80 beta, x.y.90 release candidate, x.y.9x).
+series_of() {
+    echo "$1" | awk -F. '
+        NF < 2 || $1 !~ /^[0-9]+$/ || $2 !~ /^[0-9]+$/ { exit 1 }
+        { patch = ($3 ~ /^[0-9]+/) ? $3 + 0 : 0
+          if (patch >= 80) printf "%d.%d-dev\n", $1, $2 + 1
+          else             printf "%d.%d\n", $1, $2 }'
+}
+
+# The version number in a tool's --version output ("kwin 6.6.7" -> "6.6.7").
+version_of() {
+    "$1" --version 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+\.[0-9]+/) { print $i; exit } }'
+}
+
+# plasmashell's version. `plasmashell --version` needs a display, which a login
+# session does not have yet (it hangs or crashes there), so read the version
+# from Plasma's own session file, which ships with plasmashell in
+# plasma-workspace; fall back to a time-limited offscreen --version.
+plasmashell_version() {
+    IFS=:
+    for dir in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        file="$dir/wayland-sessions/plasma.desktop"
+        if [ -r "$file" ]; then
+            unset IFS
+            sed -n 's/^X-KDE-PluginInfo-Version=//p' "$file" | head -n 1
+            return 0
+        fi
+    done
+    unset IFS
+    if command -v timeout >/dev/null 2>&1; then
+        QT_QPA_PLATFORM=offscreen timeout 10 plasmashell --version 2>/dev/null </dev/null |
+            awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+\.[0-9]+/) { print $i; exit } }'
+    else
+        QT_QPA_PLATFORM=offscreen version_of plasmashell </dev/null
+    fi
+}
+
+# Supported series, one per line, from the data file (first field of each line).
+supported_series() {
+    awk '!/^[[:space:]]*(#|$)/ { print $1 }' "$SUPPORTED_FILE"
+}
+
+supported_list() {
+    supported_series | sort -t. -k1,1n -k2,2n | awk 'BEGIN { ORS = "" } { printf "%s%s", (NR > 1 ? ", " : ""), $0 }'
+}
+
+in_range() {
+    supported_series | grep -qxF "$1"
+}
+
+# Sets REASON and returns 1 when the installed Plasma must be refused.
+check_plasma() {
+    if [ ! -r "$SUPPORTED_FILE" ]; then
+        REASON="the list of supported Plasma versions is missing ($SUPPORTED_FILE)"
+        return 1
+    fi
+    for tool in kwin_wayland plasmashell; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            REASON="$tool is not installed"
+            return 1
+        fi
+    done
+    KWIN_VERSION=$(version_of kwin_wayland)
+    SHELL_VERSION=$(plasmashell_version)
+    kwin_series=$(series_of "$KWIN_VERSION") || { REASON="cannot read the KWin version"; return 1; }
+    shell_series=$(series_of "$SHELL_VERSION") || { REASON="cannot read the plasmashell version"; return 1; }
+    if [ "$kwin_series" != "$shell_series" ]; then
+        REASON="KWin $KWIN_VERSION and plasmashell $SHELL_VERSION are from different Plasma releases"
+        return 1
+    fi
+    if ! in_range "$kwin_series"; then
+        REASON="this system has Plasma $KWIN_VERSION, and Tick-Tock supports Plasma $(supported_list)"
+        return 1
+    fi
+    return 0
+}
+
+# Best effort: show the refusal in a window before returning to the login
+# screen. The login manager shows the greeter again once this script exits.
+show_refusal() {
+    [ "${TICKTOCK_NO_DIALOG:-0}" = 1 ] && return 0
+    [ -n "${WAYLAND_DISPLAY:-}" ] && return 0 # already inside a desktop: stderr is enough
+    command -v kwin_wayland >/dev/null 2>&1 || return 0
+    command -v kdialog >/dev/null 2>&1 || return 0
+    dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/tick-tock-refusal.XXXXXX") || return 0
+    printf '%s\n' "$1" >"$dir/message"
+    printf '#!/bin/sh\nexec kdialog --title Tick-Tock --error "$(cat "%s/message")"\n' "$dir" >"$dir/show"
+    chmod 700 "$dir/show"
+    kwin_wayland --no-lockscreen --exit-with-session "$dir/show" >/dev/null 2>&1
+    rm -rf "$dir"
+}
+
+refuse() {
+    msg="Tick-Tock cannot start: $1. Log in to the Plasma session instead, or update Tick-Tock or Plasma."
+    log "$msg"
+    show_refusal "$msg"
+    exit 1
+}
+
+if [ "${1:-}" = --check ]; then
+    if check_plasma; then
+        echo "tick-tock-session: Plasma $KWIN_VERSION is supported ($(supported_list))"
+        exit 0
+    fi
+    echo "tick-tock-session: refused: $REASON" >&2
+    exit 1
+fi
+
+PROFILE="${TICKTOCK_PROFILE:-/etc/profile}"
+[ -f "$PROFILE" ] && . "$PROFILE"
+
+# 1. The settings overlay: Tick-Tock's kwinrc, kdeglobals and shell settings.
+mkdir -p "$HOME/.config/tick-tock"
+export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:${XDG_CONFIG_DIRS:-/etc/xdg}"
+
+# 2. The supported range.
+if ! check_plasma; then
+    if [ "${TICKTOCK_SKIP_PLASMA_CHECK:-0}" = 1 ]; then
+        log "warning: starting outside the supported range ($REASON); TICKTOCK_SKIP_PLASMA_CHECK=1"
+    else
+        refuse "$REASON"
+    fi
+fi
+
+# If coredumpd knows about the dumps, make sure DrKonqi catches them.
+if grep -q '/systemd-coredump' /proc/sys/kernel/core_pattern 2>/dev/null; then
+    export KDE_COREDUMP_NOTIFY=1
+fi
+
+# 3. The Tick-Tock shell package on the ordinary Plasma Wayland session.
+export PLASMA_DEFAULT_SHELL="$SHELL_PACKAGE"
+log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
+exec startplasma-wayland

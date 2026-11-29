@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# ---- one build covers the whole shell: link every component's core ------------
+set(_includes "")
+set(_calls "")
+set(_libs "")
+foreach(_pkg IN LISTS TICKTOCK_COMPONENTS)
+    string(REGEX REPLACE "^TickTock" "" _short "${_pkg}")
+    string(TOLOWER "${_short}" _ns)
+    string(APPEND _includes "#include <ticktock_${_ns}.h>\n")
+    string(APPEND _calls "    report(\"${TICKTOCK_REPO_${_pkg}}\", ticktock::${_ns}::version());\n")
+    list(APPEND _libs TickTock::${_short}Core)
+endforeach()
+configure_file(integration_test.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/integration_test.cpp" @ONLY)
+add_executable(ticktock_integration_test "${CMAKE_CURRENT_BINARY_DIR}/integration_test.cpp")
+target_link_libraries(ticktock_integration_test PRIVATE ${_libs})
+list(LENGTH TICKTOCK_COMPONENTS _count)
+target_compile_definitions(ticktock_integration_test PRIVATE EXPECTED_COMPONENTS=${_count})
+add_test(NAME tick-tock-shell.integration.cores COMMAND ticktock_integration_test)
+
+# ---- every renderer QML module loads -------------------------------------------
+if(TICKTOCK_BUILD_RENDERER)
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Qml)
+    set(_uris "")
+    foreach(_pkg IN LISTS TICKTOCK_COMPONENTS)
+        string(REGEX REPLACE "^TickTock" "" _short "${_pkg}")
+        string(TOLOWER "${_short}" _ns)
+        list(APPEND _uris "org.ticktock.${_ns}")
+    endforeach()
+    add_executable(ticktock_qml_modules_test qml_modules_test.cpp)
+    target_link_libraries(ticktock_qml_modules_test PRIVATE Qt6::Qml)
+    add_test(NAME tick-tock-shell.integration.qml-modules
+        COMMAND ticktock_qml_modules_test "${CMAKE_BINARY_DIR}/bin" ${_uris})
+    set_tests_properties(tick-tock-shell.integration.qml-modules PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
+# ---- the session script ----------------------------------------------------------
+if(TICKTOCK_BUILD_HOST)
+    add_test(NAME tick-tock-shell.session.version-check
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/session/test-version-check.sh"
+                "${CMAKE_BINARY_DIR}/session/tick-tock-session"
+                "${CMAKE_SOURCE_DIR}/session/supported-plasma.conf")
+
+    # The installed Plasma of this machine, read for real. TICKTOCK_EXPECT_PLASMA
+    # (in-range or out-of-range) makes it a pass/fail check; CI sets it.
+    add_test(NAME tick-tock-shell.session.installed-plasma
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/session/test-installed-plasma.sh"
+                "${CMAKE_BINARY_DIR}/session/tick-tock-session"
+                "${CMAKE_SOURCE_DIR}/session/supported-plasma.conf")
+
+    # The empty shell package loads in a headless nested KWin (kwin_wayland --virtual).
+    find_program(KWIN_WAYLAND_EXECUTABLE kwin_wayland)
+    if(KWIN_WAYLAND_EXECUTABLE)
+        add_test(NAME tick-tock-shell.e2e.nested-shell-package
+            COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/e2e/test-nested-shell-package.sh"
+                    "${CMAKE_SOURCE_DIR}/scripts/nested-session.sh"
+                    "${TICKTOCK_STAGE_DIR}"
+                    "${TICKTOCK_SHELL_PACKAGE}")
+        set_tests_properties(tick-tock-shell.e2e.nested-shell-package PROPERTIES
+            LABELS e2e TIMEOUT 180)
+    else()
+        message(STATUS "kwin_wayland not found: the nested-session test is skipped")
+    endif()
+endif()
