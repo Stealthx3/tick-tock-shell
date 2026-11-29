@@ -5,7 +5,7 @@
   "plan": "docs/PLAN.md",
   "out": "docs/progress/index.html",
   "timezone": "America/Los_Angeles",
-  "artifactUrl": "",
+  "artifactUrl": "https://claude.ai/artifact/5N1SCSjwtEqZfAdQx8hkxm",
   "theme": {
     "light": { "brand": "#a8431a", "brand-soft": "#ead8c8" },
     "dark":  { "brand": "#ef8a5c", "brand-soft": "#4a3227" }
