@@ -10,8 +10,17 @@ range. Changes from that copy:
 - `metadata.json`: renamed to `org.ticktock.desktop`, translations dropped, and
   `X-Plasma-FallbackPackage` set to `org.kde.plasma.desktop`, so a file a newer
   Plasma expects falls back to the installed desktop package.
-- `contents/layout.js` added: no panels, no widgets (an empty desktop). The old
-  `contents/main.js` (the desktop's panel template) is removed.
+- `contents/layout.js` added: the empty Table, with no panels and no widgets.
+  The old `contents/main.js` (the desktop's panel template) is removed.
+  Since milestone M4 it is tick-tock-table's (`src/host/shell/layout.js`
+  there): each screen's desktop is the Table, holding the widget overlay as a
+  second containment, with Meta+Space as the overlay's shortcut.
+- `contents/defaults`: since milestone M4 tick-tock-table's
+  (`src/host/shell/defaults` there). The desktop containment is the Table
+  (`org.ticktock.table`, installed by tick-tock-table) instead of Plasma's
+  folder view; the right-click context menu stays for widgets until the widget
+  pie replaces it. The two files are copied verbatim from tick-tock-table and
+  change there first.
 - `contents/updates/` removed: those scripts migrate `org.kde.plasma.desktop`
   configurations and do not apply to a new shell.
 - `Messages.sh` removed; the QML keeps the `plasma_shell_org.kde.plasma.desktop`
