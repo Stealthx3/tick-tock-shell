@@ -24,15 +24,15 @@ What M0 contains here:
 
 `version-pins.txt` pins every component to its M0 merge commit on `main`.
 
-## Milestone M1 (first test): built, in review
+## Milestone M1 (first test): done
 
-Exit check, *a pie opens at the cursor on Meta and switches windows on Plasma Wayland with no KWin plugin, and the engine's state machine tests pass*: **passed** in the lab's integration build on Plasma 6.8.3 and 6.6.7 (`tick-tock-input.e2e.first-test`). Pull requests: tick-tock-pie-engine #2 (menu model and format, layout, hit testing, state machine, placeholder renderer), tick-tock-input #2 (intents, the desktop matrix rows as data, the first-test app and its end-to-end check), and this project's `m1-pins`, which moves both pins and adds the Wayland packages the end-to-end check builds with. Both component pull requests change shared interfaces (the menu format, the matrix data) and are for this project to review.
+Exit check, *a pie opens at the cursor on Meta and switches windows on Plasma Wayland with no KWin plugin, and the engine's state machine tests pass*: **passed** in the lab's integration build on Plasma 6.8.3 and 6.6.7 (`tick-tock-input.e2e.first-test`). Merged 2026-11-29: tick-tock-pie-engine #2 (menu model and format, layout, hit testing, state machine, placeholder renderer) and tick-tock-input #2 (intents, the desktop matrix rows as data, the first-test app and its end-to-end check). This project's `m1-pins` pins both merge commits and adds the Wayland packages the end-to-end check builds with. Both component pull requests change shared interfaces (the menu format, the matrix data) and are for this project to review.
 
 Meta and the pointer position come from a KWin script (no compiled plugin): KWin 6.8 no longer reads kwinrc's `[ModifierOnlyShortcuts]`. Details in tick-tock-pie-engine's `docs/status.md`.
 
 ## Next
 
-- Review and merge the M1 pull requests, then move the pins to the merge commits on `main`.
+- M2 (licensing groundwork): REUSE lint already passes in every project; confirm and close it.
 - Run the Linux machine checklist below.
 
 ## Decisions at M0 (integration session; engineering only, no design)
