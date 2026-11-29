@@ -1,13 +1,71 @@
 # Status
 
-The first Claude Code session starts here with Prompt 1 in `docs/handoff/starting-prompts.md`. Design documents: `docs/design-sources.md`.
+Design documents: `docs/design-sources.md`. Milestone checklist and progress page: `docs/PLAN.md`. Lab: `docs/LAB.md`.
 
-Not started. First step: M0: the session starts in a nested `kwin_wayland`, refuses a Plasma outside the supported range, and loads an empty shell package.
+## Milestone M0 (Groundwork): built; components merged
+
+The ten component pull requests were merged on 2026-11-29 (merge commits); this project's pull request merges once its CI is green. Exit check: *core and renderer targets build with no Plasma packages installed in CI, and the Tick-Tock session starts and refuses a Plasma outside the supported range.*
+
+| Part of the exit check | Result (2026-11-29) |
+|---|---|
+| Core and renderer build with no Plasma | Passed. GitHub CI `plasma-free` job green in all ten component projects (Arch Linux, with a check that no Plasma package is installed). In the lab, the whole integration build without Plasma passes 12 tests, and all ten installed packages are found from outside. This project's own CI runs on its pull request. |
+| The session starts | Passed as far as it can be checked without a login: the session script's check accepts the real KWin and plasmashell of Plasma 6.8.3 (Arch) and 6.6.7 (Ubuntu 26.04), and in a headless nested `kwin_wayland --virtual` plasmashell loads `org.ticktock.desktop` with one desktop and no panels, on both. A real login through the login manager is on the checklist below. |
+| It refuses an out-of-range Plasma | Passed. On Debian 13's real Plasma 6.3.6 the script refuses with "Tick-Tock cannot start: this system has Plasma 6.3.6, and Tick-Tock supports Plasma 6.6, 6.7, 6.8. …", logs it to the journal and exits 1 without reaching `startplasma-wayland`. 18 stand-in cases (6.5, 6.9, 6.8.90, Plasma 5, mixed releases, missing tools, unreadable versions, missing range file, the developer override) pass. |
+
+What M0 contains here:
+
+- `CMakeLists.txt` and `version-pins.txt`: the integration build; every component at a pinned commit (FetchContent, see Decisions), with `-DTICKTOCK_LOCAL_SOURCES=<folder>` to build against local checkouts.
+- `session/`: `tick-tock.desktop` (Wayland session file), `tick-tock-session` (overlay in `~/.config/tick-tock`, version check, `PLASMA_DEFAULT_SHELL`, `startplasma-wayland`), and `supported-plasma.conf`, the range as data (6.8 current, 6.7 previous, 6.6 LTS).
+- `shell/org.ticktock.desktop`: the empty shell package, copied from plasma-desktop's `desktoppackage` at `Plasma/6.6` and renamed (see its `README.md`).
+- `scripts/nested-session.sh`: the shell in a nested `kwin_wayland`, in a window or headless (`--virtual`), with its own D-Bus session and config folders.
+- `tests/`: integration (all cores in one binary, all QML modules load), the session script, and the nested end-to-end test.
+- CI: `ci.yml` (plasma-free; plasma on Arch, Ubuntu 26.04 and Debian 13), `nightly.yml` (documented stub), `reuse.yml`.
+- Workstation standards: the lab (`lab.env`, `scripts/lab.sh`, `scripts/provision.sh`, `scripts/in-container.sh`, `ci/`), PII scan with hooks, phone alerts, the progress page; masters in `docs/standards/`.
+
+`version-pins.txt` pins every component to its M0 merge commit on `main`.
+
+## Next
+
+- Merge this project's M0 pull request, then start M1 with Prompt 2 (`docs/handoff/starting-prompts.md`): the pie engine and input layer session.
+- Run the Linux machine checklist below.
+
+## Decisions at M0 (integration session; engineering only, no design)
+
+- **FetchContent, not git submodules.** The pins live in one readable data file (`version-pins.txt`) that CI, scripts and reviewers read the same way; moving a pin is a one-line diff with no submodule state to commit or update; cloud sessions and CI need no `--recursive` clones; and `FETCHCONTENT_SOURCE_DIR_<NAME>` (wrapped as `TICKTOCK_LOCAL_SOURCES`) builds against local checkouts, which is how the lab and component sessions test unmerged work. The cost is network access at configure time, which every place that builds already has.
+- **The version check** compares KWin's and plasmashell's feature release (major.minor) with `supported-plasma.conf`; both must be from the same release; versions x.y.80 and later count as the next release in development and are refused. `TICKTOCK_SKIP_PLASMA_CHECK=1` is for developers on a Plasma built from source (KDE foundations p. 12) and the future nightly job.
+- **plasmashell's version** is read from Plasma's own `wayland-sessions/plasma.desktop` (`X-KDE-PluginInfo-Version`), which ships with plasmashell: `plasmashell --version` needs a display that a login session does not have yet (it hangs on Debian's 6.3 and crashes on Ubuntu's 6.6 without one). A 10-second offscreen `--version` is the fallback.
+- **On refusal** the script logs to stderr and the journal and, as a best effort, shows the message with `kdialog` inside a bare `kwin_wayland`, then exits 1 so the login manager shows its greeter again. Unverified at a real login (checklist).
+- **The shell package** is `org.ticktock.desktop`, copied from the oldest Plasma in range (6.6) with `X-Plasma-FallbackPackage: org.kde.plasma.desktop`, so a file a newer Plasma expects falls back to the installed desktop package.
+- **The overlay folder** comes first in `XDG_CONFIG_DIRS`, as in Plasma Mobile's script, which the script follows and credits.
+- **Privacy:** the design documents' copies in `docs/design/` and the handoff prompt name the maintainer by the public handle (Stealthx3) instead of their first name (PII-REDACTION-STANDARD). The live originals are unchanged.
 
 ## Open points
 
-- See the release 1 plan, section 10, for design points this component touches.
+Questions the design documents do not answer, raised here with a placeholder in place; none is settled in code.
+
+1. **Plasma 6.6 LTS from the start** (plan section 10; KF p. 16). `supported-plasma.conf` lists 6.6 because the approved range includes it; one line to remove if the answer is no.
+2. **Plasma 6.7 in CI.** CI runs per change on Arch (current, 6.8), Ubuntu 26.04 (6.6 LTS) and Debian 13 (6.3, to be refused); no container image with 6.7 was found yet. Supported-range CI on all three releases is M7 work (`docs/PLAN.md` 7.3); candidates: a distribution snapshot that ships 6.7, or a kde-builder image.
+3. **The nightly job is a stub** (`.github/workflows/nightly.yml` says what it will do).
+4. **The settings overlay only provides defaults.** KConfig gives `~/.config` priority over `XDG_CONFIG_DIRS`, so the desktop session's `~/.config/kwinrc` still wins over `~/.config/tick-tock/kwinrc`. Plasma Mobile handles this in its environment manager by writing immutable (`[$i]`) keys into its overlay. How Tick-Tock keeps its KWin and shell settings apart from the desktop's (KF p. 12 says "kept apart") needs a design answer; route to the KDE foundations owner.
+5. **Escape hatches in an empty session.** The M0 shell has no panel, so leaving the session depends on KWin's and KDE's global shortcuts (Ctrl+Alt+Del for the logout screen). The plan names escape hatches as a check (Alt+Tab, recovery); which ones the empty session must offer before M1 is open.
+6. **Placeholder names** chosen at M0, not by a design document: shell package `org.ticktock.desktop`, session name "Tick-Tock", CMake packages `TickTock<Component>`, QML URIs `org.ticktock.<component>`. To confirm or rename before they spread.
+7. **The shell package needs plasma-desktop installed** (the folder-view containment in `defaults`, the activity switcher QML in `views/Desktop.qml`, and the fallback package). Fine on any Plasma desktop; whether release 1 should depend on it is for the Table (M4).
+8. **Upstream packaging bugs** to report as KDE merge requests (KF p. 11): `LibNotificationManagerConfig.cmake` (plasma-workspace 6.8.3) and `PlasmaConfig.cmake` (libplasma 6.6.7) link `KF6::ConfigCore` without finding KF6Config. Worked around in tick-tock-notifications and tick-tock-table.
+9. **Toolchain minimums** (CMake 3.24, Qt 6.8, KDE Frameworks 6.13) are the lowest Debian 13 brings; the real floor follows from point 1.
+10. **layer-shell-qt** is released with Plasma, so by KF p. 10 it is host code, while the plan lists it under the pie engine (renderer). Where the pie's layer-shell surface lives is open (tick-tock-pie-engine status).
+11. **Translations:** the copied QML keeps the `plasma_shell_org.kde.plasma.desktop` domain, so Plasma's installed translations apply. A Tick-Tock domain comes with the first Tick-Tock strings.
+12. **KWin's real-time capability in containers:** `kwin_wayland` needs CAP_SYS_NICE in the container's bounding set (CI adds it). Nothing to decide; noted for anyone adding a CI job.
+
+## Checklist for the Linux machine (real hardware or a full login session)
+
+The workstation runs Plasma 6.6.7, inside the supported range. Running Tick-Tock there is a host exception under the VM Lab Standard and needs the maintainer's OK each time.
+
+- [ ] Install into `/usr` (the login manager reads `/usr/share/wayland-sessions`), pick **Tick-Tock** at the login screen, and log in: plasmashell runs `org.ticktock.desktop`, the desktop is empty (no panel), `~/.config/tick-tock` exists, and `systemctl --user show-environment` shows `XDG_CONFIG_DIRS` starting with it and `PLASMA_DEFAULT_SHELL=org.ticktock.desktop`.
+- [ ] Leave that session with Ctrl+Alt+Del (open point 5) and confirm the normal Plasma session is unchanged afterwards (panels, `~/.config/plasma-org.kde.plasma.desktop-appletsrc`).
+- [ ] Refusal at a real login: temporarily remove the `6.6` line from the installed `supported-plasma.conf`, log in to Tick-Tock: the message window appears and closing it returns to the login screen; `journalctl -t tick-tock-session` has the message. Restore the line.
+- [ ] Nested window on the running desktop: `scripts/nested-session.sh --data build/share` opens a window with an empty Tick-Tock desktop; closing it leaves the running desktop untouched.
+- [ ] Crash recovery: in a Tick-Tock session, `pkill plasmashell`; `plasma-plasmashell.service` restarts it with the Tick-Tock shell, not the desktop shell.
 
 ## Interface needs
 
-- None recorded yet.
+- None recorded yet. The shared interfaces (menu model, matrix data, theme format) start in M1 and later; changes to them come here for review.

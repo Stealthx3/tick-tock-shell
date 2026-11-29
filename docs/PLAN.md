@@ -1,0 +1,67 @@
+# Tick-Tock release 1: milestone checklist
+
+Drives the progress page (`node scripts/progress.mjs`, PROGRESS-BAR-STANDARD). The milestones,
+their contents and exit checks come from the release 1 plan, section 6
+(`docs/design/r1-development-plan.md`); component scope is in section 5 and in each project's
+`README.md`. Tick a box in the same commit (or pull request) as the work. Only the integration
+project edits this file.
+
+## Phase 0 — Groundwork (M0)
+- [x] **0.1** Create the eleven public GitHub projects and push their first commit
+- [x] **0.2** Integration build in `tick-tock-shell` pulls every component at a pinned commit (`version-pins.txt`)
+- [x] **0.3** Component skeletons: core, renderer and host targets, a placeholder test, an exported versioned CMake package
+- [x] **0.4** CI in every project; core and renderer build with no Plasma installed
+- [x] **0.5** REUSE lint job in every project
+- [x] **0.6** `tick-tock.desktop` session and script: overlay, Plasma version check, `PLASMA_DEFAULT_SHELL`
+- [x] **0.7** Empty Tick-Tock shell package from a copy of `org.kde.plasma.desktop`
+- [x] **0.8** Nested `kwin_wayland` session script, in a window and headless (`--virtual`)
+- [x] **0.9** Nightly job against Plasma's development branch (stub, documented as such)
+- [x] **0.10** Build and test commands in every `CLAUDE.md`; every `docs/status.md` updated
+
+## Phase 1 — First test (M1)
+- [ ] **1.1** Menu model and its versioned data format (`tick-tock-pie-engine`, `docs/menu-model.md`)
+- [ ] **1.2** Engine: layout, hit testing by angle to the screen edge, state machine with unit tests
+- [ ] **1.3** QML renderer with a plain placeholder look
+- [ ] **1.4** Input layer: intents and the release 1 desktop rows of the matrix as data
+- [ ] **1.5** Check first: the pointer position at the moment Meta is pressed
+- [ ] **1.6** Window list pie from libtaskmanager in the nested session; version pins moved
+- [ ] **1.7** Exit check: a pie opens at the cursor on Meta and switches windows, with no KWin plugin
+
+## Phase 2 — Licensing groundwork (M2)
+- [ ] **2.1** REUSE/SPDX headers on every file of every project, copied KDE files keeping theirs
+- [ ] **2.2** Exit check: REUSE lint passes in every project
+
+## Phase 3 — Core interaction (M3)
+- [ ] **3.1** Input layer for the five release 1 rows: mouse, touchpad, keyboard, pen, touch screen
+- [ ] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
+- [ ] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
+- [ ] **3.4** The dial and flip slices
+- [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
+
+## Phase 4 — Shell surfaces (M4)
+- [ ] **4.1** The Timepiece: clock button, bands and the status pie
+- [ ] **4.2** Dodge, bead, sliver and behind fullscreen
+- [ ] **4.3** Notifications: bead and pill, countdown, recall and history
+- [ ] **4.4** The Table: empty layout, Table pie and Plasma widgets
+- [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
+
+## Phase 5 — Windows and context (M5)
+- [ ] **5.1** Window overview, Alt+Tab deck, window pie and edge tiling
+- [ ] **5.2** Context pies from DBusMenu and KFileItemActions
+- [ ] **5.3** The Qt platform theme bridge for Qt Widgets and Qt Quick menus
+- [ ] **5.4** Remaining controls and the widget overlay
+- [ ] **5.5** Exit check: every readable atlas page opens as a pie; the overview is the only switcher
+
+## Phase 6 — Themes and settings (M6)
+- [ ] **6.1** Theme format, default look and default sounds
+- [ ] **6.2** A second theme
+- [ ] **6.3** Settings for every component, and customization
+- [ ] **6.4** Exit check: the second-theme test passes; every settings item is reachable
+
+## Phase 7 — Release hardening (M7)
+- [ ] **7.1** Accessibility through AT-SPI
+- [ ] **7.2** Crash recovery and escape hatches
+- [ ] **7.3** CI on all three supported Plasma releases, and nightly on the development branch
+- [ ] **7.4** Packaging (distribution package or home-directory install, never Flatpak)
+- [ ] **7.5** Artbook plate comparison
+- [ ] **7.6** Exit check: the done-when checks of all ten release 1 components pass

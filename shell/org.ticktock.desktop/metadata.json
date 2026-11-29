@@ -1,0 +1,26 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "mart@kde.org",
+                "Name": "Marco Martin"
+            },
+            {
+                "Name": "Tick-Tock contributors"
+            }
+        ],
+        "Category": "",
+        "Description": "Tick-Tock, the pie-driven shell (milestone M0: empty shell package)",
+        "Icon": "user-desktop",
+        "Id": "org.ticktock.desktop",
+        "License": "GPL-2.0+",
+        "Name": "Tick-Tock",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Stealthx3/tick-tock-shell"
+    },
+    "Keywords": "",
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
+}

@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Build and test every change to the integration build.
+# - plasma-free: every component's core and renderer, with no Plasma package
+#   installed (the layer check, KDE foundations p. 10).
+# - plasma: the whole shell against each Plasma we can get as a container,
+#   including the session's version check against the real binaries and the
+#   empty shell package in a headless nested kwin_wayland.
+# Plasma 6.7 (the "previous" release) has no container image here yet; see
+# docs/status.md, Open points.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plasma-free:
+    name: Core and renderer without Plasma (Arch Linux)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain, Qt and ECM only
+        run: sh ci/install-deps.sh arch plasma-free
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=OFF -DCMAKE_INSTALL_PREFIX=/opt/ticktock
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Install and find every exported package
+        run: |
+          cmake --install build
+          pkgs=$(awk '/^[A-Za-z]/ { printf "%s%s", sep, $1; sep = ";" }' version-pins.txt)
+          cmake -S tests/consumer -B build-consumer -G Ninja -DCMAKE_PREFIX_PATH=/opt/ticktock "-DTICKTOCK_PACKAGES=$pkgs"
+
+  plasma:
+    name: Whole shell on Plasma ${{ matrix.plasma }} (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.image }}
+      # kwin_wayland carries the CAP_SYS_NICE file capability; without it in the
+      # bounding set the kernel refuses to run it ("Operation not permitted").
+      options: --cap-add=SYS_NICE
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Arch Linux
+            image: archlinux:latest
+            distro: arch
+            plasma: current release
+            expect: in-range
+            ctest_args: ""
+          - name: Ubuntu 26.04
+            image: ubuntu:26.04
+            distro: ubuntu
+            plasma: 6.6 LTS
+            expect: in-range
+            ctest_args: ""
+          - name: Debian 13
+            image: debian:trixie
+            distro: debian
+            plasma: 6.3 (outside the range)
+            expect: out-of-range
+            # The 6.6-based shell package is not expected to load on 6.3.
+            ctest_args: "-LE e2e"
+    env:
+      TICKTOCK_EXPECT_PLASMA: ${{ matrix.expect }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain, Qt, KDE Frameworks and Plasma
+        run: sh ci/install-deps.sh ${{ matrix.distro }} plasma
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON
+      - name: Build
+        run: cmake --build build
+      - name: Test (the version check must say ${{ matrix.expect }})
+        run: ctest --test-dir build --output-on-failure ${{ matrix.ctest_args }}

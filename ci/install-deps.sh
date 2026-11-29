@@ -1,0 +1,51 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Install build and test dependencies for the Tick-Tock integration build.
+# Used by GitHub Actions and by the lab's containers, so both build the same way.
+#
+#   ci/install-deps.sh <distro> <profile>
+#     distro:  arch | ubuntu | debian
+#     profile: plasma-free  toolchain, Qt and ECM only (the layer check)
+#              plasma       also KWin, plasmashell and the Plasma libraries
+set -eu
+
+distro="${1:?distro: arch | ubuntu | debian}"
+profile="${2:?profile: plasma-free | plasma}"
+
+case "$profile" in plasma-free|plasma) ;; *) echo "install-deps: unknown profile $profile" >&2; exit 2 ;; esac
+
+case "$distro" in
+arch)
+    base="base-devel git cmake ninja extra-cmake-modules qt6-base qt6-declarative reuse"
+    plasma="kwin plasma-workspace plasma-desktop libplasma layer-shell-qt plasma-wayland-protocols kpackage qt6-wayland qt6-tools mesa dbus xorg-xwayland breeze"
+    pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
+    # shellcheck disable=SC2086
+    pacman -Syu --noconfirm --needed $pkgs
+    ;;
+ubuntu|debian)
+    base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev reuse"
+    plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev plasma-wayland-protocols libkf6package-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri"
+    # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
+    [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
+    pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    # shellcheck disable=SC2086
+    apt-get install -y --no-install-recommends $pkgs
+    ;;
+*)
+    echo "install-deps: unknown distro $distro" >&2; exit 2 ;;
+esac
+
+# The layer check: a plasma-free install must not have pulled in any Plasma package.
+if [ "$profile" = plasma-free ]; then
+    for bin in kwin_wayland plasmashell; do
+        if command -v "$bin" >/dev/null 2>&1; then
+            echo "install-deps: $bin is installed, but profile plasma-free must have no Plasma" >&2
+            exit 1
+        fi
+    done
+fi
+echo "install-deps: $distro $profile ready"

@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: Tick-Tock contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Generated from tests/integration_test.cpp.in: links the core of every
+// component project in version-pins.txt into one binary.
+
+@_includes@
+#include <cstdio>
+#include <string_view>
+
+static int count = 0;
+static int failures = 0;
+
+static void report(const char *repo, std::string_view version)
+{
+    ++count;
+    if (version.empty()) {
+        ++failures;
+    }
+    std::printf("%-26s %.*s\n", repo, int(version.size()), version.data());
+}
+
+int main()
+{
+@_calls@
+    if (count != EXPECTED_COMPONENTS || failures != 0) {
+        std::fprintf(stderr, "expected %d components with versions, got %d (%d without)\n",
+                     EXPECTED_COMPONENTS, count, failures);
+        return 1;
+    }
+    return 0;
+}

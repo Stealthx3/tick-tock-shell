@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+set(TICKTOCK_SUPPORTED_PLASMA_FILE "${KDE_INSTALL_FULL_DATADIR}/tick-tock/supported-plasma.conf")
+
+# Plasma's own session runs startplasma-wayland through this helper, which starts
+# a D-Bus session only when the login manager has not; do the same when found.
+find_program(PLASMA_DBUS_RUN_SESSION_IF_NEEDED plasma-dbus-run-session-if-needed
+    PATHS "${KDE_INSTALL_FULL_LIBEXECDIR}" /usr/libexec /usr/lib/libexec /usr/lib
+          "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libexec"
+    NO_DEFAULT_PATH)
+if(PLASMA_DBUS_RUN_SESSION_IF_NEEDED)
+    set(TICKTOCK_SESSION_EXEC "${PLASMA_DBUS_RUN_SESSION_IF_NEEDED} ${KDE_INSTALL_FULL_BINDIR}/tick-tock-session")
+else()
+    message(STATUS "plasma-dbus-run-session-if-needed not found; the session file runs tick-tock-session directly")
+    set(TICKTOCK_SESSION_EXEC "${KDE_INSTALL_FULL_BINDIR}/tick-tock-session")
+endif()
+
+configure_file(tick-tock-session.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" @ONLY
+    FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+configure_file(tick-tock.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" @ONLY)
+
+install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${KDE_INSTALL_BINDIR}")
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
+install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")

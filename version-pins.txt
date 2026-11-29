@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Version pins: the exact commit of every component project in this build.
+# Only the integration project (tick-tock-shell) moves these pins, after the
+# change has merged in its project and the combined build passes (plan section 4).
+# Format: <CMake package> <repository on github.com/Stealthx3> <commit>
+TickTockPieEngine      tick-tock-pie-engine     56a83f0bdd967408b168d57e0524018a8b97bec5
+TickTockInput          tick-tock-input          67ff76653eaeef479082f1edf3420e8175ede1c5
+TickTockHomeSearch     tick-tock-home-search    62cba20fdde70f74df70bd3b1de3d8c1c0973e81
+TickTockControls       tick-tock-controls       e698d027f8d31d362dd5d418aaa27844824687ff
+TickTockContextPies    tick-tock-context-pies   4f7d5b90d277850d8f6e37a62bbb427fed801759
+TickTockTimepiece      tick-tock-timepiece      8b7541542af0230bc8c3ed8881e8c81b062befdd
+TickTockNotifications  tick-tock-notifications  91c3edcdff5dccdec2054eec4d0823386d0a93e3
+TickTockWindows        tick-tock-windows        72d580cc6010e36a6d0eead4b1964639c9eddd54
+TickTockTable          tick-tock-table          18600c5ad0dc1fd960af6fcc5eb33eb8e959e3e7
+TickTockThemes         tick-tock-themes         1ef64c5ab05d220b42bd162adb70b1d489d7465f

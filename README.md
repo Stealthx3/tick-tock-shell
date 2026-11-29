@@ -18,3 +18,5 @@ The Plasma host and the integration project: the Tick-Tock shell package (starte
 License: GPL-2.0-or-later.
 
 Visibility: public on GitHub (decided 29 Nov 2026) until the project owner says otherwise.
+
+Progress: the release 1 progress page (private, the owner's claude.ai artifact) is generated from `docs/PLAN.md` with `node scripts/progress.mjs`: https://claude.ai/artifact/5N1SCSjwtEqZfAdQx8hkxm
