@@ -176,3 +176,43 @@ Task, in this order:
 
 Exit check: the second-theme test passes (the same strokes choose the same items in both themes, checked by a test), and the theme format document is up for review by tick-tock-shell.
 ```
+
+## Prompt 8: notifications, milestone M4
+
+```text
+You are the notifications session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-notifications; tick-tock-pie-engine, tick-tock-input and tick-tock-timepiece are read only (propose changes there as pull requests: the Timepiece owns the recall button and leaves its count and click to you), tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-notifications; docs/status.md of tick-tock-timepiece and tick-tock-pie-engine.
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.7, 6 (milestone M4) and 8.
+3. Artbook chapter 6, rules 6.1 to 6.8 (plates pp. 131 to 139); the shell settings list's notification entries (hide delay); the motion studies' notification entries ("Arrive, run down, fold, dock", "Hover to expand, quick reply", "The recall list", "A call and a download").
+4. The menu model (tick-tock-pie-engine/docs/menu-model.md, version 2 when it merges).
+
+Task, in this order:
+1. Check first, and report early in docs/status.md: how libnotificationmanager's inline reply and actions map onto the quick replies (rule 6.x), including KDE's inline-reply capability and org.kde.JobViewServer progress.
+2. Bead and pill for real notifications: arrive, the amber countdown, fold into a bead and dock on the Timepiece's recall button; the hide delay from settings (5 s default guess).
+3. The notification pie and recall (the recall button's count and click), then the history pie.
+4. Every kind: reminders, downloads (the bead filling like glass), calls, groups.
+
+Exit check (your share of M4): in the nested session, a notification sent with notify-send arrives as a pill, runs down, folds into a bead and docks on the recall button, and recall brings it back; apps send notifications unchanged; end-to-end tests cover it.
+```
+
+## Prompt 9: context pies, milestone M5
+
+```text
+You are the context pies session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-context-pies; tick-tock-pie-engine, tick-tock-input and tick-tock-controls are read only (propose changes there as pull requests), tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-context-pies; docs/status.md of tick-tock-pie-engine, tick-tock-input and tick-tock-controls.
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.5, 6 (milestone M5) and 8.
+3. Artbook rules 2.17 to 2.43 (plates pp. 47 to 57) and the context pie atlas (chapter 3, pp. 63 to 80), which is the build list; the motion studies' context pie entries (hollow ring, check items, the themed list, dimmed actions).
+4. The menu model version 2 (tick-tock-pie-engine/docs/menu-model.md): controls and check items in menus.
+
+Task, in this order:
+1. Check first, and report early in docs/status.md: the Tick-Tock Qt platform theme bridge for Qt Widgets and Qt Quick menus, and the KWin title bar hook for the window pie (the one KWin exception the rules allow: keep it as small as possible, or find a shell-side way).
+2. Translating readable menus into the menu model, with stable slice ids per app (rules 2.28, 2.30, 2.31): DBusMenu (tray and global menus) and KFileItemActions (file actions), the two native sources.
+3. Slice count, anchored verbs, sections and states; the classic list (rule 2.40); the hollow ring over thumbnails and selections (rule 2.32).
+4. The window pie's model (clockwise from the top: Maximize, Keep on top, Tile right, Move to…, Close, Minimize, Tile left, New window), which tick-tock-windows then uses; the menu-bar pie.
+
+Exit check (your share of M5): tray menus over DBusMenu and file actions from KFileItemActions open as pies in the nested session, and slices keep their places across uses of the same app; tests cover the translation and the stable ids.
+```
