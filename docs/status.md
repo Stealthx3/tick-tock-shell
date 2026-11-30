@@ -61,6 +61,7 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 
 ## Follow-ups for components without a running session
 
+- **tick-tock-context-pies, the dynamic fallback pie** (maintainer decision, 2026-11-30): when no case-specific pie exists, a pie is built from the element's own context menu. This is added to Prompt 9 as task 5.
 - **tick-tock-input, matrix format version 3** (additive, under `when: control`), as proposed in tick-tock-controls' `docs/status.md` (Interface needs):
   - `aim(angle, tilt)`: the left stick, for the color wheel.
   - `pull(amount 0 to 1)`: the right trigger, for pull past the rim.

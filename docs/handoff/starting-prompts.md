@@ -213,6 +213,7 @@ Task, in this order:
 2. Translating readable menus into the menu model, with stable slice ids per app (rules 2.28, 2.30, 2.31): DBusMenu (tray and global menus) and KFileItemActions (file actions), the two native sources.
 3. Slice count, anchored verbs, sections and states; the classic list (rule 2.40); the hollow ring over thumbnails and selections (rule 2.32).
 4. The window pie's model (clockwise from the top: Maximize, Keep on top, Tile right, Move to…, Close, Minimize, Tile left, New window), which tick-tock-windows then uses; the menu-bar pie.
+5. The dynamic fallback pie (maintainer decision, 2026-11-30): when no case-specific pie exists for an element, build a pie from that element's own context menu (DBusMenu, or a Qt menu through the platform theme bridge), with stable slice ids. The Table's widget pie already adds an applet's own actions; the general case lives here.
 
 Exit check (your share of M5): tray menus over DBusMenu and file actions from KFileItemActions open as pies in the nested session, and slices keep their places across uses of the same app; tests cover the translation and the stable ids.
 ```
