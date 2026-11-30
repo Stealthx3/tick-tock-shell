@@ -20,11 +20,14 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommend
 # The lab display (VM Lab Standard section 7: the work stays watchable in
 # virt-manager). The cloud kernel has no graphics driver, so install Debian's
 # standard kernel (virtio-gpu) and boot it by default; it takes effect at the
-# next reboot. On tty1 a KWin Wayland session then shows a terminal with the
-# live command log, and nested test sessions open as windows on it (see
+# next reboot. On tty1 a Wayland session then shows a terminal with the live
+# command log, and nested test sessions open as windows on it (see
 # scripts/in-container.sh). Without the graphics driver, tty1 keeps the text feed.
+# The session is sway, not Debian's KWin 6.3: the KWin 6.8 in the containers
+# runs nested only in a compositor that offers wp_single_pixel_buffer_manager_v1,
+# which KWin 6.3 lacks and sway (wlroots) has.
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
-    linux-image-amd64 konsole fonts-noto-core dbus-user-session mesa-utils libgl1-mesa-dri
+    linux-image-amd64 sway konsole fonts-noto-core breeze-cursor-theme dbus-user-session mesa-utils libgl1-mesa-dri
 std="$(ls /boot/vmlinuz-*-amd64 2>/dev/null | grep -v cloud | sort -V | tail -n 1 || true)"
 if [ -n "$std" ]; then
     ver="${std#/boot/vmlinuz-}"
@@ -37,11 +40,24 @@ sudo install -m 0755 /dev/stdin /usr/local/bin/tick-tock-lab-feed <<'FEED'
 # The live command log in a terminal on the lab display.
 exec konsole --hide-menubar --hide-tabbar -e sh -c 'echo "== lab-tick-tock-main: live log of lab commands (Ctrl-C for a shell) =="; tail -n 200 -F /var/log/lab/run.log; exec bash -l'
 FEED
+sudo install -d /etc/tick-tock-lab
+sudo install -m 0644 /dev/stdin /etc/tick-tock-lab/sway.config <<'SWAY'
+# The lab display: the live log, and nested test sessions as floating windows.
+output * bg #1d2125 solid_color
+default_border normal
+seat * xcursor_theme breeze_cursors 24
+for_window [title=".*KWin.*|.*Wayland Compositor.*"] floating enable
+# A fixed name for the display's socket, so test containers can find it.
+exec ln -sfn "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/tick-tock-lab"
+exec /usr/local/bin/tick-tock-lab-feed
+SWAY
 sudo install -m 0755 /dev/stdin /usr/local/bin/tick-tock-lab-display <<'DISPLAY'
 #!/bin/sh
-# KWin on the VM's screen, with a fixed socket name so test sessions can find it.
-export XDG_SESSION_TYPE=wayland
-exec kwin_wayland --drm --no-lockscreen --socket tick-tock-lab --exit-with-session /usr/local/bin/tick-tock-lab-feed
+# The lab display on the VM's screen (software rendering: no 3D in the VM).
+export XDG_SESSION_TYPE=wayland WLR_RENDERER=pixman WLR_NO_HARDWARE_CURSORS=1
+export XCURSOR_THEME=breeze_cursors XCURSOR_SIZE=24
+rm -f "$XDG_RUNTIME_DIR/tick-tock-lab"
+exec sway --config /etc/tick-tock-lab/sway.config
 DISPLAY
 sudo install -m 0644 /dev/stdin /etc/profile.d/zy-tick-tock-lab-display.sh <<'PROFILE'
 # Runs before the lab standard's text feed (zz-lab-console.sh) on tty1: show the

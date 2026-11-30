@@ -21,7 +21,9 @@ src="${TICKTOCK_SRC:-$HOME/src}"
 display=""
 sock="/run/user/$(id -u)/tick-tock-lab"
 if [ -S "$sock" ] && [ "${TICKTOCK_HEADLESS:-0}" != 1 ]; then
-    display="-v $sock:/run/tick-tock-lab/wayland -e TICKTOCK_LAB_DISPLAY=/run/tick-tock-lab/wayland"
+    display="-v $(readlink -f "$sock"):/run/tick-tock-lab/wayland -e TICKTOCK_LAB_DISPLAY=/run/tick-tock-lab/wayland"
+    # The render node, so the nested KWin can use it.
+    [ -e /dev/dri/renderD128 ] && display="$display --device /dev/dri/renderD128 --group-add keep-groups"
 fi
 
 # shellcheck disable=SC2086
