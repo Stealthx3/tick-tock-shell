@@ -59,12 +59,14 @@ jobs:
             plasma: current release
             expect: in-range
             ctest_args: ""
+            cmake_args: ""
           - name: Ubuntu 26.04
             image: ubuntu:26.04
             distro: ubuntu
             plasma: 6.6 LTS
             expect: in-range
             ctest_args: ""
+            cmake_args: ""
           - name: Debian 13
             image: debian:trixie
             distro: debian
@@ -72,6 +74,9 @@ jobs:
             expect: out-of-range
             # The 6.6-based shell package is not expected to load on 6.3.
             ctest_args: "-LE e2e"
+            # The title bar hook compiles against KWin's own headers, which
+            # only the supported releases match.
+            cmake_args: "-DTICKTOCK_BUILD_KWIN_HOOK=OFF"
     env:
       TICKTOCK_EXPECT_PLASMA: ${{ matrix.expect }}
     steps:
@@ -79,7 +84,7 @@ jobs:
       - name: Install toolchain, Qt, KDE Frameworks and Plasma
         run: sh ci/install-deps.sh ${{ matrix.distro }} plasma
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON ${{ matrix.cmake_args }}
       - name: Build
         run: cmake --build build
       - name: Test (the version check must say ${{ matrix.expect }})
