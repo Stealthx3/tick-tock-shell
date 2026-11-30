@@ -65,6 +65,11 @@ foreach(_line IN LISTS _pin_lines)
     list(APPEND TICKTOCK_COMPONENTS ${_pkg})
     set(TICKTOCK_REPO_${_pkg} ${_repo})
 endforeach()
+# The title bar hook (tick-tock-context-pies), the one compiled KWin exception,
+# is built in the integration build only, with the Plasma host.
+if(TICKTOCK_BUILD_HOST)
+    set(TICKTOCK_BUILD_KWIN_HOOK ON CACHE BOOL "Build the title bar hook, the one compiled KWin exception")
+endif()
 FetchContent_MakeAvailable(${TICKTOCK_COMPONENTS})
 
 # ---- the Plasma host owned by this project -----------------------------------
