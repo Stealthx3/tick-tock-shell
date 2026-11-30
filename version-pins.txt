@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     df785bb991622c618f706fced31c481031535233
+TickTockPieEngine      tick-tock-pie-engine     26801b31dcefe15c57278b28d7b11d04ae5e7796
 TickTockInput          tick-tock-input          44c1f41e4df120e2275a8f384be7abd120273316
-TickTockHomeSearch     tick-tock-home-search    cc349ec1d634362a36a24f852450b7a3ca572365
-TickTockControls       tick-tock-controls       20ffcc574aac6953c552c96005ed0d4f10339d32
-TickTockContextPies    tick-tock-context-pies   e392b6aafd877c3ef9185c2c3ade823d7551a358
-TickTockTimepiece      tick-tock-timepiece      d9fcea2c3eebc0a3e895266a20efa3c7901a2a9f
-TickTockNotifications  tick-tock-notifications  97c052a2118648f80be66aefd3f80202c5eb36f5
-TickTockWindows        tick-tock-windows        840b546762555c8c9e74b32a88906040ef2631f3
-TickTockTable          tick-tock-table          d59267cceefc9141b165c73a39f20bacc389fbab
-TickTockThemes         tick-tock-themes         7efb88b930242130e0eb292c12bdb67621af283a
+TickTockHomeSearch     tick-tock-home-search    91c5cacf6c81e0c72e79581e9a0ce7f5656aff4b
+TickTockControls       tick-tock-controls       42414ddc613efb260c71e6821603233586afdb76
+TickTockContextPies    tick-tock-context-pies   be9c67fd6f61bec90aa7e61371a888a269e5edd4
+TickTockTimepiece      tick-tock-timepiece      5d39f1ed1810d174a6dc68b78911e287eae0425b
+TickTockNotifications  tick-tock-notifications  c9bede8069a61cc389f5be6a590907a9e2da0fcd
+TickTockWindows        tick-tock-windows        944107b472de82a0daa9bb3a13c62b52cde352dd
+TickTockTable          tick-tock-table          4e9fd0ad5b0a4389f47d78d7b98c4c7124bf102d
+TickTockThemes         tick-tock-themes         f015e741271eea8d1c1275abcd54b790ae6476be
