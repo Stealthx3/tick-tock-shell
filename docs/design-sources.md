@@ -18,7 +18,7 @@ Where two sources disagree, the plan lists the known conflicts (section 9, "Conf
 
 | File | Document | Version in this copy | Live original |
 |---|---|---|---|
-| `design/r1-development-plan.md` | Tick-Tock Release 1 development plan | Approved 29 Nov 2026 | Planning phase folder, `Tick-Tock-R1-development-plan.pdf` |
+| `design/r1-development-plan.md` | Tick-Tock Release 1 development plan | Approved 29 Nov 2026; decisions of 30 Nov added to section 3 | Planning phase folder, `Tick-Tock-R1-development-plan.pdf` |
 | `design/artbook-rules.md` | Every numbered artbook rule | Edition 5.13 | Planning phase folder, artbook PDF |
 | `design/artbook-ed5.13.txt` | Full artbook text, one form feed per page (plates are images and are not in the text) | Edition 5.13 | Planning phase folder, artbook PDF |
 | `design/ed5.12-for-code.md` | What edition 5.12 changed for code: new rule wording, values the rules point to | Edition 5.12 | `tick-tock-artbook/out/` |

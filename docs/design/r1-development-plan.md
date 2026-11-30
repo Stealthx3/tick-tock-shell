@@ -96,6 +96,20 @@ Rules every row shares in release 1:
 | Sound on by default, every sound with a visual partner, silent behind fullscreen and under Do not disturb | 29 Nov | AB rule 1.18; SL "Sound" |
 | The video pie and the music pie move to after release 1 | 29 Nov, 17:50 UTC | Stealthx3, in this plan's thread |
 | This plan, including the milestones, the thread split and the Claude Code handoff | 29 Nov, 18:03 UTC | Stealthx3, in this plan's thread |
+| Pull requests go through the integration session, which reviews them and merges them once required checks pass; threads never merge their own; no human review | 29 and 30 Nov | the maintainer, in the integration thread |
+| A disposable Dell Latitude E5470 (Intel graphics, Plasma 6.7) is the lab for real hardware and the live session; the VM guest stays for the Arch and Ubuntu containers | 30 Nov | the maintainer |
+| Status pie: Wi-Fi and Bluetooth are flip slices, held for a list of networks or devices; Tray apps lists every tray app, hidden ones included | 30 Nov | the maintainer; AB 4.13 (ed. 5.12) |
+| Moving The Timepiece: hold still 600 ms, or Meta+drag; the tray peek is the icon alone at its spot; tray settings gain Per screen and On a schedule; the microphone glyph is in release 1 | 30 Nov | the maintainer; AB 4.12, 4.15, 4.20 |
+| The home pie's Recent holds recently used apps | 30 Nov | the maintainer; AB 1.5 |
+| Release 1 ships Ember as its only theme; feedback sounds use the session's default audio quantum | 30 Nov | the maintainer; AB 1.17 |
+| Themes are partial: every themeable part is optional and falls back to Ember, the default. A setting chooses the theme source: Tick-Tock's own themes (default; later an IceTheme receiver) or the Plasma theme, with Ember filling the rest | 30 Nov | the maintainer |
+| Context pies use category slices with submenus wherever possible, in fixed places; the file pie's eight categories (Open, Share, Organize, Mark, Remove, Info, Edit, More); on an image, Organize leads with Set as wallpaper | 30 Nov | the maintainer; AB 2.17 (ed. 5.12) |
+| An element with no pie of its own gets a dynamic pie built from its own context menu (DBusMenu, or Qt menus through a platform theme bridge) | 30 Nov | the maintainer; AB 2.17 |
+| The window pie is the title bar's context pie and its eight slices are categories (Shade dropped: KWin 6 has none). The hook: the maintainer files a KWin merge request adding windowMenuRequested to scripting; until KDE merges it, a small KWin plugin is the one allowed compiled exception | 30 Nov | the maintainer; CS p. 44 |
+| The window pie inside the overview and the Alt+Tab deck is drawn by Tick-Tock's Qt-only QML modules loaded into KWin's QML engine (not a KWin plugin) | 30 Nov | the maintainer; AB 5.18 |
+| The detent dial takes uneven stops; release 1 adds two built-in bindings, accent color (color wheel) and night light (hub pad), to volume and brightness (extends section 5.4) | 30 Nov | the maintainer; AB 2.11, 2.13, 2.16 |
+| The Table: New ▸ Folder and File are created then renamed in place; a right-click on any widget opens the widget pie, with the widget's own actions inside; Add widget becomes a Widgets category (Add, Manage, Remove) | 30 Nov | the maintainer; AB 2.39, 5.5 |
+| The widget overlay's four-finger pinch belongs to the input layer; the desktop controller row stays in release 2, as a draft file release 1 does not load | 30 Nov | integration session, following plan section 9 |
 
 ## 4. Architecture and the desktop host
 
