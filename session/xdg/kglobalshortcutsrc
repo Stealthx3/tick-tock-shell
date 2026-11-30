@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# KWin 6.8's "Edit Tiles" takes Meta+T, the Table slice's quick-select
+# (artbook plate p. 58); free it in the Tick-Tock session.
+[kwin]
+Edit Tiles=none,Meta+T,Toggle Tiles Editor

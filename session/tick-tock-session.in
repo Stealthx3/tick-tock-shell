@@ -146,7 +146,9 @@ PROFILE="${TICKTOCK_PROFILE:-/etc/profile}"
 
 # 1. The settings overlay: Tick-Tock's kwinrc, kdeglobals and shell settings.
 mkdir -p "$HOME/.config/tick-tock"
-export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:${XDG_CONFIG_DIRS:-/etc/xdg}"
+# After it, Tick-Tock's installed session defaults: autostart entries for the
+# home pie, the Timepiece and notifications, KWin settings and shortcuts.
+export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:${TICKTOCK_XDG_DIR:-@TICKTOCK_XDG_DIR@}:${XDG_CONFIG_DIRS:-/etc/xdg}"
 
 # 2. The supported range.
 if ! check_plasma; then

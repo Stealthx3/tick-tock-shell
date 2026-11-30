@@ -33,7 +33,7 @@ run_session() { # run_session <bin dir> [env...]; sets RC, OUT
     rm -f "$work/started.env"
     dir="$1"; shift
     OUT=$(env -i HOME="$work/homedir" PATH="$dir:$SYSPATH" XDG_CONFIG_DIRS=/etc/xdg XDG_DATA_DIRS="$work/share" \
-        TICKTOCK_SUPPORTED_PLASMA="$CONF" TICKTOCK_NO_DIALOG=1 TICKTOCK_PROFILE=/dev/null "$@" sh "$SESSION" 2>&1)
+        TICKTOCK_SUPPORTED_PLASMA="$CONF" TICKTOCK_NO_DIALOG=1 TICKTOCK_PROFILE=/dev/null TICKTOCK_XDG_DIR=/tt/xdg "$@" sh "$SESSION" 2>&1)
     RC=$?
 }
 
@@ -45,7 +45,7 @@ expect_start() { # expect_start <name> <kwin> <plasmashell> [env...]
     run_session "$work/bin" "$@"
     if [ "$RC" -eq 0 ] && [ -f "$work/started.env" ] \
         && grep -qx 'PLASMA_DEFAULT_SHELL=org.ticktock.desktop' "$work/started.env" \
-        && grep -q "^XDG_CONFIG_DIRS=$work/homedir/.config/tick-tock:/etc/xdg\$" "$work/started.env" \
+        && grep -q "^XDG_CONFIG_DIRS=$work/homedir/.config/tick-tock:/tt/xdg:/etc/xdg\$" "$work/started.env" \
         && [ -d "$work/homedir/.config/tick-tock" ]; then ok "$name"; else bad "$name"; fi
 }
 
