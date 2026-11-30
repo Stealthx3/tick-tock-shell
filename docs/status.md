@@ -38,7 +38,14 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 
 - **The Timepiece** (tick-tock-timepiece#2, merged 2026-11-29): the clock and status band, the status pie, the clock's hubless home fan (with tick-tock-pie-engine#3, the anchored fan), dodge, bead, sliver and behind-fullscreen, with end-to-end tests in the nested session.
 - **The Table** (tick-tock-table#2 and this project's #4, merged 2026-11-29): the empty Table as the shell package's desktop containment, the Table pie on right-click, the widget overlay on Meta+Space. Gap in the exit check: the widget in the test is a local Plasma widget, not one downloaded from the KDE Store (no store access in the lab); on the Linux machine checklist.
-- **Notifications** (4.3) start once the Timepiece's recall button exists: Prompt to come.
+- **Notifications** (4.3): in progress in its own session (Prompt 8).
+
+## Milestone M3 (core interaction): in progress
+
+- **Home pie and search** (tick-tock-home-search#2, merged): the eight home slices with their rings (Windows, Context and Music dimmed until their components exist), the search overlay on KRunner, and `tick-tock-home` on Meta through its own KWin script, replacing the first test's window list.
+- **Controls** (tick-tock-controls#2 with menu format v2, tick-tock-pie-engine#5, and matrix format v2, tick-tock-input#3, all merged): the binding model, the dial on output volume, flip slices and the A to Z reel.
+- **Themes** (in review): the geometry and look split is merged (tick-tock-pie-engine#4); the theme format and the first themes follow.
+- To do here: the session starts `tick-tock-home` and enables its KWin script, and frees KWin 6.8's default Meta+T ("Edit Tiles"), which the Table's quick-select needs.
 
 ## Next
 

@@ -33,9 +33,9 @@ project edits this file.
 
 ## Phase 3 — Core interaction (M3)
 - [ ] **3.1** Input layer for the five release 1 rows: mouse, touchpad, keyboard, pen, touch screen
-- [ ] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
+- [x] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
 - [ ] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
-- [ ] **3.4** The dial and flip slices
+- [x] **3.4** The dial and flip slices
 - [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
 
 ## Phase 4 — Shell surfaces (M4)
