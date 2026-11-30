@@ -36,6 +36,17 @@ Debian's cloud kernel has no graphics driver, so the VM's screen could only show
 
 Giving the VM 3D (virgl on the host's NVIDIA card) was tried on 2026-11-30: QEMU's EGL failed to initialise (`eglInitialize failed: EGL_NOT_INITIALIZED`, `render node init failed`) and the VM did not start, so the setting was reverted. The likely cause is that libvirt gives QEMU a private `/dev` holding only the render node, while NVIDIA's EGL also needs `/dev/nvidiactl`, `/dev/nvidia0` and `/dev/nvidia-modeset`. Fixing it means adding those to `cgroup_device_acl` in the host's `/etc/libvirt/qemu.conf` (or setting `namespaces = []`) and restarting libvirtd: a host change for the maintainer to make. Then: `virt-xml lab-tick-tock-main --edit --video model.type=virtio,model.acceleration.accel3d=yes` and `--edit --graphics type=spice,listen=none,gl.enable=yes,gl.rendernode=/dev/dri/renderD128`, drop `WLR_RENDERER=pixman` from the display script, and set `TICKTOCK_LAB_WINDOWS=1`.
 
+## The Dell lab (live test hardware)
+
+A disposable physical machine, a Dell Latitude E5470 with Intel HD 530 graphics, is the lab for anything that needs real hardware: watching the shell live, real input (touchpad, pen, keyboard), real GPU compositing, and the Linux machine checklist. The maintainer set it up on 2026-11-30 and allows anything on it, including replacing its KDE and Plasma builds, if it helps development.
+
+- **Reach:** the ssh_config host `ticktock-dell`, with a dedicated key on the workstation. `scripts/dell.sh push | exec | run | pull | ssh` works from any Tick-Tock checkout, the same way as `lab.sh`. Commands are logged to `~/ticktock-lab/run.log` on the Dell.
+- **System:** Ubuntu 26.10, Plasma 6.7.5 (the "previous" release in `supported-plasma.conf`), Qt 6.11. Build dependencies come from `ci/install-deps.sh ubuntu plasma`. Passwordless sudo is on.
+- **Builds are native,** in `build-dell/` of a project (git-ignored). The integration build from `main` lives in `~/src/tick-tock-shell-main` and is installed in `/usr`, so "Tick-Tock" is a session at the Dell's login screen.
+- **Shared:** every thread uses the same machine, and the maintainer may be using its screen. Don't log out the maintainer's session or reinstall the session package without asking the integration session.
+
+The VM guest stays in use for the Arch (Plasma 6.8) and Ubuntu 26.04 (Plasma 6.6 LTS) containers.
+
 ## Commands
 - Sync a project: `scripts/lab.sh push` in that project (or `scripts/lab.sh run '<cmd>'`, which pushes first).
 - In a container: `scripts/lab.sh run 'scripts/in-container.sh <image> <project> <command...>'`; every checkout is mounted at `/src`, builds go in the git-ignored `build-lab/` of a project, so a later push does not delete them.
