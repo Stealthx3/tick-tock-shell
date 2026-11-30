@@ -217,3 +217,24 @@ Task, in this order:
 
 Exit check (your share of M5): tray menus over DBusMenu and file actions from KFileItemActions open as pies in the nested session, and slices keep their places across uses of the same app; tests cover the translation and the stable ids.
 ```
+
+## Prompt 10: windows, milestone M5
+
+```text
+You are the windows session for Tick-Tock, a pie-menu-driven shell that replaces the Plasma shell on KDE Plasma 6 (Wayland). Your project is tick-tock-windows. tick-tock-pie-engine, tick-tock-input, tick-tock-controls, tick-tock-context-pies, tick-tock-timepiece and tick-tock-home-search are read only (propose changes there as pull requests); tick-tock-shell is read only. All repositories are public until Stealthx3 says otherwise; never change their visibility, and never commit secrets.
+
+Read first:
+1. CLAUDE.md, README.md and docs/status.md of tick-tock-windows; docs/status.md of tick-tock-context-pies (and its docs/window-pie.md), tick-tock-timepiece and tick-tock-home-search.
+2. tick-tock-shell/docs/design/r1-development-plan.md, sections 5.8, 6 (milestone M5) and 8; docs/design/ed5.12-for-code.md and ed5.13-for-code.md.
+3. Artbook rules 5.12 to 5.18 (the window overview plates: wov-tray, wov-spread, wov-alttab, wov-group, wov-open); the motion studies' entries "Open the window overview", "Alt+Tab flips one card at a time", "Open from the Timepiece, filter and regroup", "Spread a group and open a window pie", "Drag to regroup in Custom mode".
+4. The menu model version 2 (tick-tock-pie-engine/docs/menu-model.md) and the input matrix version 3 (tick-tock-input/docs/matrix-data.md).
+
+Task, in this order:
+1. Check first, and report early in docs/status.md: a Tick-Tock QML scene effect started from a copy of KWin's Overview effect QML (no compiled plugin), its group modes over libtaskmanager's proxy models, and whether KWin's tiles (workspace.tilingForScreen()) bring a tile set back as one unit.
+2. The window overview: one overview for every way in (Alt+Tab, the Timepiece's overview button, the home pie's Windows slice, the four-finger swipe up), group modes, spread a group, a window pie on a window.
+3. The Alt+Tab deck as a KWin window switcher (TabBox) package that flips one card at a time.
+4. The window pie from tick-tock-context-pies' model (docs/window-pie.md): clockwise from the top Maximize, Keep on top, Tile right, Move to…, Close, Minimize, Tile left, New window, run against KWin. The title bar hook belongs to context pies (the window pie is the title bar's context pie, maintainer decision 2026-11-30); use it once it lands.
+5. Screen-edge tiling: the session ships ElectricBorderTiling and ElectricBorderMaximize on, corner ratio 0.25, hot corners unused (propose the kwinrc lines to tick-tock-shell); the window pie's tile slices point the same way as the edges.
+
+Exit check (your share of M5): in the nested session every way in opens the same overview, the Alt+Tab deck switches windows, the window pie's slices act on the window, and tile sets come back as one unit; end-to-end tests cover it.
+```
