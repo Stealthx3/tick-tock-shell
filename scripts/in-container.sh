@@ -7,7 +7,8 @@
 #   scripts/in-container.sh <image> <workdir under /src> <command...>
 #   images: arch-plasma-free | arch-plasma | ubuntu-plasma
 # TICKTOCK_LAB_WINDOWS=1 opens nested test sessions as windows on the lab display
-# (needs 3D in the VM); TICKTOCK_HEADLESS=1 keeps them headless.
+# (needs 3D in the VM); TICKTOCK_HEADLESS=1 keeps them headless. The guest's
+# render node is always passed in.
 # Example (from the host):
 #   scripts/lab.sh run 'scripts/in-container.sh arch-plasma tick-tock-shell cmake -S . -B /tmp/b'
 set -eu
@@ -25,9 +26,12 @@ sock="/run/user/$(id -u)/tick-tock-lab"
 # only with GPU acceleration (docs/LAB.md, "The lab display").
 if [ -S "$sock" ] && [ "${TICKTOCK_LAB_WINDOWS:-0}" = 1 ] && [ "${TICKTOCK_HEADLESS:-0}" != 1 ]; then
     display="-v $(readlink -f "$sock"):/run/tick-tock-lab/wayland -e TICKTOCK_LAB_DISPLAY=/run/tick-tock-lab/wayland"
-    # The render node, so the nested KWin can use it.
-    [ -e /dev/dri/renderD128 ] && display="$display --device /dev/dri/renderD128 --group-add keep-groups"
 fi
+# The render node, whenever the guest has one: KWin 6.8 --virtual sees it through
+# sysfs, and without access it gives up on compositing and quits a few seconds
+# after start. With it, KWin composites on llvmpipe (found by the context pies
+# thread, 2026-11-30).
+[ -e /dev/dri/renderD128 ] && display="$display --device /dev/dri/renderD128 --group-add keep-groups"
 
 # shellcheck disable=SC2086
 exec podman run --rm --userns=keep-id --cap-add SYS_NICE -v "$src:/src:Z" -w "/src/$workdir" \
