@@ -5,4 +5,5 @@ Type=Application
 Name=Tick-Tock home pie
 Exec=tick-tock-home
 NoDisplay=true
+OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1

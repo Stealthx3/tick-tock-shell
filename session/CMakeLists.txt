@@ -24,4 +24,10 @@ configure_file(tick-tock.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.deskt
 install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${KDE_INSTALL_BINDIR}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
 install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
-install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg")
+install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg" PATTERN autostart EXCLUDE)
+# Plasma 6 starts autostart entries through systemd's xdg-autostart generator,
+# which reads only the system autostart folder (/etc/xdg/autostart) and the
+# user's, not the session's XDG_CONFIG_DIRS. So the entries go there, each with
+# OnlyShowIn=TickTock: they start only in the Tick-Tock session, whose
+# DesktopNames add TickTock to XDG_CURRENT_DESKTOP.
+install(DIRECTORY xdg/autostart/ DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")

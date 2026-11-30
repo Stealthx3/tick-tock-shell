@@ -5,4 +5,5 @@ Type=Application
 Name=Tick-Tock context pies
 Exec=tick-tock-context-pies
 NoDisplay=true
+OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1
