@@ -7,11 +7,11 @@
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
 TickTockPieEngine      tick-tock-pie-engine     5bdd48eacee80c56aa58d542abf227f59033bee5
 TickTockInput          tick-tock-input          5c09cea8506553ddbcdbdb8c4a1479b1fbf43ef0
-TickTockHomeSearch     tick-tock-home-search    2dc54bdda0b9fd15fa0857ea8a711e2b060c7ed1
+TickTockHomeSearch     tick-tock-home-search    ffab1dd652e7970a44526f79a49c71e86afd933c
 TickTockControls       tick-tock-controls       4fcb96c9c3f622c1564768499ba0051b9798a068
 TickTockContextPies    tick-tock-context-pies   4f7d5b90d277850d8f6e37a62bbb427fed801759
-TickTockTimepiece      tick-tock-timepiece      2c143514b3a0baf2c801299f2ba83f07bd04ae96
-TickTockNotifications  tick-tock-notifications  91c3edcdff5dccdec2054eec4d0823386d0a93e3
+TickTockTimepiece      tick-tock-timepiece      be69d3b490383d0df2a9642f89077536c7477507
+TickTockNotifications  tick-tock-notifications  5335ef918247b2b5ea8a40d6c9889d0c7236ec46
 TickTockWindows        tick-tock-windows        72d580cc6010e36a6d0eead4b1964639c9eddd54
-TickTockTable          tick-tock-table          f11ab9f9c52d5e5176347966cc970330bdc1151c
+TickTockTable          tick-tock-table          e970a9ce4e06f453a83d78cc0524dc878f01ddad
 TickTockThemes         tick-tock-themes         1ef64c5ab05d220b42bd162adb70b1d489d7465f

@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Tick-Tock contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+set(TICKTOCK_XDG_DIR "${KDE_INSTALL_FULL_DATADIR}/tick-tock/xdg")
 set(TICKTOCK_SUPPORTED_PLASMA_FILE "${KDE_INSTALL_FULL_DATADIR}/tick-tock/supported-plasma.conf")
 
 # Plasma's own session runs startplasma-wayland through this helper, which starts
@@ -23,3 +24,4 @@ configure_file(tick-tock.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.deskt
 install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${KDE_INSTALL_BINDIR}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
 install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
+install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg")

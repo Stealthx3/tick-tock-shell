@@ -41,7 +41,7 @@ project edits this file.
 ## Phase 4 — Shell surfaces (M4)
 - [x] **4.1** The Timepiece: clock button, bands and the status pie
 - [x] **4.2** Dodge, bead, sliver and behind fullscreen
-- [ ] **4.3** Notifications: bead and pill, countdown, recall and history
+- [x] **4.3** Notifications: bead and pill, countdown, recall and history
 - [x] **4.4** The Table: empty layout, Table pie and Plasma widgets
 - [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
 

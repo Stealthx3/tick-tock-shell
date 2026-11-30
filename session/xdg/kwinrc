@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Tick-Tock session defaults for KWin (a user's own ~/.config/kwinrc still wins;
+# docs/status.md, open point 4). The home pie's KWin script owns Meta.
+[Plugins]
+tick-tock-homeEnabled=true
