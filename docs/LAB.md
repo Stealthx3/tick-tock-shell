@@ -53,6 +53,7 @@ Giving the VM 3D (virgl on the host's NVIDIA card) was tried on 2026-11-30: QEMU
 - `kwin_wayland` carries the CAP_SYS_NICE file capability; containers must add it (`--cap-add SYS_NICE`, in `in-container.sh` and CI) or exec fails with "Operation not permitted".
 - `plasmashell --version` needs a display: it hangs (Debian 6.3) or crashes (Ubuntu 26.04) without one. The session script reads plasmashell's version from Plasma's `wayland-sessions/plasma.desktop` instead; Ubuntu ships that file in `plasma-session-wayland`.
 - The nested session needs `plasma-desktop` (the folder-view containment and the activity switcher QML the copied shell package uses) and must pass `WAYLAND_DISPLAY` to D-Bus-activated services, or kactivitymanagerd aborts.
+- File drag and drop in the containers: with every URL drag, Qt offers a document-portal file transfer (`application/vnd.portal.filetransfer`). The receiving Qt app then reads `text/uri-list` only through the portal, with no fallback. The containers have no `/dev/fuse`, so the receiver gets no URLs at all. In tests, offer the URLs as `text/x-moz-url` (UTF-16 "URL\ntitle" pairs), which Qt Wayland turns into `text/uri-list` without the portal. Example: tick-tock-table's `tests/e2e/drag-source.cpp`.
 
 ## Log
 - 2026-11-29 — Lab display (asked for by the maintainer: the work was not visible in virt-manager): standard kernel for virtio-gpu, then sway on tty1 with the live log. Nested KWin windows need 3D.
