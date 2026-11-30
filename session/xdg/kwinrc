@@ -17,8 +17,13 @@ tick-tock-windowsEnabled=true
 overviewEnabled=false
 
 # The Alt+Tab deck (tick-tock-windows; rules 5.16 and 5.17).
+# Immutable ([$i]): Plasma's startplasma puts ~/.config/kdedefaults first in
+# XDG_CONFIG_DIRS, and the global theme's defaults there set this key (Breeze:
+# org.kde.breeze.desktop), which would shadow ours and bring back Plasma's
+# own switcher. Marked here, in the Tick-Tock session's own folder only, it
+# wins over kdedefaults; a plain Plasma session does not read this file.
 [TabBox]
-LayoutName=ticktock-deck
+LayoutName[$i]=ticktock-deck
 
 # Screen-edge tiling on, hot corners unused (case study p. 55; rule 5.12):
 # left and right edges tile halves, corners take quarters over the outer 25 %
