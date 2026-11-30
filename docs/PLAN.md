@@ -33,16 +33,16 @@ project edits this file.
 
 ## Phase 3 — Core interaction (M3)
 - [ ] **3.1** Input layer for the five release 1 rows: mouse, touchpad, keyboard, pen, touch screen
-- [ ] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
+- [x] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
 - [ ] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
-- [ ] **3.4** The dial and flip slices
+- [x] **3.4** The dial and flip slices
 - [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
 
 ## Phase 4 — Shell surfaces (M4)
-- [ ] **4.1** The Timepiece: clock button, bands and the status pie
-- [ ] **4.2** Dodge, bead, sliver and behind fullscreen
+- [x] **4.1** The Timepiece: clock button, bands and the status pie
+- [x] **4.2** Dodge, bead, sliver and behind fullscreen
 - [ ] **4.3** Notifications: bead and pill, countdown, recall and history
-- [ ] **4.4** The Table: empty layout, Table pie and Plasma widgets
+- [x] **4.4** The Table: empty layout, Table pie and Plasma widgets
 - [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
 
 ## Phase 5 — Windows and context (M5)
