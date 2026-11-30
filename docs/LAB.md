@@ -28,6 +28,14 @@ All eleven projects share this guest: each project's `lab.env` names the same gu
 | `ticktock-dev:arch-plasma` | archlinux:latest | plasma | current release (6.8.3 on 2026-11-29) |
 | `ticktock-dev:ubuntu-plasma` | ubuntu:26.04 | plasma | 6.6 LTS (6.6.7) |
 
+## The lab display (what virt-manager shows)
+
+Debian's cloud kernel has no graphics driver, so the VM's screen could only show a text console. `scripts/provision.sh` therefore installs Debian's standard kernel (virtio-gpu) as the boot default. After a reboot, tty1 runs a sway session on the VM's screen (`/usr/local/bin/tick-tock-lab-display`, started from `/etc/profile.d/zy-tick-tock-lab-display.sh`) with a terminal showing the live log of every lab command (Ctrl-C for a shell). Open it with `scripts/lab.sh view`, or double-click lab-tick-tock-main in virt-manager. If the display cannot start, tty1 falls back to the text feed; `/tmp/tick-tock-lab-display.log` in the guest says why.
+
+**Nested test sessions as windows: not yet.** `scripts/in-container.sh` can hand the display's socket to a container (`TICKTOCK_LAB_WINDOWS=1`), and `scripts/nested-session.sh` and the end-to-end tests then start their nested KWin in a window there. KWin 6.8 refuses to: nested on Wayland it needs `wp_single_pixel_buffer_manager_v1` (missing in Debian's KWin 6.3, hence sway) and GPU compositing; nested on X11 it needs DRI3. The VM has no 3D, so tests stay headless by default.
+
+Giving the VM 3D (virgl on the host's NVIDIA card) was tried on 2026-11-30: QEMU's EGL failed to initialise (`eglInitialize failed: EGL_NOT_INITIALIZED`, `render node init failed`) and the VM did not start, so the setting was reverted. The likely cause is that libvirt gives QEMU a private `/dev` holding only the render node, while NVIDIA's EGL also needs `/dev/nvidiactl`, `/dev/nvidia0` and `/dev/nvidia-modeset`. Fixing it means adding those to `cgroup_device_acl` in the host's `/etc/libvirt/qemu.conf` (or setting `namespaces = []`) and restarting libvirtd: a host change for the maintainer to make. Then: `virt-xml lab-tick-tock-main --edit --video model.type=virtio,model.acceleration.accel3d=yes` and `--edit --graphics type=spice,listen=none,gl.enable=yes,gl.rendernode=/dev/dri/renderD128`, drop `WLR_RENDERER=pixman` from the display script, and set `TICKTOCK_LAB_WINDOWS=1`.
+
 ## Commands
 - Sync a project: `scripts/lab.sh push` in that project (or `scripts/lab.sh run '<cmd>'`, which pushes first).
 - In a container: `scripts/lab.sh run 'scripts/in-container.sh <image> <project> <command...>'`; every checkout is mounted at `/src`, builds go in the git-ignored `build-lab/` of a project, so a later push does not delete them.
@@ -47,4 +55,6 @@ All eleven projects share this guest: each project's `lab.env` names the same gu
 - The nested session needs `plasma-desktop` (the folder-view containment and the activity switcher QML the copied shell package uses) and must pass `WAYLAND_DISPLAY` to D-Bus-activated services, or kactivitymanagerd aborts.
 
 ## Log
+- 2026-11-29 — Lab display (asked for by the maintainer: the work was not visible in virt-manager): standard kernel for virtio-gpu, then sway on tty1 with the live log. Nested KWin windows need 3D.
+- 2026-11-30 — virgl 3D tried and reverted (QEMU EGL failed on the NVIDIA render node); see "The lab display".
 - 2026-11-29 — doctor OK; lab-tick-tock-main created on lab-base-debian13 (first SSH took longer than lab.sh's 120 s while cloud-init updated packages; a second `up` found it). Snapshot `clean`. Provisioned with Debian's Plasma 6.3 and the three podman images.
