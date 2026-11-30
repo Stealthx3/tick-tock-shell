@@ -65,6 +65,8 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
   - `aim(angle, tilt)`: the left stick, for the color wheel.
   - `pull(amount 0 to 1)`: the right trigger, for pull past the rim.
   - `step2(±1)`: Left and Right on a control's second axis, for the hub pad.
+  - A global `overlay` intent bound to a four-finger pinch out. Input's KWin script (declarative, for PinchGestureHandler on Plasma 6.4 and later) calls the Table's `org.ticktock.Table /Overlay Summon(output, held)` (rule 5.7).
+  - `keydown K` and `keyup K` in `ticktock-fake-input`, for chords in end-to-end tests (the Timepiece and the Table carry temporary local copies).
 - **tick-tock-pie-engine, menu format addition:** a flip slice may carry items that open on hold. The Timepiece's Wi-Fi and Bluetooth slices detect the hold locally until the engine has this (accepted in principle, 2026-11-30).
 
 ## Decisions at M0 (integration session; engineering only, no design)
