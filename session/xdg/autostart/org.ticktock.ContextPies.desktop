@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Tick-Tock context pies
+Exec=tick-tock-context-pies
+NoDisplay=true
+X-KDE-autostart-phase=1

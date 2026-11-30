@@ -3,7 +3,9 @@
 # Tick-Tock session defaults for KWin (a user's own ~/.config/kwinrc still wins;
 # docs/status.md, open point 4). The home pie's KWin script owns Meta.
 # tick-tock-input's overlay gesture: a four-finger pinch out opens the widget
-# overlay (rule 5.7).
+# overlay (rule 5.7). tick-tock-context-pies' title bar hook opens the window pie
+# on a title bar's context trigger (maintainer decision, 2026-11-30).
 [Plugins]
 tick-tock-homeEnabled=true
 tick-tock-overlay-gestureEnabled=true
+ticktock-titlebarEnabled=true
