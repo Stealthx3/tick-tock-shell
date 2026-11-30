@@ -5,4 +5,5 @@ Type=Application
 Name=Tick-Tock windows
 Exec=tick-tock-windows
 NoDisplay=true
+OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1

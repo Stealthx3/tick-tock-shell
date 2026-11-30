@@ -5,4 +5,5 @@ Type=Application
 Name=Tick-Tock notifications
 Exec=tick-tock-notifications
 NoDisplay=true
+OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1

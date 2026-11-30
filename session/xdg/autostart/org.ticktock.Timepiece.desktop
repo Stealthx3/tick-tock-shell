@@ -5,4 +5,5 @@ Type=Application
 Name=Tick-Tock Timepiece
 Exec=tick-tock-timepiece
 NoDisplay=true
+OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1
