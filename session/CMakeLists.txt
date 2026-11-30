@@ -28,6 +28,7 @@ install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg" PATTER
 # Plasma 6 starts autostart entries through systemd's xdg-autostart generator,
 # which reads only the system autostart folder (/etc/xdg/autostart) and the
 # user's, not the session's XDG_CONFIG_DIRS. So the entries go there, each with
-# OnlyShowIn=TickTock: they start only in the Tick-Tock session, whose
-# DesktopNames add TickTock to XDG_CURRENT_DESKTOP.
+# Exec through tick-tock-autostart, which runs them only in the Tick-Tock
+# session (TICKTOCK_SESSION=1, set by tick-tock-session).
 install(DIRECTORY xdg/autostart/ DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")
+install(PROGRAMS tick-tock-autostart DESTINATION "${KDE_INSTALL_BINDIR}")

@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# tick-tock-autostart PROGRAM [ARGS...]: run PROGRAM only in the Tick-Tock
+# session. The autostart entries in /etc/xdg/autostart go through this:
+# Plasma 6 starts them through systemd, whose only built-in test
+# (OnlyShowIn, against XDG_CURRENT_DESKTOP) cannot tell Tick-Tock from Plasma,
+# because startplasma sets XDG_CURRENT_DESKTOP=KDE either way. tick-tock-session
+# sets TICKTOCK_SESSION=1, which startplasma hands to systemd, and clears it
+# when the session ends.
+[ "${TICKTOCK_SESSION:-}" = 1 ] || exit 0
+exec "$@"

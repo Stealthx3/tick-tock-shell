@@ -3,7 +3,6 @@
 [Desktop Entry]
 Type=Application
 Name=Tick-Tock windows
-Exec=tick-tock-windows
+Exec=tick-tock-autostart tick-tock-windows
 NoDisplay=true
-OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1
