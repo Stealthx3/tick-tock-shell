@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     5bdd48eacee80c56aa58d542abf227f59033bee5
-TickTockInput          tick-tock-input          5c09cea8506553ddbcdbdb8c4a1479b1fbf43ef0
-TickTockHomeSearch     tick-tock-home-search    ffab1dd652e7970a44526f79a49c71e86afd933c
-TickTockControls       tick-tock-controls       4fcb96c9c3f622c1564768499ba0051b9798a068
-TickTockContextPies    tick-tock-context-pies   4f7d5b90d277850d8f6e37a62bbb427fed801759
-TickTockTimepiece      tick-tock-timepiece      be69d3b490383d0df2a9642f89077536c7477507
-TickTockNotifications  tick-tock-notifications  5335ef918247b2b5ea8a40d6c9889d0c7236ec46
-TickTockWindows        tick-tock-windows        72d580cc6010e36a6d0eead4b1964639c9eddd54
-TickTockTable          tick-tock-table          e970a9ce4e06f453a83d78cc0524dc878f01ddad
-TickTockThemes         tick-tock-themes         1ef64c5ab05d220b42bd162adb70b1d489d7465f
+TickTockPieEngine      tick-tock-pie-engine     46a3829d471a30b27bcf4666c6a8e63b23f22b81
+TickTockInput          tick-tock-input          ccd6ccda3efbd91b81ba69df2412cdeed0a3a947
+TickTockHomeSearch     tick-tock-home-search    2e39c1a50cc578dc59aeaa00628c4822aec78aa3
+TickTockControls       tick-tock-controls       dd8d8849eb3da0f5dd24cf451c39a2cb3246596b
+TickTockContextPies    tick-tock-context-pies   551344d2b3a67e96847f426aa81d49639fb96161
+TickTockTimepiece      tick-tock-timepiece      524c921cf6d9c6af3628a5b924e71a1dc9204f01
+TickTockNotifications  tick-tock-notifications  97c052a2118648f80be66aefd3f80202c5eb36f5
+TickTockWindows        tick-tock-windows        8d4482df449bd7cc6d612fe7bc8d917adf516e2e
+TickTockTable          tick-tock-table          1baecb5e2237b560e0438763f5fa81d73602f829
+TickTockThemes         tick-tock-themes         cd6cfcd113bffe07a6337908d8b43a68ae263be3

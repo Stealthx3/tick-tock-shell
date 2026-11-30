@@ -31,9 +31,12 @@ ubuntu|debian)
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update
+    # The archive mirrors drop the odd download: retry each one, and the
+    # whole install once more after a fresh index.
+    apt="apt-get -o Acquire::Retries=5"
+    $apt update
     # shellcheck disable=SC2086
-    apt-get install -y --no-install-recommends $pkgs
+    $apt install -y --no-install-recommends $pkgs || { $apt update && $apt install -y --no-install-recommends $pkgs; }
     ;;
 *)
     echo "install-deps: unknown distro $distro" >&2; exit 2 ;;
