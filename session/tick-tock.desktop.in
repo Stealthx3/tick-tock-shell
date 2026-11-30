@@ -6,7 +6,7 @@
 Exec=@TICKTOCK_SESSION_EXEC@
 TryExec=@KDE_INSTALL_FULL_BINDIR@/tick-tock-session
 Type=Application
-DesktopNames=KDE;TickTock
+DesktopNames=KDE
 Name=Tick-Tock
 Comment=Tick-Tock, the pie-driven shell, on KDE Plasma (Wayland)
 X-KDE-PluginInfo-Version=@PROJECT_VERSION@

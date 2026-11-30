@@ -3,7 +3,6 @@
 [Desktop Entry]
 Type=Application
 Name=Tick-Tock Timepiece
-Exec=tick-tock-timepiece
+Exec=tick-tock-autostart tick-tock-timepiece
 NoDisplay=true
-OnlyShowIn=TickTock;
 X-KDE-autostart-phase=1

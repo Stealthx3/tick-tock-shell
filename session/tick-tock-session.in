@@ -172,5 +172,14 @@ export PLASMA_DEFAULT_SHELL="$SHELL_PACKAGE"
 case "${QT_QPA_PLATFORMTHEME:-kde}" in
     kde|"") export QT_QPA_PLATFORMTHEME=ticktock ;;
 esac
+# Tick-Tock's autostart entries run only while this is set (tick-tock-autostart);
+# startplasma hands the environment to systemd's user manager.
+export TICKTOCK_SESSION=1
+
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
-exec startplasma-wayland
+startplasma-wayland
+status=$?
+# The user manager can outlive this session: clear the marker, so a plain Plasma
+# login afterwards does not start Tick-Tock's programs.
+systemctl --user unset-environment TICKTOCK_SESSION PLASMA_DEFAULT_SHELL 2>/dev/null
+exit "$status"
