@@ -34,23 +34,40 @@ Meta and the pointer position come from a KWin script (no compiled plugin): KWin
 
 Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green on `main` of all eleven projects (checked 2026-11-29), and every pull request runs it. Copied KDE files keep their own SPDX headers; files that cannot carry one are covered by each project's `REUSE.toml`. The verbatim workstation scripts (`scripts/*.mjs`, `scripts/lab.sh`) are annotated GPL-2.0-or-later there, like the rest of the project. REUSE is a required check on tick-tock-shell's `main`; the component projects run it on every change but do not block merges on it.
 
-## Milestone M4 (shell surfaces): in progress
-
-- **The Timepiece** (tick-tock-timepiece#2, merged 2026-11-29): the clock and status band, the status pie, the clock's hubless home fan (with tick-tock-pie-engine#3, the anchored fan), dodge, bead, sliver and behind-fullscreen, with end-to-end tests in the nested session.
-- **The Table** (tick-tock-table#2 and this project's #4, merged 2026-11-29): the empty Table as the shell package's desktop containment, the Table pie on right-click, the widget overlay on Meta+Space. Gap in the exit check: the widget in the test is a local Plasma widget, not one downloaded from the KDE Store (no store access in the lab); on the Linux machine checklist.
-- **Notifications** (4.3; tick-tock-notifications#2 and tick-tock-timepiece#4, merged): bead and pill, countdown, docking on the recall button, recall and the notification pie; remaining kinds in progress.
-
 ## Milestone M3 (core interaction): in progress
 
-- **Home pie and search** (tick-tock-home-search#2, merged): the eight home slices with their rings (Windows, Context and Music dimmed until their components exist), the search overlay on KRunner, and `tick-tock-home` on Meta through its own KWin script, replacing the first test's window list.
-- **Controls** (tick-tock-controls#2 with menu format v2, tick-tock-pie-engine#5, and matrix format v2, tick-tock-input#3, all merged): the binding model, the dial on output volume, flip slices and the A to Z reel.
-- **Themes** (in review): the geometry and look split is merged (tick-tock-pie-engine#4); the theme format and the first themes follow.
-- The session now starts `tick-tock-home`, `tick-tock-timepiece` and `tick-tock-notifications` (autostart entries in Tick-Tock's installed session defaults, `share/tick-tock/xdg`, which `tick-tock-session` puts in `XDG_CONFIG_DIRS` after `~/.config/tick-tock`), enables the home pie's KWin script and frees KWin 6.8's Meta+T ("Edit Tiles") for the Table's quick-select. Like the overlay, these are defaults a user's own `~/.config` still overrides (open point 4).
+- **Home pie and search** (tick-tock-home-search#2 to #4, merged): the eight home slices with their rings, the search overlay on KRunner, and `tick-tock-home` on Meta through its own KWin script. In progress: `org.ticktock.Home` `SummonAnchored`, `Menu()` and `Activate(path)` for The Timepiece, and Recent as recently used apps (maintainer decision, 2026-11-30).
+- **Controls**: done for M3 and M5. All seven control types are built (dial, detent dial, flip slices, the A to Z reel, pull past the rim, color wheel, hub pad; tick-tock-controls#2 to #9, binding interface v3).
+- **Themes** (tick-tock-themes#2 and #4, merged): theme format v1, the default look (Ember), a second theme (Petal), the sound latency check.
+- The session starts `tick-tock-home`, `tick-tock-timepiece` and `tick-tock-notifications` (autostart entries in Tick-Tock's installed session defaults, `share/tick-tock/xdg`, which `tick-tock-session` puts in `XDG_CONFIG_DIRS` after `~/.config/tick-tock`). It also enables the home pie's KWin script and frees KWin 6.8's Meta+T ("Edit Tiles") for the Table's quick-select. Like the overlay, these are defaults that a user's own `~/.config` still overrides (open point 4).
+
+## Milestone M4 (shell surfaces): in progress
+
+- **The Timepiece** (tick-tock-timepiece#2 to #11, merged): the clock (on Plasma's own clock), status band and live status sources, the status pie through ControlHost, tray app pies and the tray settings window, the five clock faces, dodge, bead, sliver, behind-fullscreen, drag to a placement, and the home link. In progress: maintainer decisions of 2026-11-30 (Wi-Fi and Bluetooth flips with a hold-to-list, Meta+drag, the icon-only tray peek).
+- **The Table** (tick-tock-table#2 to #8, merged): the empty Table, the Table pie, the widget overlay and the widget pie, Screens, the ring of desktops with previews and a wallpaper per desktop. In progress: the Table card (rule 5.6). Exit-check gap: the widget in the test is a local Plasma widget, not one downloaded from the KDE Store (no store access in the lab); it is on the Linux machine checklist.
+- **Notifications** (tick-tock-notifications#2, #3 and #5, merged): bead and pill, countdown, docking and recall, the notification and history pies, every kind, activation tokens (with a fallback for KWindowSystem before 6.19, as on Debian 13).
+
+## Milestone M5 (context and controls)
+
+- Controls: done (above).
+- Context pies (Prompt 9): not started yet. It needs the maintainer at the desktop app to start the session.
 
 ## Next
 
-- Milestone M3 (core interaction): open the home pie and search session (Prompt 3) and the controls session (Prompt 4) in `docs/handoff/starting-prompts.md`; Prompts 5 to 7 (the Table, the Timepiece, themes) follow as review time allows.
+- Start the context pies session (Prompt 9) and an input session for matrix format version 3.
+- Pin moves after each round of component merges (tick-tock-shell#9).
+- Design questions waiting for the maintainer, listed in each component's Open points: Timepiece 32, 38, 40, 41; controls 25, 27 to 32; themes (which second theme ships, default sounds, plates pp. 27 to 29).
 - Run the Linux machine checklist below.
+
+## Follow-ups for components without a running session
+
+- **tick-tock-input, matrix format version 3** (additive, under `when: control`), as proposed in tick-tock-controls' `docs/status.md` (Interface needs):
+  - `aim(angle, tilt)`: the left stick, for the color wheel.
+  - `pull(amount 0 to 1)`: the right trigger, for pull past the rim.
+  - `step2(±1)`: Left and Right on a control's second axis, for the hub pad.
+  - A global `overlay` intent bound to a four-finger pinch out. Input's KWin script (declarative, for PinchGestureHandler on Plasma 6.4 and later) calls the Table's `org.ticktock.Table /Overlay Summon(output, held)` (rule 5.7).
+  - `keydown K` and `keyup K` in `ticktock-fake-input`, for chords in end-to-end tests (the Timepiece and the Table carry temporary local copies).
+- **tick-tock-pie-engine, menu format addition:** a flip slice may carry items that open on hold. The Timepiece's Wi-Fi and Bluetooth slices detect the hold locally until the engine has this (accepted in principle, 2026-11-30).
 
 ## Decisions at M0 (integration session; engineering only, no design)
 
