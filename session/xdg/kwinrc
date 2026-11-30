@@ -4,6 +4,25 @@
 # docs/status.md, open point 4). The home pie's KWin script owns Meta.
 # tick-tock-input's overlay gesture: a four-finger pinch out opens the widget
 # overlay (rule 5.7).
+# tick-tock-windows: the window overview effect and the KWin script that runs
+# the window pie's actions are on; KWin's own Overview is off, so the
+# four-finger swipe up opens Tick-Tock's overview (rule 5.15).
 [Plugins]
 tick-tock-homeEnabled=true
 tick-tock-overlay-gestureEnabled=true
+ticktock-overviewEnabled=true
+tick-tock-windowsEnabled=true
+overviewEnabled=false
+
+# The Alt+Tab deck (tick-tock-windows; rules 5.16 and 5.17).
+[TabBox]
+LayoutName=ticktock-deck
+
+# Screen-edge tiling on, hot corners unused (case study p. 55; rule 5.12):
+# left and right edges tile halves, corners take quarters over the outer 25 %
+# of each edge, the top edge maximizes. The hot-corner actions (Top, TopLeft,
+# ...) stay at KWin's default, None.
+[ElectricBorders]
+ElectricBorderTiling=true
+ElectricBorderMaximize=true
+ElectricBorderCornerRatio=0.25
