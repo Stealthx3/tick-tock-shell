@@ -166,5 +166,11 @@ fi
 
 # 3. The Tick-Tock shell package on the ordinary Plasma Wayland session.
 export PLASMA_DEFAULT_SHELL="$SHELL_PACKAGE"
+# Qt apps' context menus open as context pies through tick-tock-context-pies'
+# platform theme bridge, which forwards everything else to Plasma's own "kde"
+# theme. A theme the user chose themselves is left alone.
+case "${QT_QPA_PLATFORMTHEME:-kde}" in
+    kde|"") export QT_QPA_PLATFORMTHEME=ticktock ;;
+esac
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
 exec startplasma-wayland
