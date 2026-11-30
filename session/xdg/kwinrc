@@ -2,5 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Tick-Tock session defaults for KWin (a user's own ~/.config/kwinrc still wins;
 # docs/status.md, open point 4). The home pie's KWin script owns Meta.
+# tick-tock-input's overlay gesture: a four-finger pinch out opens the widget
+# overlay (rule 5.7).
 [Plugins]
 tick-tock-homeEnabled=true
+tick-tock-overlay-gestureEnabled=true
