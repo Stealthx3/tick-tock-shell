@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     d761b41e33cd9b20d91a09c4fe42fc852fc96792
-TickTockThemes         tick-tock-themes         96e44063ffb585e59b9eed1caa6a511e6d099514
-TickTockInput          tick-tock-input          eedc1f84dd702a76367a8edffc400c61b9d32e4c
-TickTockHomeSearch     tick-tock-home-search    2b1996f7d118c5966bf5c4cdabfe1497873c68b0
-TickTockControls       tick-tock-controls       ee5fcb9bdef0e2fde8642acc1fdf7ce07f40c948
-TickTockContextPies    tick-tock-context-pies   577c2aae7a4e373d83c8bf1c64013e72854b9281
-TickTockTimepiece      tick-tock-timepiece      0f122af7df0f635776c722740937255e34ffbdaf
-TickTockNotifications  tick-tock-notifications  ee5d4296ea67a450d990075875c6e032a7bd5398
-TickTockWindows        tick-tock-windows        0037dbcb31870617c32d9589ee8f2ca08a2767d8
-TickTockTable          tick-tock-table          962df1484d3f8afad97cb53c13bc671fdd4d4998
+TickTockPieEngine      tick-tock-pie-engine     ac3e412ff4ddcb50bc5fc6cd3acb487f7c3b8100
+TickTockThemes         tick-tock-themes         c70e5529e7f6ae4af9bd4a2f0b70ec80288d4138
+TickTockInput          tick-tock-input          085cd151e70b6014ce6266e5e340ff62df8a1420
+TickTockHomeSearch     tick-tock-home-search    c25119eb9ac6b9d3c66910d0ab1c7303d0ddb5a7
+TickTockControls       tick-tock-controls       37e1fcf3cef24eeb110104202da0cf7c5a7ed9c6
+TickTockContextPies    tick-tock-context-pies   d5e8718007e7d9227d20c5b92873b396dcf5c1d1
+TickTockTimepiece      tick-tock-timepiece      d7fe71c3be684ab68d5a0d1125a044fa64cabcac
+TickTockNotifications  tick-tock-notifications  ddb4313fafdfad1bb331ffac8588d5ee7682b2c3
+TickTockWindows        tick-tock-windows        115600e1146396adadc0f12f2c8e1e2a7c4d4d1e
+TickTockTable          tick-tock-table          09165889f0192c0d8da2482fbd35c5163289f453
