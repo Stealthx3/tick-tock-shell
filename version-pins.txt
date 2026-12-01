@@ -14,4 +14,4 @@ TickTockContextPies    tick-tock-context-pies   577c2aae7a4e373d83c8bf1c64013e72
 TickTockTimepiece      tick-tock-timepiece      0f122af7df0f635776c722740937255e34ffbdaf
 TickTockNotifications  tick-tock-notifications  ee5d4296ea67a450d990075875c6e032a7bd5398
 TickTockWindows        tick-tock-windows        0037dbcb31870617c32d9589ee8f2ca08a2767d8
-TickTockTable          tick-tock-table          f8cddfe2d5341b6231ad3737d0364fedfaad4ec1
+TickTockTable          tick-tock-table          962df1484d3f8afad97cb53c13bc671fdd4d4998
