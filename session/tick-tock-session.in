@@ -176,6 +176,23 @@ esac
 # startplasma hands the environment to systemd's user manager.
 export TICKTOCK_SESSION=1
 
+# 4. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
+# sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
+# It runs before plasmashell starts, so nothing visibly switches. The global
+# theme writes layered defaults (~/.config/kdedefaults), so anything the user
+# picks later in System Settings wins, and the marker stops it re-applying.
+# No --resetLayout: the panel layout is left alone.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2>/dev/null)" != true ] \
+    && command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+    if plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
+        kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember
+        kwriteconfig6 --file ticktockrc --group Session --key EmberThemeApplied true
+        log "applied the Ember theme (first Tick-Tock login)"
+    else
+        log "warning: could not apply org.ticktock.ember.desktop; will try again next login"
+    fi
+fi
+
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
 startplasma-wayland
 status=$?

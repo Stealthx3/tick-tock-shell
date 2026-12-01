@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Keep kded's appmenu module loaded: without com.canonical.AppMenu.Registrar,
+# Qt apps don't export their menu bars, and without org.kde.kappmenu, KWin
+# reports no application menu, so the menu-bar pie (tick-tock-context-pies,
+# rule 2.36) has nothing to open.
+[Module-appmenu]
+autoload=true
