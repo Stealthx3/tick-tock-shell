@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     26801b31dcefe15c57278b28d7b11d04ae5e7796
-TickTockInput          tick-tock-input          44c1f41e4df120e2275a8f384be7abd120273316
-TickTockHomeSearch     tick-tock-home-search    91c5cacf6c81e0c72e79581e9a0ce7f5656aff4b
-TickTockControls       tick-tock-controls       42414ddc613efb260c71e6821603233586afdb76
-TickTockContextPies    tick-tock-context-pies   be9c67fd6f61bec90aa7e61371a888a269e5edd4
-TickTockTimepiece      tick-tock-timepiece      5d39f1ed1810d174a6dc68b78911e287eae0425b
-TickTockNotifications  tick-tock-notifications  c9bede8069a61cc389f5be6a590907a9e2da0fcd
-TickTockWindows        tick-tock-windows        944107b472de82a0daa9bb3a13c62b52cde352dd
-TickTockTable          tick-tock-table          4e9fd0ad5b0a4389f47d78d7b98c4c7124bf102d
-TickTockThemes         tick-tock-themes         f015e741271eea8d1c1275abcd54b790ae6476be
+TickTockPieEngine      tick-tock-pie-engine     d761b41e33cd9b20d91a09c4fe42fc852fc96792
+TickTockThemes         tick-tock-themes         96e44063ffb585e59b9eed1caa6a511e6d099514
+TickTockInput          tick-tock-input          eedc1f84dd702a76367a8edffc400c61b9d32e4c
+TickTockHomeSearch     tick-tock-home-search    2b1996f7d118c5966bf5c4cdabfe1497873c68b0
+TickTockControls       tick-tock-controls       ee5fcb9bdef0e2fde8642acc1fdf7ce07f40c948
+TickTockContextPies    tick-tock-context-pies   577c2aae7a4e373d83c8bf1c64013e72854b9281
+TickTockTimepiece      tick-tock-timepiece      0f122af7df0f635776c722740937255e34ffbdaf
+TickTockNotifications  tick-tock-notifications  ee5d4296ea67a450d990075875c6e032a7bd5398
+TickTockWindows        tick-tock-windows        0037dbcb31870617c32d9589ee8f2ca08a2767d8
+TickTockTable          tick-tock-table          962df1484d3f8afad97cb53c13bc671fdd4d4998
