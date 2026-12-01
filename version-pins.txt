@@ -7,7 +7,7 @@
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
 TickTockPieEngine      tick-tock-pie-engine     8d61287ca04da457d88bdcaceaf5e21022d32775
 TickTockThemes         tick-tock-themes         b307ef2d4b3c0579ce876c1d362f70265a3d5a2c
-TickTockInput          tick-tock-input          9276093c4fc822262593b93e33fdc71372c5bc0e
+TickTockInput          tick-tock-input          3249f7e65e2db5c1713b54fe6cc49ef60ed876fc
 TickTockHomeSearch     tick-tock-home-search    3def15364fa8f3aba412402ecfb6bc3de39fd46c
 TickTockControls       tick-tock-controls       77e81e72fd8e94258fee36493cf7f5dbbc68bd43
 TickTockContextPies    tick-tock-context-pies   a386d15ab9fb7c4b4bc8b5ecb54dc89e55406673
