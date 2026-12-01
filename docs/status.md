@@ -97,6 +97,7 @@ Questions the design documents do not answer, raised here with a placeholder in 
 11. **Translations:** the copied QML keeps the `plasma_shell_org.kde.plasma.desktop` domain, so Plasma's installed translations apply. A Tick-Tock domain comes with the first Tick-Tock strings.
 12. **KWin's real-time capability in containers:** `kwin_wayland` needs CAP_SYS_NICE in the container's bounding set (CI adds it). Nothing to decide; noted for anyone adding a CI job.
 13. **Ember applied once also reaches a plain Plasma login.** The session applies the Ember global theme on the first Tick-Tock login (maintainer decisions 13 and 14, 2026-12-01). `plasma-apply-lookandfeel` writes into `~/.config/kdeglobals` and `~/.config/kdedefaults`, which a plain Plasma session reads too, so the same user's Plasma desktop turns Ember as well. Keeping them apart is open point 4's question.
+14. **Meta+Tab is freed in the user's own kglobalshortcutsrc.** kglobalaccel reads only `~/.config/kglobalshortcutsrc`, so the session writes three entries there once (KWin's Walk Through Windows pair keep only Alt+Tab, and plasmashell's Walk through activities is unbound). A plain Plasma login afterwards keeps that change too (open point 4).
 
 ## Checklist for the Linux machine (real hardware or a full login session)
 

@@ -176,7 +176,25 @@ esac
 # startplasma hands the environment to systemd's user manager.
 export TICKTOCK_SESSION=1
 
-# 4. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
+# 4. Meta+Tab, once: it opens Tick-Tock's window overview (tick-tock-windows;
+# maintainer decision, 2026-12-01). Stock KDE binds it to KWin's "Walk Through
+# Windows" and plasmashell's "Walk through activities", and kglobalaccel reads
+# only the user's own kglobalshortcutsrc, not XDG_CONFIG_DIRS, so the session
+# writes these entries there on the first Tick-Tock login (the same entries
+# tick-tock-windows' e2e test writes). Alt+Tab and Alt+Shift+Tab stay.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev/null)" != true ]; then
+    tab="$(printf '\t')"
+    kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows" \
+        "Alt+Tab,Meta+Tab${tab}Alt+Tab,Walk Through Windows"
+    kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows (Reverse)" \
+        "Alt+Shift+Tab,Meta+Shift+Tab${tab}Alt+Shift+Tab,Walk Through Windows (Reverse)"
+    kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key "next activity" \
+        "none,Meta+Tab,Walk through activities"
+    kwriteconfig6 --file ticktockrc --group Session --key MetaTabFreed true
+    log "freed Meta+Tab for the window overview (first Tick-Tock login)"
+fi
+
+# 5. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
 # sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
 # It runs before plasmashell starts, so nothing visibly switches. The global
 # theme writes layered defaults (~/.config/kdedefaults), so anything the user
