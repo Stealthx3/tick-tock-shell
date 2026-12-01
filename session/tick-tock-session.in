@@ -176,6 +176,41 @@ esac
 # startplasma hands the environment to systemd's user manager.
 export TICKTOCK_SESSION=1
 
+# 4. Meta+Tab, once: it opens Tick-Tock's window overview (tick-tock-windows;
+# maintainer decision, 2026-12-01). Stock KDE binds it to KWin's "Walk Through
+# Windows" and plasmashell's "Walk through activities", and kglobalaccel reads
+# only the user's own kglobalshortcutsrc, not XDG_CONFIG_DIRS, so the session
+# writes these entries there on the first Tick-Tock login (the same entries
+# tick-tock-windows' e2e test writes). Alt+Tab and Alt+Shift+Tab stay.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev/null)" != true ]; then
+    tab="$(printf '\t')"
+    kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows" \
+        "Alt+Tab,Meta+Tab${tab}Alt+Tab,Walk Through Windows"
+    kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows (Reverse)" \
+        "Alt+Shift+Tab,Meta+Shift+Tab${tab}Alt+Shift+Tab,Walk Through Windows (Reverse)"
+    kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key "next activity" \
+        "none,Meta+Tab,Walk through activities"
+    kwriteconfig6 --file ticktockrc --group Session --key MetaTabFreed true
+    log "freed Meta+Tab for the window overview (first Tick-Tock login)"
+fi
+
+# 5. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
+# sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
+# It runs before plasmashell starts, so nothing visibly switches. The global
+# theme writes layered defaults (~/.config/kdedefaults), so anything the user
+# picks later in System Settings wins, and the marker stops it re-applying.
+# No --resetLayout: the panel layout is left alone.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2>/dev/null)" != true ] \
+    && command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+    if plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
+        kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember
+        kwriteconfig6 --file ticktockrc --group Session --key EmberThemeApplied true
+        log "applied the Ember theme (first Tick-Tock login)"
+    else
+        log "warning: could not apply org.ticktock.ember.desktop; will try again next login"
+    fi
+fi
+
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
 startplasma-wayland
 status=$?

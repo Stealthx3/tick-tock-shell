@@ -8,12 +8,15 @@
 # tick-tock-windows: the window overview effect and the KWin script that runs
 # the window pie's actions are on; KWin's own Overview is off, so the
 # four-finger swipe up opens Tick-Tock's overview (rule 5.15).
+# tick-tock-input's menu-bar Alt script: an Alt tap over a window that exports
+# a menu bar opens it as a pie (rule 2.36; maintainer decision, 2026-12-01).
 [Plugins]
 tick-tock-homeEnabled=true
 tick-tock-overlay-gestureEnabled=true
 ticktock-titlebarEnabled=true
 ticktock-overviewEnabled=true
 tick-tock-windowsEnabled=true
+tick-tock-menubar-altEnabled=true
 overviewEnabled=false
 
 # The Alt+Tab deck (tick-tock-windows; rules 5.16 and 5.17).
