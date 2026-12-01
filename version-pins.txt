@@ -6,8 +6,8 @@
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
 TickTockPieEngine      tick-tock-pie-engine     f31d5bb0aa3f3266a7aa9f5de7b5308c6dff119b
-TickTockThemes         tick-tock-themes         b307ef2d4b3c0579ce876c1d362f70265a3d5a2c
-TickTockInput          tick-tock-input          4d6294d3dbb5e417917da3430f8ba1e6a0bc2711
+TickTockThemes         tick-tock-themes         6f3ea9dc90c9298eb902ef6096060763c53a6e32
+TickTockInput          tick-tock-input          4a999fb8c83a0c640d16b94a71ec2c96b2eac310
 TickTockHomeSearch     tick-tock-home-search    d4d9054e1dc89414916b07d11808a118f46e8cc8
 TickTockControls       tick-tock-controls       77e81e72fd8e94258fee36493cf7f5dbbc68bd43
 TickTockContextPies    tick-tock-context-pies   482a17934881c59f3fbff0928adf694b8d760e55
