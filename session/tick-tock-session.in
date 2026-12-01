@@ -202,7 +202,9 @@ fi
 # No --resetLayout: the panel layout is left alone.
 if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2>/dev/null)" != true ] \
     && command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
-    if plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
+    # No display exists before startplasma, so run it on the offscreen platform
+    # (without it, Qt aborts: no platform plugin).
+    if QT_QPA_PLATFORM=offscreen plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
         kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember
         kwriteconfig6 --file ticktockrc --group Session --key EmberThemeApplied true
         log "applied the Ember theme (first Tick-Tock login)"
