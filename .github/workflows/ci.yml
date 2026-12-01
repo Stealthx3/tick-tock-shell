@@ -89,3 +89,11 @@ jobs:
         run: cmake --build build
       - name: Test (the version check must say ${{ matrix.expect }})
         run: ctest --test-dir build --output-on-failure ${{ matrix.ctest_args }}
+      - name: Keep the logs of failed end-to-end tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-logs-${{ matrix.name }}
+          path: build/_deps/*-build/tests/failed-logs/
+          if-no-files-found: ignore
+          retention-days: 7

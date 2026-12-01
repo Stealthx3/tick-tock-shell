@@ -11,7 +11,7 @@ TickTockInput          tick-tock-input          eedc1f84dd702a76367a8edffc400c61
 TickTockHomeSearch     tick-tock-home-search    2b1996f7d118c5966bf5c4cdabfe1497873c68b0
 TickTockControls       tick-tock-controls       ee5fcb9bdef0e2fde8642acc1fdf7ce07f40c948
 TickTockContextPies    tick-tock-context-pies   577c2aae7a4e373d83c8bf1c64013e72854b9281
-TickTockTimepiece      tick-tock-timepiece      01d4fae874f397eefcd2b1b998b8f561927da405
+TickTockTimepiece      tick-tock-timepiece      0f122af7df0f635776c722740937255e34ffbdaf
 TickTockNotifications  tick-tock-notifications  ee5d4296ea67a450d990075875c6e032a7bd5398
 TickTockWindows        tick-tock-windows        0037dbcb31870617c32d9589ee8f2ca08a2767d8
-TickTockTable          tick-tock-table          0010c53517fd9b610ad0402396cdf367e92b81cd
+TickTockTable          tick-tock-table          2bdfe5400e3a924077f1c99a5062dfb0ab176ce7
