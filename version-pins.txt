@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     f31d5bb0aa3f3266a7aa9f5de7b5308c6dff119b
-TickTockThemes         tick-tock-themes         6f3ea9dc90c9298eb902ef6096060763c53a6e32
-TickTockInput          tick-tock-input          4a999fb8c83a0c640d16b94a71ec2c96b2eac310
-TickTockHomeSearch     tick-tock-home-search    d4d9054e1dc89414916b07d11808a118f46e8cc8
-TickTockControls       tick-tock-controls       77e81e72fd8e94258fee36493cf7f5dbbc68bd43
-TickTockContextPies    tick-tock-context-pies   482a17934881c59f3fbff0928adf694b8d760e55
-TickTockTimepiece      tick-tock-timepiece      9338086a428bb37b57f527b3c210247d4ce75dea
-TickTockNotifications  tick-tock-notifications  9445a2ddf53f5a9ce17113da847c42cb28282505
-TickTockWindows        tick-tock-windows        0e060da1f15f30969862a0b0cc80e2e98ba82e33
-TickTockTable          tick-tock-table          b26dac4e715e71df7e82508ec2fcdf8486b7fc09
+TickTockPieEngine      tick-tock-pie-engine     3c299e81ffaee9643f8449eb4effb941bf6d8b40
+TickTockThemes         tick-tock-themes         31c0857ae36eb552e75e89e8471ceeee8e1804f4
+TickTockInput          tick-tock-input          c8435923a0d9845f70f9f05a970b219273bce210
+TickTockHomeSearch     tick-tock-home-search    6ec056766cbf00201072f82c52bffe0547f1a2b7
+TickTockControls       tick-tock-controls       bd3d6d4d83fa8d1a9e80b8ffb885abc299ea5164
+TickTockContextPies    tick-tock-context-pies   1be72ad5d0cb55be293eff64b420a5458ec54e4b
+TickTockTimepiece      tick-tock-timepiece      cbb6e273ad52e53a97748b274af2d07001dc6509
+TickTockNotifications  tick-tock-notifications  547c46d9d31dcb475e4df88630222598a19ff283
+TickTockWindows        tick-tock-windows        3c4edc7a6261cdf3c735fbb95d325d1cb55e7aed
+TickTockTable          tick-tock-table          6dc98b061730236fa1009f9534d64c0cd8351fec
