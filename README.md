@@ -1,22 +1,211 @@
-# tick-tock-shell
+<div align="center">
 
-Tick-Tock shell (integration) for Tick-Tock, the pie-driven shell for KDE Plasma. Release 1.
+# Tick-Tock
 
-The Plasma host and the integration project: the Tick-Tock shell package (started from `org.kde.plasma.desktop`), the `tick-tock.desktop` login session and its script (config overlay in `~/.config/tick-tock`, Plasma version check, `PLASMA_DEFAULT_SHELL`, `startplasma-wayland`), CI against the supported Plasma versions, the pinned versions of every component project, and the release itself.
+**One interaction, every screen.**<br>
+A pie-driven shell for KDE Plasma: summon, aim, release.
 
-**Owns:** Merging and version pins for all component projects; review of every change to a shared interface; `docs/design-sources.md`; milestones M0, M2 (REUSE licensing groundwork) and M7, and the KDE Incubator application once release 1 is complete.
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSES/GPL-2.0-or-later.txt)
+![Plasma 6.6 · 6.7 · 6.8](https://img.shields.io/badge/KDE%20Plasma-6.6%20·%206.7%20·%206.8-1d99f3)
+![Wayland only](https://img.shields.io/badge/Wayland-only-ffb000)
+![Release 1 in development](https://img.shields.io/badge/release%201-in%20development-orange)
+
+<img src="docs/readme/be-desktop.jpg" alt="The whole Tick-Tock desktop: the home pie at the pointer, the Timepiece clock at the bottom, a notification above it, widgets behind the windows, and no taskbar." width="100%">
+
+</div>
+
+---
+
+## Why Tick-Tock?
+
+The established interfaces for each form factor look more and more alike, and every attempt to stretch one layout across phones, desktops and televisions has had to compromise somewhere: a taskbar makes little sense on a TV, a grid of large tiles wastes a monitor, and a phone's gestures mean nothing to a game controller.
+
+Tick-Tock starts from a different premise. Instead of one *layout*, it carries one *interaction*: **the pie**, which is small enough to fit any screen and simple enough to work with any input. There is no taskbar, no app grid and no Start menu. The Meta key opens the home pie; each device's context trigger (right-click, press and hold, the Menu or options button) opens a pie for whatever it was opened on. Everything else is built around it.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/desktop-1.jpg" alt="The home pie on an empty Table."></td>
+<td width="50%"><img src="docs/readme/hub-home.jpg" alt="Selecting the hub of any context pie opens the home pie in the same spot."></td>
+</tr>
+<tr>
+<td><sub><b>The home pie on an empty Table.</b> Apps, Windows, Context, Table, Web, Messages, Music and Settings, each in its own direction.</sub></td>
+<td><sub><b>Every pie leads home.</b> Select the hub of any context pie, and the home pie opens in the same spot.</sub></td>
+</tr>
+</table>
+
+## Five principles
+
+| | |
+|---|---|
+| **Elegance** | The interface gets out of the way. The Table starts empty, with only the wallpaper and the Timepiece. Pies are summoned, not resident: they appear where they are called, do their job, and close. |
+| **Function** | Direction is memory. A slice keeps its place, so a stroke learned once becomes muscle memory: the default action up, Copy left, Paste right, destructive actions down. Volume, seeking and colours change *inside* the pie. |
+| **Flexibility** | Every input is first-class: mouse, touchpad, keyboard, pen, touch, controllers, TV remotes and gaze can each summon, aim, select and back out on their own. Themes change shape, colour, motion and sound, but never slice order or behaviour. |
+| **Portability** | A portable core (the menu model, input intents and layout rules) with thin hosts per platform. What carries from one device to the next isn't a layout but a gesture. |
+| **FOSS** | Built on KDE Plasma, KWin, Qt and KDE Frameworks, extending them rather than forking them. GPL-2.0-or-later throughout. |
+
+## How a pie works
+
+There are two ways through a pie, and movement alone never chooses anything:
+
+1. **Click path:** summon → move to a slice → activate (left click, tap, Enter or a controller's A).
+2. **Hold path:** summon → hold activate → move to a slice → release.
+
+A free pointer opens submenus as **node chains**; a stick, D-pad or small screen gets **child rings**. A stroke means the same thing in both.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/mode-node.jpg" alt="Node chain: each submenu opens where the stroke ended."></td>
+<td width="50%"><img src="docs/readme/mode-ring.jpg" alt="Child rings: the same path in place."></td>
+</tr>
+<tr>
+<td><sub><b>Node chains</b> for mouse, touchpad, pen and large touch screens.</sub></td>
+<td><sub><b>Child rings</b> for TV remotes, controllers, the watch's crown and XR.</sub></td>
+</tr>
+</table>
+
+### Controls inside the pie
+
+Values change in place, not in separate sliders and pop-ups: a dial for volume and seeking, a reel for long lists, a colour wheel, a hub pad, flip slices, and a pull past the rim that replaces the confirmation dialog for destructive actions.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/ctl-reel.jpg" alt="Spinning through contacts on the reel."></td>
+<td width="50%"><img src="docs/readme/ctl-seek.jpg" alt="The dial as a seek ring over a playing video."></td>
+</tr>
+</table>
+
+## The rest of the shell
+
+<table>
+<tr>
+<td width="50%"><img src="docs/readme/ct-anatomy.jpg" alt="Anatomy of the Timepiece: clock, core and band."></td>
+<td width="50%"><img src="docs/readme/nt-recall.jpg" alt="Notifications as beads and pills, recalled from the clock."></td>
+</tr>
+<tr>
+<td><sub><b>The Timepiece.</b> The clock is the pie button, the core holds notifications and the window overview, and the band holds only what is present. It dodges windows, folds into a bead, thins to a sliver beside a maximized player, and stays behind fullscreen apps.</sub></td>
+<td><sub><b>Notifications.</b> A bead with a countdown, a pill with the message, and a recall list that follows the clock.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/readme/wov-spread.jpg" alt="The window overview: a group spreads into its windows, each window a pie."></td>
+<td><img src="docs/readme/wov-alttab.jpg" alt="Alt+Tab flips through every window like a deck of cards."></td>
+</tr>
+<tr>
+<td><sub><b>The window overview.</b> Windows gather in groups; click a group to spread it, and right-click any window for its pie.</sub></td>
+<td><sub><b>Alt+Tab</b> flips through the windows like a deck of cards, inside the overview.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/readme/cp-thumb.jpg" alt="Over a thumbnail, the context pie is a hollow ring that keeps the item visible."></td>
+<td><img src="docs/readme/dk-summon.jpg" alt="Three ways to summon the widget overlay on the Table."></td>
+</tr>
+<tr>
+<td><sub><b>Context pies</b> read the app's own menu. Over a thumbnail, a file icon or a text selection, the pie is a hollow ring that keeps the item visible.</sub></td>
+<td><sub><b>The Table</b> is the desktop: empty by default, with Plasma widgets in an overlay summoned from a pie, a key or a gesture.</sub></td>
+</tr>
+</table>
+
+<p align="center">
+<img src="docs/readme/zoom-desk.jpg" alt="Grow or shrink any pie while it is open." width="70%"><br>
+<sub><b>Every pie zooms</b> with Ctrl and the wheel, a pinch or a controller's triggers, and remembers its own size.</sub>
+</p>
+
+## Every form factor, one gesture
+
+Release 1 is the desktop and laptop on KDE Plasma, touch screens included. Later releases add PC handhelds, then TV, then tablets, phones and XR, one form factor at a time, on the same engine.
+
+<table>
+<tr>
+<td width="33%"><img src="docs/readme/be-phone.jpg" alt="Phone: the same parts, thumb-sized."></td>
+<td width="33%"><img src="docs/readme/be-tv.jpg" alt="TV: one part at a time, from the sofa."></td>
+<td width="33%"><img src="docs/readme/be-xr.jpg" alt="XR: the room is the Table."></td>
+</tr>
+<tr>
+<td align="center"><sub>Phone</sub></td>
+<td align="center"><sub>TV</sub></td>
+<td align="center"><sub>XR</sub></td>
+</tr>
+</table>
+
+## Architecture
+
+Tick-Tock is eleven projects: ten components and this one, which ties them together.
+
+```mermaid
+flowchart TB
+    engine["<b>tick-tock-pie-engine</b><br>menu model · layout · state machine · renderer"]
+    input["<b>tick-tock-input</b><br>intents · device and input matrix"]
+    themes["<b>tick-tock-themes</b><br>theme format · Ember · Plasma theme"]
+    controls["<b>tick-tock-controls</b><br>dial · reel · colour wheel · pull"]
+    home["<b>tick-tock-home-search</b><br>home pie · search overlay"]
+    context["<b>tick-tock-context-pies</b><br>app menus as pies"]
+    timepiece["<b>tick-tock-timepiece</b><br>clock · status · tray"]
+    notif["<b>tick-tock-notifications</b><br>bead · pill · recall"]
+    windows["<b>tick-tock-windows</b><br>overview · Alt+Tab · tiling"]
+    table["<b>tick-tock-table</b><br>the Table · widgets"]
+    shell["<b>tick-tock-shell</b> (this project)<br>session · shell package · version pins · CI"]
+
+    engine --> input & themes
+    input --> controls & home
+    controls --> context
+    context --> timepiece & windows & table
+    timepiece --> notif
+    home & context & timepiece & notif & windows & table & themes --> shell
+```
+
+| Project | What it covers |
+|---|---|
+| [tick-tock-pie-engine](https://github.com/Stealthx3/tick-tock-pie-engine) | The menu model and format, layout, node chains and child rings, zoom, the state machine and the renderer. |
+| [tick-tock-input](https://github.com/Stealthx3/tick-tock-input) | Input intents and the device and input matrix: how every input summons, aims, selects and backs out. |
+| [tick-tock-home-search](https://github.com/Stealthx3/tick-tock-home-search) | The eight home slices, the search overlay and quick-selects. |
+| [tick-tock-controls](https://github.com/Stealthx3/tick-tock-controls) | The controls inside the pie and their bindings: volume, brightness, media, colour. |
+| [tick-tock-context-pies](https://github.com/Stealthx3/tick-tock-context-pies) | Reading app menus (DBusMenu, Qt, KFileItemActions) into pies: the file, text, link and window pies. |
+| [tick-tock-timepiece](https://github.com/Stealthx3/tick-tock-timepiece) | The clock button, status, tray, and getting out of the way. |
+| [tick-tock-notifications](https://github.com/Stealthx3/tick-tock-notifications) | Bead and pill, the countdown, recall and the history pie. |
+| [tick-tock-windows](https://github.com/Stealthx3/tick-tock-windows) | The window overview, Alt+Tab, the window pie and screen-edge tiling. |
+| [tick-tock-table](https://github.com/Stealthx3/tick-tock-table) | The empty Table, the Table pie, Plasma widgets and the widget overlay. |
+| [tick-tock-themes](https://github.com/Stealthx3/tick-tock-themes) | The theme format, the Ember theme, and Ember as a Plasma global theme. |
+| **tick-tock-shell** | This project: the Tick-Tock session and shell package, the pinned version of every component, CI across the supported Plasma releases, and the release. |
+
+## This project
+
+`tick-tock-shell` is the Plasma host and the integration project:
+
+- **`session/`** — the `tick-tock.desktop` Wayland session and its script: a settings overlay in `~/.config/tick-tock`, a check that Plasma is in the supported range, `PLASMA_DEFAULT_SHELL`, first-login defaults, and `startplasma-wayland`.
+- **`shell/org.ticktock.desktop`** — the shell package, started from `org.kde.plasma.desktop`.
+- **`version-pins.txt`** — every component at a pinned commit, fetched by the integration build.
+- **`ci/` and `.github/workflows/`** — CI without Plasma, and against Plasma's current release, the 6.6 LTS, and an out-of-range release that the session must refuse.
+- **`docs/`** — the plan, status, design sources and lab notes.
 
 | | |
 |---|---|
 | Depends on | Every component project. |
 | Builds on | plasmashell shell packages, `startplasma-wayland`, Plasma Mobile's session and settings-overlay pattern (copied, GPL-2.0-or-later), kde-builder for Plasma's development branch. |
-| First prototype | M0: the session starts in a nested `kwin_wayland`, refuses a Plasma outside the supported range, and loads an empty shell package. |
 | Done when | The release 1 session runs day to day on all supported Plasma versions, every component's done check passes, and CI runs nightly against Plasma's development branch. |
 | Check first | Crash recovery through `plasma-plasmashell.service` and KCrash; escape hatches (Alt+Tab, recovery). |
 | Design sources | KDE foundations pp. 10 to 14; case study pp. 18 to 21; plan sections 4, 6 and 8. |
 
-License: GPL-2.0-or-later.
+## Trying it
 
-Visibility: public on GitHub (decided 29 Nov 2026) until the project owner says otherwise.
+> [!WARNING]
+> Release 1 is still in development. Run it on a spare machine or a test account; it replaces the Plasma shell for the session you log into.
 
-Progress: the release 1 progress page (private, the owner's claude.ai artifact) is generated from `docs/PLAN.md` with `node scripts/progress.mjs`: https://claude.ai/artifact/5N1SCSjwtEqZfAdQx8hkxm
+Requirements: KDE Plasma **6.6, 6.7 or 6.8** on Wayland, Qt 6.8 or later, KDE Frameworks 6.13 or later, CMake 3.24 or later.
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build
+```
+
+Then log out and pick **Tick-Tock** at the login screen. To try it inside your running desktop instead, `scripts/nested-session.sh` starts the shell in a nested `kwin_wayland` window.
+
+To build against local checkouts of the components, pass `-DTICKTOCK_LOCAL_SOURCES=<folder holding the tick-tock-* checkouts>`.
+
+## Lineage and thanks
+
+Tick-Tock learns openly from three generations of pie menus by Simon Schneegans: [Gnome-Pie](https://github.com/Schneegans/Gnome-Pie), [Fly-Pie](https://github.com/Schneegans/Fly-Pie) and [Kando](https://github.com/kando-menu/kando). Each kept what people loved about the last (speed, direction-based selection and a strong visual identity) and was rebuilt when its platform shifted underneath it. Tick-Tock separates a portable core from thin hosts so that it doesn't have to be. It stands on [KDE Plasma](https://kde.org/plasma-desktop/), [KWin](https://invent.kde.org/plasma/kwin), [Qt](https://www.qt.io/) and [KDE Frameworks](https://develop.kde.org/products/frameworks/).
+
+## License
+
+GPL-2.0-or-later. Every file carries an SPDX header or a `REUSE.toml` annotation, and CI checks [REUSE](https://reuse.software/) compliance. The illustrations are plates from the Tick-Tock artbook, under the same license.
+
+<sub>Progress: the release 1 progress page is generated from `docs/PLAN.md` with `node scripts/progress.mjs`.</sub>
