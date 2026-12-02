@@ -38,8 +38,8 @@ Tick-Tock starts from a different premise. Instead of one *layout*, it carries o
 | | |
 |---|---|
 | **Elegance** | The interface gets out of the way. The Table starts empty, with only the wallpaper and the Timepiece. Pies are summoned, not resident: they appear where they are called, do their job, and close. |
-| **Function** | Direction is memory. A slice keeps its place, so a stroke learned once becomes muscle memory: the default action up, Copy left, Paste right, destructive actions down. Volume, seeking and colours change *inside* the pie. |
-| **Flexibility** | Every input is first-class: mouse, touchpad, keyboard, pen, touch, controllers, TV remotes and gaze can each summon, aim, select and back out on their own. Themes change shape, colour, motion and sound, but never slice order or behaviour. |
+| **Function** | Direction is memory. A slice keeps its place, so a stroke learned once becomes muscle memory: the default action up, Copy left, Paste right, destructive actions down. Volume, seeking and colors change *inside* the pie. |
+| **Flexibility** | Every input is first-class: mouse, touchpad, keyboard, pen, touch, controllers, TV remotes and gaze can each summon, aim, select and back out on their own. Themes change shape, color, motion and sound, but never slice order or behavior. |
 | **Portability** | A portable core (the menu model, input intents and layout rules) with thin hosts per platform. What carries from one device to the next isn't a layout but a gesture. |
 | **FOSS** | Built on KDE Plasma, KWin, Qt and KDE Frameworks, extending them rather than forking them. GPL-2.0-or-later throughout. |
 
@@ -65,7 +65,7 @@ A free pointer opens submenus as **node chains**; a stick, D-pad or small screen
 
 ### Controls inside the pie
 
-Values change in place, not in separate sliders and pop-ups: a dial for volume and seeking, a reel for long lists, a colour wheel, a hub pad, flip slices, and a pull past the rim that replaces the confirmation dialog for destructive actions.
+Values change in place, not in separate sliders and pop-ups: a dial for volume and seeking, a reel for long lists, a color wheel, a hub pad, flip slices, and a pull past the rim that replaces the confirmation dialog for destructive actions.
 
 <table>
 <tr>
@@ -134,7 +134,7 @@ flowchart TB
     engine["<b>tick-tock-pie-engine</b><br>menu model · layout · state machine · renderer"]
     input["<b>tick-tock-input</b><br>intents · device and input matrix"]
     themes["<b>tick-tock-themes</b><br>theme format · Ember · Plasma theme"]
-    controls["<b>tick-tock-controls</b><br>dial · reel · colour wheel · pull"]
+    controls["<b>tick-tock-controls</b><br>dial · reel · color wheel · pull"]
     home["<b>tick-tock-home-search</b><br>home pie · search overlay"]
     context["<b>tick-tock-context-pies</b><br>app menus as pies"]
     timepiece["<b>tick-tock-timepiece</b><br>clock · status · tray"]
@@ -156,7 +156,7 @@ flowchart TB
 | [tick-tock-pie-engine](https://github.com/Stealthx3/tick-tock-pie-engine) | The menu model and format, layout, node chains and child rings, zoom, the state machine and the renderer. |
 | [tick-tock-input](https://github.com/Stealthx3/tick-tock-input) | Input intents and the device and input matrix: how every input summons, aims, selects and backs out. |
 | [tick-tock-home-search](https://github.com/Stealthx3/tick-tock-home-search) | The eight home slices, the search overlay and quick-selects. |
-| [tick-tock-controls](https://github.com/Stealthx3/tick-tock-controls) | The controls inside the pie and their bindings: volume, brightness, media, colour. |
+| [tick-tock-controls](https://github.com/Stealthx3/tick-tock-controls) | The controls inside the pie and their bindings: volume, brightness, media, color. |
 | [tick-tock-context-pies](https://github.com/Stealthx3/tick-tock-context-pies) | Reading app menus (DBusMenu, Qt, KFileItemActions) into pies: the file, text, link and window pies. |
 | [tick-tock-timepiece](https://github.com/Stealthx3/tick-tock-timepiece) | The clock button, status, tray, and getting out of the way. |
 | [tick-tock-notifications](https://github.com/Stealthx3/tick-tock-notifications) | Bead and pill, the countdown, recall and the history pie. |
