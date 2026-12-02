@@ -32,9 +32,9 @@ project edits this file.
 - [x] **2.2** Exit check: REUSE lint passes in every project
 
 ## Phase 3 — Core interaction (M3)
-- [ ] **3.1** Input layer for the five release 1 rows: mouse, touchpad, keyboard, pen, touch screen
+- [x] **3.1** Input layer for the five release 1 rows: mouse, touchpad, keyboard, pen, touch screen
 - [x] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
-- [ ] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
+- [x] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
 - [x] **3.4** The dial and flip slices
 - [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
 
@@ -46,15 +46,15 @@ project edits this file.
 - [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
 
 ## Phase 5 — Windows and context (M5)
-- [ ] **5.1** Window overview, Alt+Tab deck, window pie and edge tiling
-- [ ] **5.2** Context pies from DBusMenu and KFileItemActions
-- [ ] **5.3** The Qt platform theme bridge for Qt Widgets and Qt Quick menus
-- [ ] **5.4** Remaining controls and the widget overlay
+- [x] **5.1** Window overview, Alt+Tab deck, window pie and edge tiling
+- [x] **5.2** Context pies from DBusMenu and KFileItemActions
+- [x] **5.3** The Qt platform theme bridge for Qt Widgets and Qt Quick menus
+- [x] **5.4** Remaining controls and the widget overlay
 - [ ] **5.5** Exit check: every readable atlas page opens as a pie; the overview is the only switcher
 
 ## Phase 6 — Themes and settings (M6)
-- [ ] **6.1** Theme format, default look and default sounds
-- [ ] **6.2** A second theme
+- [x] **6.1** Theme format, default look and default sounds
+- [x] **6.2** A second theme
 - [ ] **6.3** Settings for every component, and customization
 - [ ] **6.4** Exit check: the second-theme test passes; every settings item is reachable
 
