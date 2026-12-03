@@ -18,3 +18,4 @@ compile_commands.json
 .claude/phone-alerts.local.json
 /build-lab/
 .pii-pr-check.txt
+__pycache__/
