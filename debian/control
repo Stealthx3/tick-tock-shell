@@ -19,7 +19,12 @@ Package: tick-tock
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
  kwin-wayland, plasma-workspace, plasma-desktop, plasma-session-wayland,
- pipewire, wireplumber
+ pipewire, wireplumber,
+# The artbook icons are SVGs in hicolor (tt-*); hicolor-icon-theme's own
+# trigger refreshes the icon cache.
+ qt6-svg-plugins, hicolor-icon-theme,
+# QML modules imported at run time that no library dependency brings.
+ qml6-module-org-kde-layershell
 Description: Tick-Tock, a pie menu shell for Plasma
  A shell for Plasma 6 on Wayland built around pie menus. Installs the
  "Tick-Tock" session beside Plasma's own, which stays as it was.

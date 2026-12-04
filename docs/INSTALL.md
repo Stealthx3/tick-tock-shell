@@ -1,6 +1,6 @@
 # Installing Tick-Tock on Ubuntu 26.04 (Plasma 6.6)
 
-> **Draft. Not yet tested:** the package has not been built or installed. Do not follow this until the note is removed.
+> **Tested only in a container:** install, the session's version check, the shell package loading in a nested KWin, and purge. Nobody has logged in to this session from a login screen yet.
 
 Tick-Tock installs as a second login session. Plasma's own session stays as it was.
 
@@ -39,6 +39,8 @@ journalctl --user -b                   # everything in your session
 
 ## Known gaps
 
+- A package built from pins older than the System Settings modules and the artbook icons has neither.
+- Not yet installed on a minimal Ubuntu: the container used for testing already had the development packages.
 - Tick-Tock refuses to start on a Plasma outside its supported range (`/usr/share/tick-tock/supported-plasma.conf`) and says why.
 - Not yet tried on real hardware: a login through the login manager, crash recovery, haptic touchpads, touchpad twist, pens and touch screens, a real backlight and audio devices (`docs/status.md`, checklist; each component's "Needs real hardware").
 - The desktop is empty, with no panel.
