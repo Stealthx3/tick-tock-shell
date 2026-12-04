@@ -46,7 +46,9 @@ neon)
     export DEBIAN_FRONTEND=noninteractive
     apt="apt-get -o Acquire::Retries=5"
     $apt update
-    $apt -y full-upgrade
+    # The image can hold newer builds of Ubuntu packages (firefox) than the
+    # archive: allow the downgrade.
+    $apt -y --allow-downgrades full-upgrade
     # shellcheck disable=SC2086
     $apt install -y --no-install-recommends $pkgs || { $apt update && $apt install -y --no-install-recommends $pkgs; }
     ;;
