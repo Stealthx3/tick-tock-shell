@@ -46,8 +46,9 @@ jobs:
           ctest --test-dir build --output-on-failure
           SCRIPT
           # The image's user is "neon"; installing packages needs root.
-          # SYS_NICE as in ci.yml.
+          # SYS_NICE as in ci.yml; FUSE for the document portal (files e2e).
           docker run --rm --user root --cap-add=SYS_NICE --device /dev/dri \
+            --device /dev/fuse --cap-add=SYS_ADMIN --security-opt apparmor:unconfined \
             -e TICKTOCK_SKIP_PLASMA_CHECK=1 -e LIBGL_ALWAYS_SOFTWARE=1 \
             -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/nightly.sh:/nightly.sh:ro" -w /src \
             invent-registry.kde.org/neon/docker-images/plasma:unstable sh /nightly.sh
