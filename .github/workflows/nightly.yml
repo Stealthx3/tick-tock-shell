@@ -26,25 +26,31 @@ jobs:
     name: Whole shell on KDE neon unstable
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    container:
-      image: invent-registry.kde.org/neon/docker-images/plasma:unstable
-      # The image's user is "neon"; installing packages needs root. SYS_NICE as
-      # in ci.yml.
-      options: --user root --cap-add=SYS_NICE
-    env:
-      TICKTOCK_SKIP_PLASMA_CHECK: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Install toolchain, Qt, KDE Frameworks and Plasma
-        run: sh ci/install-deps.sh neon plasma
-      - name: Plasma versions
-        run: dpkg-query -W -f '${Package} ${Version}\n' plasma-workspace kwin-wayland libplasma-dev qt6-base-dev
-      - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON
-      - name: Build
-        run: cmake --build build
-      - name: Test
-        run: ctest --test-dir build --output-on-failure
+      # This KWin quits without a render device ("Found no render device"), which
+      # hosted runners lack: vgem gives one, and Mesa renders on the CPU
+      # (llvmpipe). The job therefore starts the container itself, after it.
+      - name: Add a virtual render device
+        run: |
+          sudo modprobe vgem || { sudo apt-get update && sudo apt-get install -y "linux-modules-extra-$(uname -r)" && sudo modprobe vgem; }
+          ls -l /dev/dri
+      - name: Build and test in KDE neon unstable
+        run: |
+          cat > "$RUNNER_TEMP/nightly.sh" <<'SCRIPT'
+          set -eu
+          sh ci/install-deps.sh neon plasma
+          dpkg-query -W -f '${Package} ${Version}\n' plasma-workspace kwin-wayland libplasma-dev qt6-base-dev
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+          SCRIPT
+          # The image's user is "neon"; installing packages needs root.
+          # SYS_NICE as in ci.yml.
+          docker run --rm --user root --cap-add=SYS_NICE --device /dev/dri \
+            -e TICKTOCK_SKIP_PLASMA_CHECK=1 -e LIBGL_ALWAYS_SOFTWARE=1 \
+            -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/nightly.sh:/nightly.sh:ro" -w /src \
+            invent-registry.kde.org/neon/docker-images/plasma:unstable sh /nightly.sh
       - name: Keep the logs of failed end-to-end tests
         if: failure()
         uses: actions/upload-artifact@v4
