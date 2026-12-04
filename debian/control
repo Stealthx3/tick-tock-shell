@@ -1,0 +1,30 @@
+Source: tick-tock
+Section: kde
+Priority: optional
+Maintainer: Stealthx3 <6005279+Stealthx3@users.noreply.github.com>
+Rules-Requires-Root: no
+Standards-Version: 4.7.0
+Homepage: https://github.com/Stealthx3/tick-tock-shell
+# Kept in step with ci/install-deps.sh (ubuntu, plasma).
+Build-Depends: debhelper-compat (= 13), git, ca-certificates, cmake, ninja-build,
+ extra-cmake-modules, qt6-base-dev, qt6-base-private-dev, qt6-declarative-dev,
+ qt6-multimedia-dev, libkf6runner-dev, libkf6service-dev, libkf6kio-dev,
+ libkf6config-dev, libkf6i18n-dev, libkf6colorscheme-dev, libkf6package-dev,
+ libkf6kcmutils-dev, libkf6statusnotifieritem-dev, libkscreen-dev, kwin-dev,
+ plasma-workspace-dev, libplasma-dev, libplasmaactivitiesstats-dev,
+ liblayershellqtinterface-dev, libwayland-dev, libwayland-bin,
+ libxkbcommon-dev, libvulkan-dev, libwireplumber-0.5-dev, plasma-wayland-protocols
+
+Package: tick-tock
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends},
+ kwin-wayland, plasma-workspace, plasma-desktop, plasma-session-wayland,
+ pipewire, wireplumber,
+# The artbook icons are SVGs in hicolor (tt-*); hicolor-icon-theme's own
+# trigger refreshes the icon cache.
+ qt6-svg-plugins, hicolor-icon-theme,
+# QML modules imported at run time that no library dependency brings.
+ qml6-module-org-kde-layershell
+Description: Tick-Tock, a pie menu shell for Plasma
+ A shell for Plasma 6 on Wayland built around pie menus. Installs the
+ "Tick-Tock" session beside Plasma's own, which stays as it was.

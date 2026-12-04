@@ -26,7 +26,7 @@ arch)
     ;;
 ubuntu|debian)
     base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev reuse"
-    plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri"
+    plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
