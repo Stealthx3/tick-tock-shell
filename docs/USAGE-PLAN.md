@@ -42,6 +42,8 @@ session sets them when it starts or resumes a thread, and passes the §4.1 usage
 | queue-pr | scripts/queue-pr.sh | project | scanning a PR's diff for personal data and queuing its auto-merge (done 100+ times on 2026-12-01/02) |
 | open-prs | scripts/open-prs.sh | project | listing every repository's open PRs and their state |
 | pins-refresh | scripts/pins-refresh.py | project | moving every pin in version-pins.txt to its repository's main |
+| dell-test | scripts/dell-test.sh | project | syncing a branch to the Dell, building it against the live build and reporting ctest counts and failures |
+| merge-main | scripts/merge-main.sh | project | merging origin/main into a feature branch and union-merging docs/status.md |
 Candidates to watch: Dell rebuild-and-report (`ssh ticktock-dell ~/ticktock-lab/rebuild-live.sh` plus the commit list); CI failure triage across a shell run's jobs (failed tests and their FAIL lines only).
 
 ## Pacing (D)
