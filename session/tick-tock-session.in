@@ -21,6 +21,7 @@
 #   TICKTOCK_SKIP_PLASMA_CHECK  1 = start outside the range (a Plasma built from
 #                               source; never for users, KDE foundations p. 12)
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
+#   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
 
 SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
@@ -213,9 +214,24 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2
     fi
 fi
 
+# 6. Crash recovery: restart plasmashell however it ended, in this login only.
+# systemd starts it again with the environment startplasma gave the user
+# manager, so PLASMA_DEFAULT_SHELL brings back the Tick-Tock shell.
+dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d}"
+if [ -n "$dropin_dir" ] && mkdir -p "$dropin_dir" \
+    && cp "${TICKTOCK_PLASMASHELL_DROPIN:-@TICKTOCK_PLASMASHELL_DROPIN@}" "$dropin_dir/50-tick-tock.conf"; then
+    systemctl --user daemon-reload 2>/dev/null
+else
+    log "warning: could not install plasmashell's restart drop-in; a killed shell stays down"
+fi
+
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
 startplasma-wayland
 status=$?
+if [ -n "$dropin_dir" ]; then
+    rm -f "$dropin_dir/50-tick-tock.conf"
+    systemctl --user daemon-reload 2>/dev/null
+fi
 # The user manager can outlive this session: clear the marker, so a plain Plasma
 # login afterwards does not start Tick-Tock's programs.
 systemctl --user unset-environment TICKTOCK_SESSION PLASMA_DEFAULT_SHELL 2>/dev/null

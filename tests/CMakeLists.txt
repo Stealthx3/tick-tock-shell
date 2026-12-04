@@ -60,6 +60,14 @@ if(TICKTOCK_BUILD_HOST)
                     "${TICKTOCK_SHELL_PACKAGE}")
         set_tests_properties(tick-tock-shell.e2e.nested-shell-package PROPERTIES
             LABELS e2e TIMEOUT 180)
+        add_test(NAME tick-tock-shell.e2e.crash-recovery
+            COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/e2e/test-nested-crash-recovery.sh"
+                    "${CMAKE_SOURCE_DIR}/scripts/nested-session.sh"
+                    "${TICKTOCK_STAGE_DIR}"
+                    "${TICKTOCK_SHELL_PACKAGE}"
+                    "${CMAKE_SOURCE_DIR}/session/systemd/plasma-plasmashell.conf")
+        set_tests_properties(tick-tock-shell.e2e.crash-recovery PROPERTIES
+            LABELS e2e TIMEOUT 240 SKIP_RETURN_CODE 77)
     else()
         message(STATUS "kwin_wayland not found: the nested-session test is skipped")
     endif()
