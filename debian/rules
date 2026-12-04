@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+# The components come from GitHub at the commits in version-pins.txt, so the
+# build needs the network (debhelper turns FetchContent's downloads off).
+override_dh_auto_configure:
+	dh_auto_configure -- -DBUILD_TESTING=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
+
+# Tests run on the integration build in CI and in the lab, not while packaging.
+override_dh_auto_test:

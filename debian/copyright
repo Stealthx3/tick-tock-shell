@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tick-tock
+Source: https://github.com/Stealthx3/tick-tock-shell
+
+Files: *
+Copyright: Tick-Tock contributors
+ Files copied from KDE keep their own SPDX headers.
+License: GPL-2+
+ On Debian systems the full text is in /usr/share/common-licenses/GPL-2.

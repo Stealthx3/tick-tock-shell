@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The lab image for building the Debian package: the Ubuntu development image
+# plus the packaging tools. Build from ci/containers:
+#   podman build -f Containerfile.release -t ticktock-dev:release .
+FROM localhost/ticktock-dev:ubuntu-plasma
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libkf6kcmutils-dev debhelper dpkg-dev fakeroot
