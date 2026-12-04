@@ -19,7 +19,7 @@ What M0 contains here:
 - `shell/org.ticktock.desktop`: the empty shell package, copied from plasma-desktop's `desktoppackage` at `Plasma/6.6` and renamed (see its `README.md`).
 - `scripts/nested-session.sh`: the shell in a nested `kwin_wayland`, in a window or headless (`--virtual`), with its own D-Bus session and config folders.
 - `tests/`: integration (all cores in one binary, all QML modules load), the session script, and the nested end-to-end test.
-- CI: `ci.yml` (plasma-free; plasma on Arch, Ubuntu 26.04 and Debian 13), `nightly.yml` (documented stub), `reuse.yml`.
+- CI: `ci.yml` (plasma-free; plasma on Arch (current), Ubuntu 26.10 (6.7), Ubuntu 26.04 (6.6) and Debian 13 (refused)), `nightly.yml` (KDE neon unstable), `reuse.yml`.
 - Workstation standards: the lab (`lab.env`, `scripts/lab.sh`, `scripts/provision.sh`, `scripts/in-container.sh`, `ci/`), PII scan with hooks, phone alerts, the progress page; masters in `docs/standards/`.
 
 `version-pins.txt` pins every component to its M0 merge commit on `main`.
@@ -85,8 +85,8 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 Questions the design documents do not answer, raised here with a placeholder in place; none is settled in code.
 
 1. **Plasma 6.6 LTS from the start** (plan section 10; KF p. 16). `supported-plasma.conf` lists 6.6 because the approved range includes it; one line to remove if the answer is no.
-2. **Plasma 6.7 in CI.** CI runs per change on Arch (current, 6.8), Ubuntu 26.04 (6.6 LTS) and Debian 13 (6.3, to be refused); no container image with 6.7 was found yet. Supported-range CI on all three releases is M7 work (`docs/PLAN.md` 7.3); candidates: a distribution snapshot that ships 6.7, or a kde-builder image.
-3. **The nightly job is a stub** (`.github/workflows/nightly.yml` says what it will do).
+2. **Supported-range CI (task 7.3).** Current: Arch Linux; previous (6.7): Ubuntu 26.10; LTS (6.6): Ubuntu 26.04. These images move with their distributions, so the matrix needs a look at each Plasma release.
+3. **Nightly (task 7.3).** `nightly.yml` builds KDE neon unstable's packages, not a kde-builder build (it would not fit a hosted runner). The job prints the Plasma versions it got; failures are reported upstream by hand.
 4. **The settings overlay only provides defaults.** KConfig gives `~/.config` priority over `XDG_CONFIG_DIRS`, so the desktop session's `~/.config/kwinrc` still wins over `~/.config/tick-tock/kwinrc`. Plasma Mobile handles this in its environment manager by writing immutable (`[$i]`) keys into its overlay. How Tick-Tock keeps its KWin and shell settings apart from the desktop's (KF p. 12 says "kept apart") needs a design answer; route to the KDE foundations owner.
 5. **Escape hatches in an empty session.** The M0 shell has no panel, so leaving the session depends on KWin's and KDE's global shortcuts (Ctrl+Alt+Del for the logout screen). The plan names escape hatches as a check (Alt+Tab, recovery); which ones the empty session must offer before M1 is open. 7.2: `tick-tock-session` adds a `Restart=always` drop-in for its own login, because plasmashell exits 0 on SIGTERM and Plasma's `Restart=on-failure` would leave it down. `e2e.crash-recovery` covers the restart (systemd's rule applied by the test) and the logout screen opening; the Alt+Tab and Ctrl+Alt+Del keys stay a hand check.
 6. **Placeholder names** chosen at M0, not by a design document: shell package `org.ticktock.desktop`, session name "Tick-Tock", CMake packages `TickTock<Component>`, QML URIs `org.ticktock.<component>`. To confirm or rename before they spread.
