@@ -7,8 +7,9 @@
 # - plasma: the whole shell against each Plasma we can get as a container,
 #   including the session's version check against the real binaries and the
 #   empty shell package in a headless nested kwin_wayland.
-# Plasma 6.7 (the "previous" release) has no container image here yet; see
-# docs/status.md, Open points.
+# The supported range (session/supported-plasma.conf): current from Arch Linux,
+# previous (6.7) from Ubuntu 26.10, LTS (6.6) from Ubuntu 26.04. Debian 13
+# checks that the session refuses an older Plasma.
 name: CI
 
 on:
@@ -57,6 +58,13 @@ jobs:
             image: archlinux:latest
             distro: arch
             plasma: current release
+            expect: in-range
+            ctest_args: ""
+            cmake_args: ""
+          - name: Ubuntu 26.10
+            image: ubuntu:26.10
+            distro: ubuntu
+            plasma: 6.7 previous release
             expect: in-range
             ctest_args: ""
             cmake_args: ""

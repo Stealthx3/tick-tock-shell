@@ -1,17 +1,17 @@
 # SPDX-FileCopyrightText: Tick-Tock contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# STUB. The nightly build against Plasma's development branch (KDE foundations
-# p. 11; plan sections 4 and 8). Milestone M0 allows it to start as a stub.
+# The nightly build against Plasma's development packages (KDE foundations
+# p. 11; plan sections 4 and 8).
 #
-# What the real job will do (tracked in docs/status.md and docs/PLAN.md):
-#   1. Get Plasma's development branch: build it with kde-builder, or use KDE
-#      Linux's nightly image.
-#   2. Build the whole shell against it with TICKTOCK_BUILD_HOST=ON.
-#   3. Run every test, with TICKTOCK_SKIP_PLASMA_CHECK=1 for the session, since a
-#      development Plasma is outside the supported range by design.
-#   4. Report breakages upstream while the change is fresh.
-name: Nightly (stub)
+# Plasma comes from KDE neon unstable's container image, which KDE builds from
+# its git repositories. A full kde-builder build of Plasma does not
+# fit a hosted runner's time and disk limits, and KDE Linux's nightly is a disk
+# image rather than a container, so neon unstable is the closest that runs.
+# The session's version check is skipped: a development Plasma is outside the
+# supported range by design. A failure here is a breakage to report upstream
+# while the change is fresh (see the "Plasma versions" step for what was built).
+name: Nightly
 
 on:
   schedule:
@@ -23,10 +23,33 @@ permissions:
 
 jobs:
   plasma-development-branch:
-    name: Plasma development branch (stub)
+    name: Whole shell on KDE neon unstable
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: invent-registry.kde.org/neon/docker-images/plasma:unstable
+      # The image's user is "neon"; installing packages needs root. SYS_NICE as
+      # in ci.yml.
+      options: --user root --cap-add=SYS_NICE
+    env:
+      TICKTOCK_SKIP_PLASMA_CHECK: "1"
     steps:
-      - name: Stub
-        run: |
-          echo "::notice::Nightly build against Plasma's development branch is a stub (milestone M0)."
-          echo "See .github/workflows/nightly.yml and docs/status.md for what it will do."
+      - uses: actions/checkout@v4
+      - name: Install toolchain, Qt, KDE Frameworks and Plasma
+        run: sh ci/install-deps.sh neon plasma
+      - name: Plasma versions
+        run: dpkg-query -W -f '${Package} ${Version}\n' plasma-workspace kwin-wayland libplasma-dev qt6-base-dev
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Keep the logs of failed end-to-end tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-logs-nightly
+          path: build/_deps/*-build/tests/failed-logs/
+          if-no-files-found: ignore
+          retention-days: 7
