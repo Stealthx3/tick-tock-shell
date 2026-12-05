@@ -42,7 +42,9 @@ cmake -S "$src" -B "$work/dt-build" -G Ninja -DBUILD_TESTING=ON "${dirs[@]}" \
 cmake --build "$work/dt-build" >"$work/build.log" 2>&1 \
     || { echo "build failed:"; grep -E -A3 "error:|FAILED:" "$work/build.log" | head -30; exit 1; }
 grep -E "tests need|; skipped$" "$work/configure.log" | head -5
-ctest --test-dir "$work/dt-build" -R "$regex" --timeout 300 --output-on-failure >"$work/ctest.log" 2>&1
+# A private session bus: on the Dell other sessions' pies (the live session, other
+# threads' tests) share the user bus and close ours (one pie at a time).
+dbus-run-session -- ctest --test-dir "$work/dt-build" -R "$regex" --timeout 300 --output-on-failure >"$work/ctest.log" 2>&1
 status=$?
 grep -E "tests passed|Total Tests|No tests were found" "$work/ctest.log"
 [ $status -eq 0 ] || grep -E "check .* FAIL|FAIL!|Loc:|Actual|Expected|\*\*\*|^[[:space:]]+[0-9]+ - " "$work/ctest.log" | head -40
