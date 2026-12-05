@@ -102,6 +102,7 @@ Every design rule in the artbook, by number (rule 4.17 is the 17th rule of chapt
 - **4.20** Behind: any app in a fullscreen or borderless fullscreen mode, video players included, has that mode respected. The Timepiece, clock included, stays completely behind it until the app closes or switches to windowed mode. Meta still opens the home pie over it, games included. Exceptions: home opened without a pointer (rule 4.21), and a tray app set to show in full screen (rule 4.15), which peeks over: when it needs attention, only its icon shows, on a small glass disc with the amber dot, at its usual spot in the band, above the fullscreen app. It fades in over 280 ms and out once attended.
 - **4.21** Without a pointer (a controller, a D-pad remote or a keyboard alone), a hidden Timepiece comes back each time the home pie opens, whether it was a bead, a sliver or behind a fullscreen app. Over a fullscreen app it shows only while home is open.
 - **4.22** Folded into a bead (rule 4.18), the faint pill, the clock shrinks to 75% of its usual size, and it grows back to full size as The Timepiece unfolds. Hovering the bead only brings it to full strength; it stays at 75% (maintainer, 2026-12-04).
+- **4.23** Moving the bead (rule 4.18) has momentum: a flick and release sends it on in the flick's direction, slowing to a stop, and it settles on the nearest edge from where it stops, never off screen. A drag that ends still places it where it is let go (maintainer, 2026-12-04).
 
 ## Chapter 5
 
