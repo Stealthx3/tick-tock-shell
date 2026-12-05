@@ -9,7 +9,7 @@ Tick-Tock works the same way on every device. Settings change what the pies hold
 Settings are reached from four places:
 
 - **Settings slice** of the home pie, which also holds Power.
-- **Tray pie** of The Timepiece: Move, Size, Clock face, Always show, Order, Notifications and Configure… (rule 4.15). Notifications holds the hide delay, Do not disturb hours and per-app rules; Configure… opens a window listing every tray app.
+- **Timepiece pie** of The Timepiece: Move, Size, Clock face, Always show, Order, Notifications and Configure… (rule 4.15). Notifications holds the hide delay, Do not disturb hours and per-app rules; Configure… opens a window listing every tray app.
 - **Settings slice** of the Table pie, for the Table, widgets, desktops and screens (rule 5.5).
 - **Quick settings pie**, where each slice is a flip switch and the pie stays open while settings change.
 
@@ -127,13 +127,13 @@ The effect list, the six speed steps and their names are a first guess and open 
 
 | Setting | Options | Default | Source |
 | --- | --- | --- | --- |
-| Timepiece placement | Ten placements: any corner or edge, centered or aligned; drag it or use Move in the Tray pie | Bottom center | Rules 4.8, 4.15 |
+| Timepiece placement | Ten placements: any corner or edge, centered or aligned; drag it or use Move in the Timepiece pie | Bottom center | Rules 4.8, 4.15 |
 | Always-shown icons | Flip slices for each status glyph and tray app | Glyphs only when off, in use or needing attention | Rules 4.7, 4.12 |
-| Tray app visibility | Per app: always, only when it needs attention, or never; and when: per screen, on a schedule or in full screen. In full screen is a pinned exception to rule 4.20: that one app peeks over fullscreen apps while the rest of the Timepiece stays behind (rule 4.20). Set from Configure… in the Tray pie | Only when it needs attention | Rule 4.15 |
-| Icon order | Order slice in the Tray pie | Split evenly around a centered clock | Rules 4.8, 4.15 |
-| Timepiece size | Size slice in the Tray pie | Theme size | Rule 4.15 |
+| Tray app visibility | Per app: always, only when it needs attention, or never; and when: per screen, on a schedule or in full screen. In full screen is a pinned exception to rule 4.20: that one app peeks over fullscreen apps while the rest of the Timepiece stays behind (rule 4.20). Set from Configure… in the Timepiece pie | Only when it needs attention | Rule 4.15 |
+| Icon order | Order slice in the Timepiece pie | Split evenly around a centered clock | Rules 4.8, 4.15 |
+| Timepiece size | Size slice in the Timepiece pie | Theme size | Rule 4.15 |
 | Do not disturb | On or off, from the status pie or the recall list | Off | Rules 4.13, 6.6 |
-| Do not disturb hours | A schedule, from the Notifications slice of the Tray pie | None | Rule 4.15 |
+| Do not disturb hours | A schedule, from the Notifications slice of the Timepiece pie | None | Rule 4.15 |
 | Notification hide delay | 3, 5, 8, 10, 15 or 30 seconds, 1 minute, or Until dismissed; set for all notifications, with an override per app. The countdown arc runs for the chosen time; hovering, aiming or an open pie still pauses it, and calls still have no countdown | 5 seconds (guess, matching Plasma) | Rules 6.2, 6.3, 6.8 |
 | Widgets | Any Plasma widget, added from the Table pie | None | Rules 5.1, 5.3 |
 | Per widget | From the widget pie: Configure…, Resize, Lock in place (flip), Other screen, Overlay only (flip) | Unlocked, on the Table and in the overlay | Rule 2.39 |

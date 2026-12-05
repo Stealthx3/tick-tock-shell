@@ -254,7 +254,7 @@ The subsections below give each component's release 1 scope. "Prototype", "Done 
 
 ### 5.6 The Timepiece
 
-- **Release 1 scope:** the clock button and its five faces; the core (recall and overview buttons) and bands; the status pie, tray app pies and the Tray pie; the four ways of getting out of the way: dodge, bead, sliver, behind fullscreen [CS pp. 46 to 50; AB rules 4.1 to 4.21].
+- **Release 1 scope:** the clock button and its five faces; the core (recall and overview buttons) and bands; the status pie, tray app pies and the Timepiece pie; the four ways of getting out of the way: dodge, bead, sliver, behind fullscreen [CS pp. 46 to 50; AB rules 4.1 to 4.21].
 - **Placements:** ten, in any corner or along any edge, centered or aligned; bottom center is the drawn default [AB rule 4.8; SL]. Stealthx3's sketch in the Planning folder shows the same placements: centered top or bottom, left- or right-aligned top or bottom, and top- or bottom-aligned on either side [PN `The timepiece.png`; XC "Checked, no conflict"].
 - **Builds on:** libclock's `AlignedTimer`, the StatusNotifierWatcher and libdbusmenuqt, layer-shell, and the window-management protocol for maximized and fullscreen state [CS p. 50]. The tray replaces Plasma's System Tray widget rather than reusing it, and leaves out `xembed-sni-proxy` [CS p. 48].
 - **Prototype:** the clock and one status band on a layer-shell surface, with the status pie opening from the band [CS p. 50].
