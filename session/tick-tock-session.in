@@ -195,6 +195,21 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev
     log "freed Meta+Tab for the window overview (first Tick-Tock login)"
 fi
 
+# Title bar middle click, once: a three-finger click or tap on a touchpad is a
+# middle click, and on a title bar it opens the window pie (maintainer decision,
+# 2026-12-04). KWin's default there is "Nothing"; its "Operations menu" is what
+# the title bar hook turns into the window pie. A mouse's middle click does the
+# same (accepted). A value the user already set is left alone.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet 2>/dev/null)" != true ]; then
+    for key in CommandActiveTitlebar2 CommandInactiveTitlebar2; do
+        if [ -z "$(kreadconfig6 --file kwinrc --group MouseBindings --key "$key" 2>/dev/null)" ]; then
+            kwriteconfig6 --file kwinrc --group MouseBindings --key "$key" "Operations menu"
+        fi
+    done
+    kwriteconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet true
+    log "title bar middle click opens the window menu (first Tick-Tock login)"
+fi
+
 # 5. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
 # sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
 # It runs before plasmashell starts, so nothing visibly switches. The global
