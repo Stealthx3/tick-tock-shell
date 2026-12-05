@@ -52,8 +52,8 @@ Pointers that travel get node chains; inputs that step get child rings [MX, intr
 | Input | Pie mode | Home pie | Context pie | Aim, then select | Back and out |
 |---|---|---|---|---|---|
 | Mouse | Node chain | Meta at the pointer, or click the clock | Right-click | Pointer direction from the hub; release or click | Click a parent node; Esc or right-click goes back a level, then closes |
-| Touchpad | Node chain | Meta, or tap the clock | Two-finger tap; three-finger press on a title bar for the window pie | Pointer direction; release or tap | Tap a parent node; Esc or a two-finger tap |
-| Keyboard only | Child ring | Meta at the focused item | Menu key or Shift+F10 at the focus or caret | Arrow keys step one slice; Enter or a Ctrl, Alt or Meta quick-select | Esc goes back a level, then closes |
+| Touchpad | Node chain | Meta, or tap the clock | Two-finger tap; three-finger click (a middle click) on a title bar for the window pie (maintainer, 2026-12-04) | Pointer direction; release or tap | Tap a parent node; Esc or a two-finger tap |
+| Keyboard only | Child ring | Meta at the pointer (maintainer, 2026-12-04) | Menu key or Shift+F10 at the focus or caret | Arrow keys step one slice; Enter or a Ctrl, Alt or Meta quick-select | Esc goes back a level, then closes |
 | Pen | Node chain | Tap the clock, or Meta | Barrel button | Pen direction; lift | Tap a parent node; the barrel button cancels |
 | Touch screen | Node chain (guess, as on tablets) | Tap the clock, or press it and slide | Press and hold | Drag toward a slice; lift | Tap a parent node; press and hold cancels; a tap on the hub goes home |
 

@@ -11,8 +11,8 @@ One row per device and input. The mode switches the moment the active input chan
 | Device | Input | Pie mode | Home pie | Context pie | Aim | Select | Back and out |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Desktop | Mouse | Node chain | Tap Meta at the pointer, or click the clock | Right-click | Pointer direction from the hub | Release, or click | Click a parent node; Esc or right-click goes back a level, then closes |
-| Desktop | Touchpad | Node chain | Tap Meta, or tap the clock | Two-finger tap; a three-finger press on a title bar opens the window pie | Pointer direction | Release, or tap | Tap a parent node; Esc or a two-finger tap |
-| Desktop | Keyboard only | Child ring | Tap Meta at the focused item | Menu key or Shift+F10 at the focus or caret | Arrow keys step around the ring, one slice at a time | Enter, or a Ctrl, Alt or Meta quick-select | Esc goes back a level, then closes |
+| Desktop | Touchpad | Node chain | Tap Meta, or tap the clock | Two-finger tap; a three-finger click (a middle click) on a title bar opens the window pie (maintainer, 2026-12-04) | Pointer direction | Release, or tap | Tap a parent node; Esc or a two-finger tap |
+| Desktop | Keyboard only | Child ring | Tap Meta; the pie opens at the pointer (maintainer, 2026-12-04) | Menu key or Shift+F10 at the focus or caret | Arrow keys step around the ring, one slice at a time | Enter, or a Ctrl, Alt or Meta quick-select | Esc goes back a level, then closes |
 | Desktop | Pen | Node chain | Tap the clock, or Meta | Barrel button | Pen direction | Lift | Tap a parent node; the barrel button cancels |
 | Desktop | Touch screen | Node chain (guess, as on tablets) | Tap the clock, or press it and slide | Press and hold | Drag toward a slice | Lift | Tap a parent node; press and hold cancels, and a tap on the hub goes home |
 | Desktop | Controller | Child ring | Hold Guide for 2 s | Hold Menu for 2 s | Stick angle; the D-pad steps around the ring | A | B leaves a ring, then closes |
