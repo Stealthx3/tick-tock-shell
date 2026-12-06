@@ -8,7 +8,7 @@
 TickTockPieEngine      tick-tock-pie-engine     8efb57723b9ca1a6592451a2fb954b9df58c1429
 TickTockThemes         tick-tock-themes         1a10320c8a8af16d4369b0f3f12439ff0803db02
 TickTockInput          tick-tock-input          4990bf0799d614bfeb95ad5091f5f2f26ffde91e
-TickTockHomeSearch     tick-tock-home-search    d8ae180af0c360129d7f35b8796663a562ef4209
+TickTockHomeSearch     tick-tock-home-search    52552a32a0ec7a8599186b9bca3b4000e0ce5c35
 TickTockControls       tick-tock-controls       17be10a99712ad2934a6913e8b2d68f42b5e606a
 TickTockContextPies    tick-tock-context-pies   23f0f6b225bd213e9a857cf8a1951c8a76a4f0f1
 TickTockTimepiece      tick-tock-timepiece      fa9000a0c7f13d027a3fd0abb926b5515bc6e635
