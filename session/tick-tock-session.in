@@ -210,6 +210,21 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key TitleBarMiddleClick
     log "title bar middle click opens the window menu (first Tick-Tock login)"
 fi
 
+# A current activity, every login: plasmashell gives each desktop containment
+# the screen of the current activity, so with none the Table's containment
+# never gets a screen (Plasmoid.screen -1): no Meta+Space overlay shortcut, no
+# ambiance. kactivitymanagerd only restores a current activity it saved; on the
+# Dell (2026-12-05) kactivitymanagerdrc held the activity list but no
+# [main] currentActivity. Pick the first known activity before kactivitymanagerd
+# starts; with no activities yet, it creates "Default" and makes it current.
+if [ -z "$(kreadconfig6 --file kactivitymanagerdrc --group main --key currentActivity 2>/dev/null)" ]; then
+    first=$(sed -n '/^\[activities\]/,/^\[/{s/^\([0-9a-f-]\{36\}\)=.*/\1/p}' "${XDG_CONFIG_HOME:-$HOME/.config}/kactivitymanagerdrc" 2>/dev/null | head -n 1)
+    if [ -n "$first" ]; then
+        kwriteconfig6 --file kactivitymanagerdrc --group main --key currentActivity "$first"
+        log "no current activity was saved; set it to $first"
+    fi
+fi
+
 # 5. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
 # sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
 # It runs before plasmashell starts, so nothing visibly switches. The global
