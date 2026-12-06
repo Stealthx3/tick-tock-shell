@@ -25,6 +25,6 @@ Depends: ${shlibs:Depends}, ${misc:Depends},
  qt6-svg-plugins, hicolor-icon-theme,
 # QML modules imported at run time that no library dependency brings.
  qml6-module-org-kde-layershell
-Description: Tick-Tock, a pie menu shell for Plasma
+Description: pie menu shell for Plasma 6 on Wayland
  A shell for Plasma 6 on Wayland built around pie menus. Installs the
  "Tick-Tock" session beside Plasma's own, which stays as it was.
