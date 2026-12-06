@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     8efb57723b9ca1a6592451a2fb954b9df58c1429
-TickTockThemes         tick-tock-themes         1a10320c8a8af16d4369b0f3f12439ff0803db02
-TickTockInput          tick-tock-input          4990bf0799d614bfeb95ad5091f5f2f26ffde91e
-TickTockHomeSearch     tick-tock-home-search    d8ae180af0c360129d7f35b8796663a562ef4209
-TickTockControls       tick-tock-controls       17be10a99712ad2934a6913e8b2d68f42b5e606a
-TickTockContextPies    tick-tock-context-pies   23f0f6b225bd213e9a857cf8a1951c8a76a4f0f1
-TickTockTimepiece      tick-tock-timepiece      fa9000a0c7f13d027a3fd0abb926b5515bc6e635
-TickTockNotifications  tick-tock-notifications  0728a6ddce4df018843df7ce1ee8f7e5ceb89974
-TickTockWindows        tick-tock-windows        6989faf060b586b65a5b5ba59f2d21b43c7befe2
-TickTockTable          tick-tock-table          365e785ac796f685956cf6b00a8be826774b246a
+TickTockPieEngine      tick-tock-pie-engine     d0946b1e30da167b0812cacaaf786dc1523fb742
+TickTockThemes         tick-tock-themes         3a2e12288f79fc86b68798682cd5bf0fa133a578
+TickTockInput          tick-tock-input          f79ff069c1cb38b6b4ec9fe3f3805719b958180a
+TickTockHomeSearch     tick-tock-home-search    a4c66b8dfe9cadd61679f8db09b9b2c788ba3926
+TickTockControls       tick-tock-controls       1de93d817d3afda7aa0c13c3a79749b883d899ce
+TickTockContextPies    tick-tock-context-pies   c8516666bed96f85587b9596edd5059a9d1a50af
+TickTockTimepiece      tick-tock-timepiece      7471d4a3639f757e36164c3af468080ac7374b22
+TickTockNotifications  tick-tock-notifications  3c65172590bef183f60dcc745919426eeb0a4e08
+TickTockWindows        tick-tock-windows        95ea2a2624bd2d65d1810b75ebda887bb7ce8f9f
+TickTockTable          tick-tock-table          e39599c95d9b966e9a07e9a90e67a23047e819f3
