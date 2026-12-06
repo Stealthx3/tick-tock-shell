@@ -55,13 +55,13 @@ project edits this file.
 ## Phase 6 — Themes and settings (M6)
 - [x] **6.1** Theme format, default look and default sounds
 - [x] **6.2** A second theme
-- [ ] **6.3** Settings for every component, and customization
-- [ ] **6.4** Exit check: the second-theme test passes; every settings item is reachable
+- [x] **6.3** Settings for every component, and customization
+- [x] **6.4** Exit check: the second-theme test passes; every settings item is reachable
 
 ## Phase 7 — Release hardening (M7)
-- [ ] **7.1** Accessibility through AT-SPI
-- [ ] **7.2** Crash recovery and escape hatches
-- [ ] **7.3** CI on all three supported Plasma releases, and nightly on the development branch
+- [x] **7.1** Accessibility through AT-SPI
+- [x] **7.2** Crash recovery and escape hatches
+- [x] **7.3** CI on all three supported Plasma releases, and nightly on the development branch
 - [ ] **7.4** Packaging (distribution package or home-directory install, never Flatpak)
-- [ ] **7.5** Artbook plate comparison
-- [ ] **7.6** Exit check: the done-when checks of all ten release 1 components pass
+- [x] **7.5** Artbook plate comparison
+- [x] **7.6** Exit check: the done-when checks of all ten release 1 components pass (automated rows pass in every component; hand checks are on the maintainer's Dell test sheet 9)
