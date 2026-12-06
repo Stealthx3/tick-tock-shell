@@ -87,6 +87,15 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON ${{ matrix.cmake_args }}
       - name: Build
         run: cmake --build build
+      - name: DEBUG gdb for the context-pies crash (throwaway branch)
+        if: matrix.distro == 'arch'
+        run: pacman -Sy --noconfirm gdb
+      - name: DEBUG context-pies e2e.files under gdb, three times (throwaway branch)
+        if: matrix.distro == 'arch'
+        env:
+          TICKTOCK_TEST_GDB: "1"
+          TICKTOCK_TEST_KEEP: "1"
+        run: for n in 1 2 3; do ctest --test-dir build --output-on-failure -R 'context-pies.e2e.files' || true; done; find build -path '*failed-logs*' -name 'app.log' -exec sh -c 'echo "== $1"; grep -nA40 -E "SIGSEGV|Program received|^#[0-9]+ " "$1" | head -80' _ {} \;
       - name: Test (the version check must say ${{ matrix.expect }})
         run: ctest --test-dir build --output-on-failure ${{ matrix.ctest_args }}
       - name: Keep the logs of failed end-to-end tests
