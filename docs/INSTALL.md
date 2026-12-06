@@ -1,6 +1,6 @@
 # Installing Tick-Tock on Ubuntu 26.04 (Plasma 6.6)
 
-> **Tested only in a container:** install, the session's version check, the shell package loading in a nested KWin, and purge. Nobody has logged in to this session from a login screen yet.
+> **Tested only in a container (2026-12-06):** install, the session's version check, the shell package loading in a nested KWin with the Timepiece, home pie, notifications, context pies and window pie registered on the bus, `lintian` with no errors, and purge. Nobody has logged in to this session from a login screen yet.
 
 Tick-Tock installs as a second login session. Plasma's own session stays as it was.
 
