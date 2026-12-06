@@ -21,6 +21,7 @@
 #   TICKTOCK_SKIP_PLASMA_CHECK  1 = start outside the range (a Plasma built from
 #                               source; never for users, KDE foundations p. 12)
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
+#   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
 
 SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
@@ -194,6 +195,36 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev
     log "freed Meta+Tab for the window overview (first Tick-Tock login)"
 fi
 
+# Title bar middle click, once: a three-finger click or tap on a touchpad is a
+# middle click, and on a title bar it opens the window pie (maintainer decision,
+# 2026-12-04). KWin's default there is "Nothing"; its "Operations menu" is what
+# the title bar hook turns into the window pie. A mouse's middle click does the
+# same (accepted). A value the user already set is left alone.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet 2>/dev/null)" != true ]; then
+    for key in CommandActiveTitlebar2 CommandInactiveTitlebar2; do
+        if [ -z "$(kreadconfig6 --file kwinrc --group MouseBindings --key "$key" 2>/dev/null)" ]; then
+            kwriteconfig6 --file kwinrc --group MouseBindings --key "$key" "Operations menu"
+        fi
+    done
+    kwriteconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet true
+    log "title bar middle click opens the window menu (first Tick-Tock login)"
+fi
+
+# A current activity, every login: plasmashell gives each desktop containment
+# the screen of the current activity, so with none the Table's containment
+# never gets a screen (Plasmoid.screen -1): no Meta+Space overlay shortcut, no
+# ambiance. kactivitymanagerd only restores a current activity it saved; on the
+# Dell (2026-12-05) kactivitymanagerdrc held the activity list but no
+# [main] currentActivity. Pick the first known activity before kactivitymanagerd
+# starts; with no activities yet, it creates "Default" and makes it current.
+if [ -z "$(kreadconfig6 --file kactivitymanagerdrc --group main --key currentActivity 2>/dev/null)" ]; then
+    first=$(sed -n '/^\[activities\]/,/^\[/{s/^\([0-9a-f-]\{36\}\)=.*/\1/p}' "${XDG_CONFIG_HOME:-$HOME/.config}/kactivitymanagerdrc" 2>/dev/null | head -n 1)
+    if [ -n "$first" ]; then
+        kwriteconfig6 --file kactivitymanagerdrc --group main --key currentActivity "$first"
+        log "no current activity was saved; set it to $first"
+    fi
+fi
+
 # 5. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
 # sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
 # It runs before plasmashell starts, so nothing visibly switches. The global
@@ -213,9 +244,24 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2
     fi
 fi
 
+# 6. Crash recovery: restart plasmashell however it ended, in this login only.
+# systemd starts it again with the environment startplasma gave the user
+# manager, so PLASMA_DEFAULT_SHELL brings back the Tick-Tock shell.
+dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d}"
+if [ -n "$dropin_dir" ] && mkdir -p "$dropin_dir" \
+    && cp "${TICKTOCK_PLASMASHELL_DROPIN:-@TICKTOCK_PLASMASHELL_DROPIN@}" "$dropin_dir/50-tick-tock.conf"; then
+    systemctl --user daemon-reload 2>/dev/null
+else
+    log "warning: could not install plasmashell's restart drop-in; a killed shell stays down"
+fi
+
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
 startplasma-wayland
 status=$?
+if [ -n "$dropin_dir" ]; then
+    rm -f "$dropin_dir/50-tick-tock.conf"
+    systemctl --user daemon-reload 2>/dev/null
+fi
 # The user manager can outlive this session: clear the marker, so a plain Plasma
 # login afterwards does not start Tick-Tock's programs.
 systemctl --user unset-environment TICKTOCK_SESSION PLASMA_DEFAULT_SHELL 2>/dev/null

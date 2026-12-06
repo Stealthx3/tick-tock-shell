@@ -19,14 +19,14 @@ case "$profile" in plasma-free|plasma) ;; *) echo "install-deps: unknown profile
 
 case "$distro" in
 arch)
-    base="base-devel git cmake ninja extra-cmake-modules qt6-base qt6-declarative krunner kconfig ki18n kcolorscheme reuse"
+    base="base-devel git cmake ninja extra-cmake-modules qt6-base qt6-declarative qt6-svg krunner kconfig ki18n kcolorscheme reuse"
     plasma="kwin plasma-workspace plasma-desktop libplasma qt6-multimedia vulkan-headers pipewire wireplumber plasma-activities-stats layer-shell-qt plasma-wayland-protocols kpackage qt6-wayland qt6-tools mesa dbus xorg-xwayland breeze libnotify"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
     # shellcheck disable=SC2086
     pacman -Syu --noconfirm --needed $pkgs
     ;;
 ubuntu|debian)
-    base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev reuse"
+    base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-svg-plugins libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev reuse"
     plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
