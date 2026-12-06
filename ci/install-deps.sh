@@ -7,6 +7,7 @@
 #
 #   ci/install-deps.sh <distro> <profile>
 #     distro:  arch | ubuntu | debian
+#              neon (KDE neon unstable: the nightly build, plasma only)
 #     profile: plasma-free  toolchain, Qt and ECM only (the layer check)
 #              plasma       also KWin, plasmashell and the Plasma libraries
 set -eu
@@ -35,6 +36,19 @@ ubuntu|debian)
     # whole install once more after a fresh index.
     apt="apt-get -o Acquire::Retries=5"
     $apt update
+    # shellcheck disable=SC2086
+    $apt install -y --no-install-recommends $pkgs || { $apt update && $apt install -y --no-install-recommends $pkgs; }
+    ;;
+neon)
+    # KDE neon unstable names KDE Frameworks "kf6-*"; its image has the
+    # repository set up already.
+    pkgs="build-essential ca-certificates git cmake ninja-build kf6-extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev qt6-multimedia-dev kf6-krunner-dev kf6-kservice-dev kf6-kio-dev kf6-kconfig-dev kf6-ki18n-dev kf6-kcolorscheme-dev kf6-kpackage-dev kf6-kcmutils-dev kf6-kstatusnotifieritem-dev libkf6screen-dev libkf6screen-bin kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libplasmaactivitiesstats-dev libwayland-dev libwayland-bin libxkbcommon-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber plasma-wayland-protocols libnotify-bin qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri fuse3"
+    export DEBIAN_FRONTEND=noninteractive
+    apt="apt-get -o Acquire::Retries=5"
+    $apt update
+    # The image can hold newer builds of Ubuntu packages (firefox) than the
+    # archive: allow the downgrade.
+    $apt -y --allow-downgrades full-upgrade
     # shellcheck disable=SC2086
     $apt install -y --no-install-recommends $pkgs || { $apt update && $apt install -y --no-install-recommends $pkgs; }
     ;;
