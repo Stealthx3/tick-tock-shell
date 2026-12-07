@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     c1b4b15d76714774651abae58e9596041549688a
-TickTockThemes         tick-tock-themes         8419b72373d389aca274e2f8120e5988f121ccee
-TickTockInput          tick-tock-input          e8700de52743d2ac5b5fbed6e574edcee234909a
-TickTockHomeSearch     tick-tock-home-search    95a93979462da936799dba6028d909f95f3dca82
-TickTockControls       tick-tock-controls       76078b38ed72da1a4e5ef86e466e82f8a8e5bee9
-TickTockContextPies    tick-tock-context-pies   738553c745af13d3ee8761678a23d546d0c3fe2a
-TickTockTimepiece      tick-tock-timepiece      4812e7431297c959b17dca099f6ce7c013d9805f
-TickTockNotifications  tick-tock-notifications  3c65172590bef183f60dcc745919426eeb0a4e08
-TickTockWindows        tick-tock-windows        85c7caebfb5e056efb92307883c02216cb507bec
-TickTockTable          tick-tock-table          5bae3f73dbf6cb7b50eb858dcdeb7cf5a0cae931
+TickTockPieEngine      tick-tock-pie-engine     def67722219b23bd823a3c9bf4ce1cd9c3f8aed9
+TickTockThemes         tick-tock-themes         949030ad7bc7973f89e15282f1383db486357d07
+TickTockInput          tick-tock-input          aff7b32657845388ef85b6e2fd10a9e0735b6c69
+TickTockHomeSearch     tick-tock-home-search    9b949f3c9e3cf62bdf92c3af397adf5006822574
+TickTockControls       tick-tock-controls       230ccbb51a722d228b80d125306dbd8e81b47ad9
+TickTockContextPies    tick-tock-context-pies   b85c76f37f419218db22932fb96f326a87220321
+TickTockTimepiece      tick-tock-timepiece      97c048e12782e21ecff2088f2ab78bc9d59b1069
+TickTockNotifications  tick-tock-notifications  34e7dfe557c6024a802ba195b190d205c30dba18
+TickTockWindows        tick-tock-windows        e5efc08f640ded720b426ce7b447e1970e6302f6
+TickTockTable          tick-tock-table          921d5d37b05836dfd6ce5eccdfa90450ceb4c555
