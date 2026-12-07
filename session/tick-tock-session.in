@@ -23,9 +23,11 @@
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
 #   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
+#   TICKTOCK_BUILT_WITH         another record of the build's Qt and KWin
 
 SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
 SUPPORTED_FILE="${TICKTOCK_SUPPORTED_PLASMA:-@TICKTOCK_SUPPORTED_PLASMA_FILE@}"
+BUILT_WITH="${TICKTOCK_BUILT_WITH:-@TICKTOCK_BUILT_WITH_FILE@}"
 
 log() {
     echo "tick-tock-session: $*" >&2
@@ -69,6 +71,26 @@ plasmashell_version() {
     else
         QT_QPA_PLATFORM=offscreen version_of plasmashell </dev/null
     fi
+}
+
+# A value from the build's record (built-with: qt, qtcore, kwin), or nothing.
+built_with() {
+    sed -n "s/^$1=//p" "$BUILT_WITH" 2>/dev/null | head -n 1
+}
+
+# The Qt installed now: the target of the Qt Core soname link the build
+# recorded (libQt6Core.so.6 -> libQt6Core.so.6.10.2), else qtpaths.
+installed_qt() {
+    lib=$(built_with qtcore)
+    if [ -n "$lib" ] && real=$(readlink -f "$lib" 2>/dev/null) && [ -e "$real" ]; then
+        case "${real##*/libQt6Core.so.}" in
+            [0-9]*.[0-9]*.[0-9]*) echo "${real##*/libQt6Core.so.}"; return 0 ;;
+        esac
+    fi
+    for tool in qtpaths6 qtpaths; do
+        command -v "$tool" >/dev/null 2>&1 && "$tool" --qt-version 2>/dev/null && return 0
+    done
+    return 1
 }
 
 # Supported series, one per line, from the data file (first field of each line).
@@ -170,9 +192,26 @@ export PLASMA_DEFAULT_SHELL="$SHELL_PACKAGE"
 # Qt apps' context menus open as context pies through tick-tock-context-pies'
 # platform theme bridge, which forwards everything else to Plasma's own "kde"
 # theme. A theme the user chose themselves is left alone.
+# The bridge uses Qt's private API, so it is only set while the installed Qt is
+# the one Tick-Tock was built with (audit SH-03): after a Qt update and before a
+# rebuild, Qt apps keep Plasma's theme instead of loading a mismatched plugin.
 case "${QT_QPA_PLATFORMTHEME:-kde}" in
-    kde|"") export QT_QPA_PLATFORMTHEME=ticktock ;;
+    kde|"")
+        built_qt=$(built_with qt)
+        running_qt=$(installed_qt)
+        if [ -z "$built_qt" ] || [ "$running_qt" = "$built_qt" ]; then
+            export QT_QPA_PLATFORMTHEME=ticktock
+        else
+            log "warning: Qt is ${running_qt:-unknown} now, and Tick-Tock was built with Qt $built_qt; context pies in Qt apps' menus are off until Tick-Tock is rebuilt"
+        fi
+        ;;
 esac
+# The title bar hook loads only into the KWin release it was built for (its
+# plugin id carries the version); KWin skips it silently otherwise (SH-02).
+built_kwin=$(built_with kwin)
+if [ -n "$built_kwin" ] && [ -n "${KWIN_VERSION:-}" ] && [ "$KWIN_VERSION" != "$built_kwin" ]; then
+    log "warning: KWin is $KWIN_VERSION now, and Tick-Tock's title bar hook was built for KWin $built_kwin; the title bar opens KWin's own menu, not the window pie, until Tick-Tock is rebuilt"
+fi
 # Tick-Tock's autostart entries run only while this is set (tick-tock-autostart);
 # startplasma hands the environment to systemd's user manager.
 export TICKTOCK_SESSION=1

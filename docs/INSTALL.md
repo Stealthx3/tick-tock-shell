@@ -30,6 +30,17 @@ sudo apt autoremove
 
 Use `purge`, not `remove`: the autostart entries in `/etc/xdg/autostart` are configuration files, and `remove` leaves them behind. Your own settings stay until you delete `~/.config/tick-tock` and `~/.config/ticktockrc`.
 
+## When apt holds back Qt or KWin
+
+The package is built for one exact Qt and one exact KWin. Tick-Tock's platform theme uses Qt's private API, and the title bar hook loads only into the KWin release it was built for. So the package depends on those versions exactly (`qt6-base-private-abi (= …)`, `libkwin6 (= …)`).
+
+- **`apt upgrade`** then holds back a Qt or KWin update ("The following packages have been kept back") until a Tick-Tock package built against the new versions is installed. Rebuild it from the same source with `scripts/package-proof.sh <out dir>`, which builds the .deb and proves it, then install the new .deb and run the upgrade again.
+- **`apt full-upgrade`** and **`do-release-upgrade`** remove `tick-tock` to make room for the update. The Tick-Tock session is then gone from the login screen until you install a rebuilt package. Plasma's own session is not affected.
+- **A source install has no such pin.** At every login `tick-tock-session` compares the installed Qt and KWin with the ones in `/usr/share/tick-tock/built-with`:
+  - If Qt differs, it leaves Qt apps on Plasma's own theme, so context pies in Qt apps' menus are off.
+  - If KWin differs, it logs that the title bar opens KWin's menu, not the window pie.
+  - Both messages are in `journalctl -t tick-tock-session -b`, and both last until you rebuild.
+
 ## Logs
 
 ```sh

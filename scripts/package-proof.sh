@@ -63,6 +63,20 @@ if [ "${1:-}" = --inside ]; then
     useradd -m proof
     su proof -c 'tick-tock-session --check'; check $? "session check"
 
+    # The exact KWin and Qt the build used (audit SH-02, SH-03): the title bar
+    # hook's plugin id names the installed KWin, the package pins that libkwin6
+    # with "=", and the build's record names the installed KWin and Qt.
+    kwin=$(kwin_wayland --version 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+\.[0-9]+/) { print $i; exit } }')
+    hook=$(grep 'ticktock-titlebar\.so$' /tmp/installed | head -n 1)
+    iid=$(grep -ao 'org\.kde\.kwin\.PluginFactoryInterface[0-9.]*' "$hook" 2>/dev/null | head -n 1 | sed 's/.*Interface//')
+    echo "info: KWin $kwin, title bar hook for KWin $iid"
+    [ -n "$iid" ] && [ "$iid" = "$kwin" ]; check $? "title bar hook built for the installed KWin"
+    dpkg-query -W -f '${Depends}' tick-tock | tr ',' '\n' | grep -q "^ *libkwin6 (= "; check $? "Depends pins libkwin6 exactly"
+    grep -qx "kwin=$kwin" /usr/share/tick-tock/built-with; check $? "built-with names the installed KWin"
+    qt=$(sed -n 's/^qt=//p' /usr/share/tick-tock/built-with)
+    qtcore=$(readlink -f "$(sed -n 's/^qtcore=//p' /usr/share/tick-tock/built-with)")
+    [ -n "$qt" ] && [ "${qtcore##*/libQt6Core.so.}" = "$qt" ]; check $? "built-with names the installed Qt ($qt)"
+
     # The e2e and its nested-session script, against the installed files.
     mkdir /tmp/checkout && cp -r /src/tests /src/scripts /tmp/checkout/ && chmod -R a+rX /tmp/checkout
     su proof -c 'cd /tmp && sh /tmp/checkout/tests/e2e/test-nested-shell-package.sh /tmp/checkout/scripts/nested-session.sh /usr/share org.ticktock.desktop'
