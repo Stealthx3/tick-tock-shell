@@ -5,8 +5,10 @@
 # - plasma-free: every component's core and renderer, with no Plasma package
 #   installed (the layer check, KDE foundations p. 10).
 # - plasma: the whole shell against each Plasma we can get as a container,
-#   including the session's version check against the real binaries and the
-#   empty shell package in a headless nested kwin_wayland.
+#   including the session's version check against the real binaries and every
+#   component's e2e tests in a headless nested kwin_wayland (with a virtual
+#   render device); a test that skips fails the leg unless
+#   ci/allowed-skips.txt allows it.
 # The supported range (session/supported-plasma.conf): current from Arch Linux,
 # previous (6.7) from Ubuntu 26.10, LTS (6.6) from Ubuntu 26.04. Debian 13
 # checks that the session refuses an older Plasma.
@@ -44,12 +46,12 @@ jobs:
 
   plasma:
     name: Whole shell on Plasma ${{ matrix.plasma }} (${{ matrix.name }})
+    # The distribution's container is started by hand (as nightly.yml does),
+    # after a virtual render device exists: KWin needs one to composite, and
+    # without it every tick-tock-windows e2e test and input's menubar-alt
+    # skipped (audit SH-01). ci/run-plasma.sh then fails the leg on any skip
+    # that ci/allowed-skips.txt does not allow.
     runs-on: ubuntu-latest
-    container:
-      image: ${{ matrix.image }}
-      # kwin_wayland carries the CAP_SYS_NICE file capability; without it in the
-      # bounding set the kernel refuses to run it ("Operation not permitted").
-      options: --cap-add=SYS_NICE
     strategy:
       fail-fast: false
       matrix:
@@ -57,6 +59,7 @@ jobs:
           - name: Arch Linux
             image: archlinux:latest
             distro: arch
+            leg: arch
             plasma: current release
             expect: in-range
             ctest_args: ""
@@ -64,6 +67,7 @@ jobs:
           - name: Ubuntu 26.10
             image: ubuntu:26.10
             distro: ubuntu
+            leg: ubuntu-26.10
             plasma: 6.7 previous release
             expect: in-range
             ctest_args: ""
@@ -71,6 +75,7 @@ jobs:
           - name: Ubuntu 26.04
             image: ubuntu:26.04
             distro: ubuntu
+            leg: ubuntu-26.04
             plasma: 6.6 LTS
             expect: in-range
             ctest_args: ""
@@ -78,6 +83,7 @@ jobs:
           - name: Debian 13
             image: debian:trixie
             distro: debian
+            leg: debian-13
             plasma: 6.3 (outside the range)
             expect: out-of-range
             # The 6.6-based shell package is not expected to load on 6.3.
@@ -89,19 +95,28 @@ jobs:
       TICKTOCK_EXPECT_PLASMA: ${{ matrix.expect }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install toolchain, Qt, KDE Frameworks and Plasma
-        run: sh ci/install-deps.sh ${{ matrix.distro }} plasma
-      - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON ${{ matrix.cmake_args }}
-      - name: Build
-        run: cmake --build build
-      - name: Test (the version check must say ${{ matrix.expect }})
-        run: ctest --test-dir build --output-on-failure ${{ matrix.ctest_args }}
+      # Hosted runners have no GPU: vgem gives a render node, and Mesa renders
+      # on the CPU (llvmpipe, LIBGL_ALWAYS_SOFTWARE).
+      - name: Add a virtual render device
+        run: |
+          sudo modprobe vgem || { sudo apt-get update && sudo apt-get install -y "linux-modules-extra-$(uname -r)" && sudo modprobe vgem; }
+          ls -l /dev/dri
+      - name: Build and test (the version check must say ${{ matrix.expect }}; no skip outside ci/allowed-skips.txt)
+        run: |
+          # kwin_wayland carries the CAP_SYS_NICE file capability; without it in
+          # the bounding set the kernel refuses to run it ("Operation not permitted").
+          docker run --rm --cap-add=SYS_NICE --device /dev/dri \
+            -e TICKTOCK_EXPECT_PLASMA -e LIBGL_ALWAYS_SOFTWARE=1 \
+            -e CMAKE_ARGS="${{ matrix.cmake_args }}" -e CTEST_ARGS="${{ matrix.ctest_args }}" \
+            -v "$GITHUB_WORKSPACE:/src" -w /src \
+            ${{ matrix.image }} sh ci/run-plasma.sh ${{ matrix.distro }} ${{ matrix.leg }}
       - name: Keep the logs of failed end-to-end tests
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: failed-logs-${{ matrix.name }}
-          path: build/_deps/*-build/tests/failed-logs/
+          path: |
+            build/_deps/*-build/tests/failed-logs/
+            build/ctest.log
           if-no-files-found: ignore
           retention-days: 7
