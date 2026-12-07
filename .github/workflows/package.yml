@@ -41,7 +41,8 @@ jobs:
               cp ../tick-tock_*.deb ../tick-tock_*.buildinfo /out/'
           dpkg-deb -f out/tick-tock_*.deb Depends | tr ',' '\n' | grep -E 'libkwin6|private-abi'
       - name: lintian
-        run: docker run --rm -v "$GITHUB_WORKSPACE/out:/out:ro" ticktock-release lintian --fail-on error --info /out/tick-tock_*.deb
+        # Through sh, so the shell expands the package's name.
+        run: docker run --rm -v "$GITHUB_WORKSPACE/out:/out:ro" ticktock-release sh -c 'lintian --fail-on error --info /out/tick-tock_*.deb'
       - name: Install into a plain Ubuntu 26.04 and check
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE/out:/out:ro" ubuntu:26.04 sh -c '
