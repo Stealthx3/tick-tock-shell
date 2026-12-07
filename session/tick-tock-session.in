@@ -163,6 +163,7 @@ fi
 # If coredumpd knows about the dumps, make sure DrKonqi catches them.
 if grep -q '/systemd-coredump' /proc/sys/kernel/core_pattern 2>/dev/null; then
     export KDE_COREDUMP_NOTIFY=1
+    set_coredump_notify=1
 fi
 
 # 3. The Tick-Tock shell package on the ordinary Plasma Wayland session.
@@ -248,6 +249,33 @@ fi
 # systemd starts it again with the environment startplasma gave the user
 # manager, so PLASMA_DEFAULT_SHELL brings back the Tick-Tock shell.
 dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d}"
+
+# 7. At the end of the session, also when the login manager stops it with a
+# signal (audit SH-04): remove the drop-in, and clear what this login handed
+# the user manager, which can outlive the session (UserStopDelaySec, linger).
+# Otherwise a plain Plasma login afterwards would start the Tick-Tock shell
+# (PLASMA_DEFAULT_SHELL), its programs (TICKTOCK_SESSION), and the context-pies
+# platform theme in every Qt app. QT_QPA_PLATFORMTHEME goes only while it holds
+# Tick-Tock's value, so a theme the user set themselves stays.
+cleanup() {
+    trap - EXIT
+    if [ -n "$dropin_dir" ]; then
+        rm -f "$dropin_dir/50-tick-tock.conf"
+        systemctl --user daemon-reload 2>/dev/null
+    fi
+    vars="TICKTOCK_SESSION PLASMA_DEFAULT_SHELL"
+    [ -n "${set_coredump_notify:-}" ] && vars="$vars KDE_COREDUMP_NOTIFY"
+    if systemctl --user show-environment 2>/dev/null | grep -qx 'QT_QPA_PLATFORMTHEME=ticktock'; then
+        vars="$vars QT_QPA_PLATFORMTHEME"
+    fi
+    # shellcheck disable=SC2086
+    systemctl --user unset-environment $vars 2>/dev/null
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 if [ -n "$dropin_dir" ] && mkdir -p "$dropin_dir" \
     && cp "${TICKTOCK_PLASMASHELL_DROPIN:-@TICKTOCK_PLASMASHELL_DROPIN@}" "$dropin_dir/50-tick-tock.conf"; then
     systemctl --user daemon-reload 2>/dev/null
@@ -256,13 +284,8 @@ else
 fi
 
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
+# A signal that arrives while startplasma-wayland runs takes effect when it
+# returns (the login manager signals the whole session); then the traps above
+# exit through cleanup.
 startplasma-wayland
-status=$?
-if [ -n "$dropin_dir" ]; then
-    rm -f "$dropin_dir/50-tick-tock.conf"
-    systemctl --user daemon-reload 2>/dev/null
-fi
-# The user manager can outlive this session: clear the marker, so a plain Plasma
-# login afterwards does not start Tick-Tock's programs.
-systemctl --user unset-environment TICKTOCK_SESSION PLASMA_DEFAULT_SHELL 2>/dev/null
-exit "$status"
+exit $?
