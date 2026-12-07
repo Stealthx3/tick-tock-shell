@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Anti-aliasing problems at the pinned commits that are already routed to
+# their component (scripts/lint-aa.sh --known; audit OC-4). The CI lint shows
+# them as notes. Delete a line once the fix's pin lands; anything not listed
+# fails the job.
+# <path ending> <shape|clip> <why>
+tick-tock-notifications/src/renderer/BeadPill.qml shape notifications#42 (anti-aliasing) never reached main; notifications' fix pass
+tick-tock-notifications/src/renderer/BeadPill.qml clip notifications#42 (anti-aliasing) never reached main; notifications' fix pass

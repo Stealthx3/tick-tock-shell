@@ -185,6 +185,7 @@ fi
 # If coredumpd knows about the dumps, make sure DrKonqi catches them.
 if grep -q '/systemd-coredump' /proc/sys/kernel/core_pattern 2>/dev/null; then
     export KDE_COREDUMP_NOTIFY=1
+    set_coredump_notify=1
 fi
 
 # 3. The Tick-Tock shell package on the ordinary Plasma Wayland session.
@@ -224,29 +225,57 @@ export TICKTOCK_SESSION=1
 # tick-tock-windows' e2e test writes). Alt+Tab and Alt+Shift+Tab stay.
 if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev/null)" != true ]; then
     tab="$(printf '\t')"
-    kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows" \
-        "Alt+Tab,Meta+Tab${tab}Alt+Tab,Walk Through Windows"
-    kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows (Reverse)" \
-        "Alt+Shift+Tab,Meta+Shift+Tab${tab}Alt+Shift+Tab,Walk Through Windows (Reverse)"
-    kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key "next activity" \
-        "none,Meta+Tab,Walk through activities"
-    kwriteconfig6 --file ticktockrc --group Session --key MetaTabFreed true
-    log "freed Meta+Tab for the window overview (first Tick-Tock login)"
+    # The marker only once every entry is written, so a failed write (a
+    # read-only file, a full disk) is tried again next login (audit SH-05).
+    if kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows" \
+            "Alt+Tab,Meta+Tab${tab}Alt+Tab,Walk Through Windows" \
+        && kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows (Reverse)" \
+            "Alt+Shift+Tab,Meta+Shift+Tab${tab}Alt+Shift+Tab,Walk Through Windows (Reverse)" \
+        && kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key "next activity" \
+            "none,Meta+Tab,Walk through activities"; then
+        kwriteconfig6 --file ticktockrc --group Session --key MetaTabFreed true
+        log "freed Meta+Tab for the window overview (first Tick-Tock login)"
+    else
+        log "warning: could not free Meta+Tab in kglobalshortcutsrc; will try again next login"
+    fi
 fi
+# The overview's own entry, every login (audit LW-01). KWin's ShortcutHandler
+# (the ticktock-overview effect) asks for Meta+Tab with setShortcut only, so
+# kglobalaccel keeps whatever it stored the first time the effect registered:
+# "none,none" when Meta+Tab was still taken then (the live Dell, 2026-12-06),
+# and the effect never gets it back. Write Meta+Tab, with Meta+Tab as its
+# default, when there is no entry or only that dead one. A user who unbinds it
+# in System Settings afterwards gets "none,Meta+Tab,...", which stays.
+case "$(kreadconfig6 --file kglobalshortcutsrc --group kwin --key "Tick-Tock Window Overview" 2>/dev/null)" in
+    ""|none,none,*|none,,*)
+        if kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Tick-Tock Window Overview" \
+            "Meta+Tab,Meta+Tab,Tick-Tock: window overview"; then
+            log "Meta+Tab opens the window overview (its shortcut entry was missing or empty)"
+        else
+            log "warning: could not bind Meta+Tab to the window overview; will try again next login"
+        fi
+        ;;
+esac
 
 # Title bar middle click, once: a three-finger click or tap on a touchpad is a
 # middle click, and on a title bar it opens the window pie (maintainer decision,
 # 2026-12-04). KWin's default there is "Nothing"; its "Operations menu" is what
 # the title bar hook turns into the window pie. A mouse's middle click does the
-# same (accepted). A value the user already set is left alone.
+# same (accepted). A value the user already set is left alone. As above, the
+# marker only follows successful writes (SH-05).
 if [ "$(kreadconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet 2>/dev/null)" != true ]; then
+    written=true
     for key in CommandActiveTitlebar2 CommandInactiveTitlebar2; do
         if [ -z "$(kreadconfig6 --file kwinrc --group MouseBindings --key "$key" 2>/dev/null)" ]; then
-            kwriteconfig6 --file kwinrc --group MouseBindings --key "$key" "Operations menu"
+            kwriteconfig6 --file kwinrc --group MouseBindings --key "$key" "Operations menu" || written=false
         fi
     done
-    kwriteconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet true
-    log "title bar middle click opens the window menu (first Tick-Tock login)"
+    if [ "$written" = true ]; then
+        kwriteconfig6 --file ticktockrc --group Session --key TitleBarMiddleClickSet true
+        log "title bar middle click opens the window menu (first Tick-Tock login)"
+    else
+        log "warning: could not set the title bar middle click in kwinrc; will try again next login"
+    fi
 fi
 
 # A current activity, every login: plasmashell gives each desktop containment
@@ -287,6 +316,33 @@ fi
 # systemd starts it again with the environment startplasma gave the user
 # manager, so PLASMA_DEFAULT_SHELL brings back the Tick-Tock shell.
 dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d}"
+
+# 7. At the end of the session, also when the login manager stops it with a
+# signal (audit SH-04): remove the drop-in, and clear what this login handed
+# the user manager, which can outlive the session (UserStopDelaySec, linger).
+# Otherwise a plain Plasma login afterwards would start the Tick-Tock shell
+# (PLASMA_DEFAULT_SHELL), its programs (TICKTOCK_SESSION), and the context-pies
+# platform theme in every Qt app. QT_QPA_PLATFORMTHEME goes only while it holds
+# Tick-Tock's value, so a theme the user set themselves stays.
+cleanup() {
+    trap - EXIT
+    if [ -n "$dropin_dir" ]; then
+        rm -f "$dropin_dir/50-tick-tock.conf"
+        systemctl --user daemon-reload 2>/dev/null
+    fi
+    vars="TICKTOCK_SESSION PLASMA_DEFAULT_SHELL"
+    [ -n "${set_coredump_notify:-}" ] && vars="$vars KDE_COREDUMP_NOTIFY"
+    if systemctl --user show-environment 2>/dev/null | grep -qx 'QT_QPA_PLATFORMTHEME=ticktock'; then
+        vars="$vars QT_QPA_PLATFORMTHEME"
+    fi
+    # shellcheck disable=SC2086
+    systemctl --user unset-environment $vars 2>/dev/null
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 if [ -n "$dropin_dir" ] && mkdir -p "$dropin_dir" \
     && cp "${TICKTOCK_PLASMASHELL_DROPIN:-@TICKTOCK_PLASMASHELL_DROPIN@}" "$dropin_dir/50-tick-tock.conf"; then
     systemctl --user daemon-reload 2>/dev/null
@@ -295,13 +351,8 @@ else
 fi
 
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
+# A signal that arrives while startplasma-wayland runs takes effect when it
+# returns (the login manager signals the whole session); then the traps above
+# exit through cleanup.
 startplasma-wayland
-status=$?
-if [ -n "$dropin_dir" ]; then
-    rm -f "$dropin_dir/50-tick-tock.conf"
-    systemctl --user daemon-reload 2>/dev/null
-fi
-# The user manager can outlive this session: clear the marker, so a plain Plasma
-# login afterwards does not start Tick-Tock's programs.
-systemctl --user unset-environment TICKTOCK_SESSION PLASMA_DEFAULT_SHELL 2>/dev/null
-exit "$status"
+exit $?

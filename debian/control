@@ -24,7 +24,12 @@ Depends: ${shlibs:Depends}, ${misc:Depends}, ${kwin:Depends},
 # trigger refreshes the icon cache.
  qt6-svg-plugins, hicolor-icon-theme,
 # QML modules imported at run time that no library dependency brings.
- qml6-module-org-kde-layershell
+ qml6-module-org-kde-layershell,
+# Tools tick-tock-session runs (audit SH-13): kreadconfig6/kwriteconfig6 and
+# systemctl --user.
+ libkf6config-bin, systemd
+# The window that says why the session refused to start.
+Recommends: kdialog
 Description: pie menu shell for Plasma 6 on Wayland
  A shell for Plasma 6 on Wayland built around pie menus. Installs the
  "Tick-Tock" session beside Plasma's own, which stays as it was.
