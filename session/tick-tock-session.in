@@ -170,7 +170,8 @@ PROFILE="${TICKTOCK_PROFILE:-/etc/profile}"
 # 1. The settings overlay: Tick-Tock's kwinrc, kdeglobals and shell settings.
 mkdir -p "$HOME/.config/tick-tock"
 # After it, Tick-Tock's installed session defaults (KWin settings and
-# shortcuts; the autostart entries are in /etc/xdg/autostart, OnlyShowIn=TickTock).
+# shortcuts). The autostart entries are in /etc/xdg/autostart and run only in
+# this session, through tick-tock-autostart and TICKTOCK_SESSION (below).
 export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:${TICKTOCK_XDG_DIR:-@TICKTOCK_XDG_DIR@}:${XDG_CONFIG_DIRS:-/etc/xdg}"
 
 # 2. The supported range.

@@ -4,5 +4,8 @@
 Type=Application
 Name=Tick-Tock notifications
 Exec=tick-tock-autostart tick-tock-notifications
+# systemd's autostart generator checks only Exec's first word; TryExec skips the
+# entry when the component is not installed (audit SH-08).
+TryExec=tick-tock-notifications
 NoDisplay=true
 X-KDE-autostart-phase=1
