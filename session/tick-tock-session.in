@@ -18,6 +18,7 @@
 #
 # Environment (tests and development only):
 #   TICKTOCK_SUPPORTED_PLASMA   another supported-range file
+#   TICKTOCK_XDG_DIR            another folder of session defaults (kwinrc, ...)
 #   TICKTOCK_SKIP_PLASMA_CHECK  1 = start outside the range (a Plasma built from
 #                               source; never for users, KDE foundations p. 12)
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
