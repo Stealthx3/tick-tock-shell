@@ -27,3 +27,10 @@ override_dh_auto_configure:
 
 # Tests run on the integration build in CI and in the lab, not while packaging.
 override_dh_auto_test:
+
+# The title bar hook loads only into the exact KWin it was built against (its
+# plugin interface id carries KWin's full version), so the package depends on
+# that libkwin6 exactly, the way ${shlibs:Depends} pins Qt's private ABI
+# (audit SH-02). A KWin update then waits until Tick-Tock is rebuilt.
+override_dh_gencontrol:
+	dh_gencontrol -- -Vkwin:Depends="libkwin6 (= $$(dpkg-query -W -f='$${Version}\n' libkwin6 | head -n 1))"
