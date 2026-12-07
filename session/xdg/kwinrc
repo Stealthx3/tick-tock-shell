@@ -30,9 +30,12 @@ LayoutName[$i]=ticktock-deck
 
 # Screen-edge tiling on, hot corners unused (case study p. 55; rule 5.12):
 # left and right edges tile halves, corners take quarters over the outer 25 %
-# of each edge, the top edge maximizes. The hot-corner actions (Top, TopLeft,
-# ...) stay at KWin's default, None.
-[ElectricBorders]
+# of each edge, the top edge maximizes. KWin reads these three from [Windows]
+# (kwin.kcfg), not [ElectricBorders] (audit SH-09). Defaults only, like the
+# rest of this file: a user's own [Windows] value in ~/.config/kwinrc wins
+# (docs/status.md, open point 4). The hot-corner actions ([ElectricBorders]
+# Top, TopLeft, ...) stay at KWin's default, None.
+[Windows]
 ElectricBorderTiling=true
 ElectricBorderMaximize=true
 ElectricBorderCornerRatio=0.25

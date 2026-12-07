@@ -5,6 +5,21 @@
 %:
 	dh $@ --buildsystem=cmake+ninja
 
+# The package is the runtime only (audit SH-10): the components' development
+# files (headers, CMake packages, static core libraries), the M1 prototype
+# (tick-tock-first-test, its KWin script and launcher) and the draft
+# controller matrix stay out.
+pkg := debian/tick-tock
+override_dh_auto_install:
+	dh_auto_install
+	rm -r $(pkg)/usr/include
+	rm -r $(pkg)/usr/lib/*/cmake/TickTock*
+	rm $(pkg)/usr/lib/*/libtick_tock_*.a
+	rm $(pkg)/usr/bin/tick-tock-first-test $(pkg)/usr/share/applications/org.ticktock.FirstTest.desktop
+	rm -r $(pkg)/usr/share/kwin/scripts/tick-tock-first-test
+	rm $(pkg)/usr/share/tick-tock/input/controller-release2-draft.json
+	find $(pkg)/usr/lib -type d -empty -delete
+
 # The components come from GitHub at the commits in version-pins.txt, so the
 # build needs the network (debhelper turns FetchContent's downloads off).
 override_dh_auto_configure:
