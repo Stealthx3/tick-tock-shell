@@ -19,6 +19,15 @@ list(LENGTH TICKTOCK_COMPONENTS _count)
 target_compile_definitions(ticktock_integration_test PRIVATE EXPECTED_COMPONENTS=${_count})
 add_test(NAME tick-tock-shell.integration.cores COMMAND ticktock_integration_test)
 
+# ---- the CI and lint scripts -----------------------------------------------------
+# Every tests/ci/test-*.sh: <test> <source dir>.
+file(GLOB _ci_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ci/test-*.sh")
+foreach(_test IN LISTS _ci_tests)
+    get_filename_component(_name "${_test}" NAME_WE)
+    string(REGEX REPLACE "^test-" "" _name "${_name}")
+    add_test(NAME tick-tock-shell.ci.${_name} COMMAND sh "${_test}" "${CMAKE_SOURCE_DIR}")
+endforeach()
+
 # ---- every renderer QML module loads -------------------------------------------
 if(TICKTOCK_BUILD_RENDERER)
     find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Qml)
