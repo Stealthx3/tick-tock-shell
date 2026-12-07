@@ -10,4 +10,13 @@
 # sets TICKTOCK_SESSION=1, which startplasma hands to systemd, and clears it
 # when the session ends.
 [ "${TICKTOCK_SESSION:-}" = 1 ] || exit 0
+# A component that is not installed (a partial source install, a failed build)
+# is said once in the journal, not left as a failed unit (audit SH-08). The
+# entries' TryExec normally stops it earlier.
+if ! command -v "${1:-}" >/dev/null 2>&1; then
+    msg="${1:-(no program)} is not installed; the Tick-Tock session runs without it"
+    echo "tick-tock-autostart: $msg" >&2
+    command -v logger >/dev/null 2>&1 && logger -t tick-tock-autostart -- "$msg" 2>/dev/null
+    exit 0
+fi
 exec "$@"

@@ -4,5 +4,8 @@
 Type=Application
 Name=Tick-Tock home pie
 Exec=tick-tock-autostart tick-tock-home
+# systemd's autostart generator checks only Exec's first word; TryExec skips the
+# entry when the component is not installed (audit SH-08).
+TryExec=tick-tock-home
 NoDisplay=true
 X-KDE-autostart-phase=1
