@@ -38,6 +38,10 @@ if [ "${1:-}" = --inside ]; then
         /usr/share/config.kcfg/ /usr/share/plasma/shells/org.ticktock.desktop/; do
         grep -q "^$f" /tmp/installed; check $? "installed: $f"
     done
+    # Runtime only, and no login-manager config (audit SH-10, SH-15).
+    ! grep -Eq '^/usr/include/|/cmake/TickTock|\.a$|first-test|FirstTest|-draft\.json$' /tmp/installed
+    check $? "no development files, prototype or draft matrix"
+    ! grep -q '^/etc/sddm' /tmp/installed; check $? "no login-manager config shipped"
     echo "info: $(grep -c '/kcms/.*\.so$' /tmp/installed) System Settings modules, $(grep -c '/share/tick-tock/pies/.' /tmp/installed) pie descriptors, $(grep -c '/tt-[^/]*\.svg$' /tmp/installed) artbook icons"
 
     missing=$(grep -E '\.so$|^/usr/bin/' /tmp/installed | while read -r f; do ldd "$f" 2>/dev/null | grep 'not found' | sed "s|^|$f |"; done)
@@ -45,7 +49,9 @@ if [ "${1:-}" = --inside ]; then
     [ -z "$missing" ]; check $? "no missing libraries"
 
     # Every QML module imported at run time comes with the package's Depends.
-    # Modules without a qmldir are registered by KWin or plasmashell themselves.
+    # A module without a qmldir fails, unless KWin, plasmashell or the screen
+    # locker registers it in code (audit SH-15: skipping them hid exactly the
+    # modules a missing Depends entry would leave out).
     dpkg-query -W -f '${Depends}' tick-tock | tr ',' '\n' | sed 's/ *(.*//; s/|.*//; s/ //g' >/tmp/depends
     # shellcheck disable=SC2046
     apt-cache depends --recurse --no-recommends --no-suggests --no-conflicts --no-breaks --no-replaces --no-enhances \
@@ -54,7 +60,12 @@ if [ "${1:-}" = --inside ]; then
     uncovered=0
     for m in $(grep -E '\.(qml|js)$|qmldir$' /tmp/installed | xargs grep -hE '^import [A-Za-z][A-Za-z0-9._]*' 2>/dev/null | awk '{print $2}' | grep -v ticktock | sort -u); do
         qmldir="$qmlroot/$(echo "$m" | tr . /)/qmldir"
-        [ -f "$qmldir" ] || continue
+        if [ ! -f "$qmldir" ]; then
+            case "$m" in
+                org.kde.kwin|org.kde.plasma.shell|org.kde.plasma.shell.panel|org.kde.kscreenlocker) continue ;;
+            esac
+            echo "$m: no qmldir in $qmlroot, and not registered by KWin or plasmashell"; uncovered=1; continue
+        fi
         owner=$(dpkg -S "$qmldir" | cut -d: -f1)
         grep -qx "$owner" /tmp/closure || { echo "$m: $owner is not covered by Depends"; uncovered=1; }
     done
