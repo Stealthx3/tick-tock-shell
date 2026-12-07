@@ -43,6 +43,17 @@ if(TICKTOCK_BUILD_HOST)
                 "${CMAKE_BINARY_DIR}/session/tick-tock-session"
                 "${CMAKE_SOURCE_DIR}/session/supported-plasma.conf")
 
+    # Every tests/session/test-session-*.sh, on the shared harness session-lib.sh:
+    # <test> <built tick-tock-session> <source dir>; exit 77 is a skip.
+    file(GLOB _session_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/session/test-session-*.sh")
+    foreach(_test IN LISTS _session_tests)
+        get_filename_component(_name "${_test}" NAME_WE)
+        string(REGEX REPLACE "^test-session-" "" _name "${_name}")
+        add_test(NAME tick-tock-shell.session.${_name}
+            COMMAND sh "${_test}" "${CMAKE_BINARY_DIR}/session/tick-tock-session" "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(tick-tock-shell.session.${_name} PROPERTIES SKIP_RETURN_CODE 77)
+    endforeach()
+
     # The installed Plasma of this machine, read for real. TICKTOCK_EXPECT_PLASMA
     # (in-range or out-of-range) makes it a pass/fail check; CI sets it.
     add_test(NAME tick-tock-shell.session.installed-plasma
