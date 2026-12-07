@@ -7,3 +7,20 @@ Copyright: Tick-Tock contributors
  Files copied from KDE keep their own SPDX headers.
 License: GPL-2+
  On Debian systems the full text is in /usr/share/common-licenses/GPL-2.
+
+Files: shell/org.ticktock.desktop/*
+ usr/share/plasma/shells/org.ticktock.desktop/*
+Copyright: 2011-2022 plasma-desktop contributors (KDE), as named in each file's
+ SPDX-FileCopyrightText headers
+ Tick-Tock contributors
+Comment: The shell package started from plasma-desktop's org.kde.plasma.desktop
+ (audit SH-14). Eight of its QML files keep their LGPL-2.0-or-later headers:
+ InteractiveConsole.qml, explorer/WidgetExplorer.qml, explorer/AppletDelegate.qml,
+ lockscreen/MainBlock.qml, configuration/AboutPlugin.qml,
+ configuration/ShellContainmentConfiguration.qml,
+ configuration/shellcontainmentconfiguration/Delegate.qml and
+ activitymanager/ActivityManager.qml; the rest are GPL-2.0-or-later.
+License: GPL-2+ and LGPL-2+
+
+License: LGPL-2+
+ On Debian systems the full text is in /usr/share/common-licenses/LGPL-2.

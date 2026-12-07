@@ -24,6 +24,25 @@ permissions:
   contents: read
 
 jobs:
+  lint-aa:
+    # Fix-pass rule 5 and audit OC-4: every QML Shape on the curve renderer and
+    # no Canvas clip(), over every component at its pin and the shell package.
+    # Problems already routed are listed in ci/lint-aa-known.txt.
+    name: Anti-aliasing lint (every component at its pin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch every component at its pinned commit
+        run: |
+          mkdir -p components
+          awk '/^[A-Za-z]/ { print $2, $3 }' version-pins.txt | while read -r repo commit; do
+            git init -q "components/$repo"
+            git -C "components/$repo" fetch -q --depth 1 "https://github.com/Stealthx3/$repo" "$commit"
+            git -C "components/$repo" checkout -q FETCH_HEAD
+          done
+      - name: Lint
+        run: sh scripts/lint-aa.sh --known ci/lint-aa-known.txt components shell
+
   plasma-free:
     name: Core and renderer without Plasma (Arch Linux)
     runs-on: ubuntu-latest
