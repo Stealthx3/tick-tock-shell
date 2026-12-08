@@ -1,8 +1,8 @@
 # Installing Tick-Tock on Ubuntu 26.04 (Plasma 6.6)
 
-> **Tested only in a container (2026-12-06):** install, the session's version check, the shell package loading in a nested KWin with the Timepiece, home pie, notifications, context pies and window pie registered on the bus, `lintian` with no errors, and purge. Nobody has logged in to this session from a login screen yet.
+> **Tested (2026-12-06):** in a container, install, the session's version check, the shell package loading in a nested KWin with the Timepiece, home pie, notifications, context pies and window pie registered on the bus, `lintian` with no errors, and purge. The Dell test machine logs in to the Tick-Tock session from the login screen every day, from a source install of the same code.
 
-Tick-Tock installs as a second login session. Plasma's own session stays as it was.
+Tick-Tock installs as a second login session beside Plasma's own. Plasma's panels and desktop layout are not touched, but a few of your own settings are shared by both sessions, and the first Tick-Tock login changes them (see "What the first login changes" below).
 
 ## Install
 
@@ -19,7 +19,18 @@ At the login screen, open the session list and pick **Tick-Tock**, then log in.
 
 Press Ctrl+Alt+Del to leave the session, pick **Plasma (Wayland)** at the login screen and log in. If the screen is unresponsive, switch to a text console (Ctrl+Alt+F3), log in and run `loginctl terminate-user "$USER"`, which ends all your sessions.
 
-Tick-Tock keeps its settings in `~/.config/tick-tock` and `~/.config/ticktockrc`.
+Tick-Tock keeps its settings in `~/.config/tick-tock`, `~/.config/ticktockrc`, the components' own `~/.config/tick-tock-*rc` files and its desktop layout `~/.config/plasma-org.ticktock.desktop-appletsrc`.
+
+## What the first login changes
+
+Some settings live in files both sessions read, so these reach a plain Plasma login too:
+
+- the global theme and colours: Ember (`~/.config/kdeglobals` `LookAndFeelPackage`, `~/.config/kdedefaults`) and its sound theme (`kdeglobals` `[Sounds] Theme`);
+- Meta+Tab: taken from KWin's Walk Through Windows and Plasma's Walk through activities, and given to Tick-Tock's window overview (`~/.config/kglobalshortcutsrc`);
+- a title bar's middle click opens the window menu, if you had not set it (`~/.config/kwinrc` `[MouseBindings]`);
+- the current activity is set when none was saved (`~/.config/kactivitymanagerdrc`).
+
+Tick-Tock's own defaults (KWin settings, the touchpad's click method, shortcuts of its KWin scripts) live in `/usr/share/tick-tock/xdg` and `~/.config/tick-tock`, which only the Tick-Tock session reads.
 
 ## Uninstall
 
@@ -54,4 +65,4 @@ journalctl --user -b                   # everything in your session
 - Not yet installed on a minimal Ubuntu: the container used for testing already had the development packages.
 - Tick-Tock refuses to start on a Plasma outside its supported range (`/usr/share/tick-tock/supported-plasma.conf`) and says why.
 - Not yet tried on real hardware: a login through the login manager, crash recovery, haptic touchpads, touchpad twist, pens and touch screens, a real backlight and audio devices (`docs/status.md`, checklist; each component's "Needs real hardware").
-- The desktop is empty, with no panel.
+- There is no panel: the Table is the desktop.
