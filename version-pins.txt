@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     def67722219b23bd823a3c9bf4ce1cd9c3f8aed9
-TickTockThemes         tick-tock-themes         949030ad7bc7973f89e15282f1383db486357d07
-TickTockInput          tick-tock-input          aff7b32657845388ef85b6e2fd10a9e0735b6c69
-TickTockHomeSearch     tick-tock-home-search    9b949f3c9e3cf62bdf92c3af397adf5006822574
-TickTockControls       tick-tock-controls       230ccbb51a722d228b80d125306dbd8e81b47ad9
-TickTockContextPies    tick-tock-context-pies   b85c76f37f419218db22932fb96f326a87220321
-TickTockTimepiece      tick-tock-timepiece      97c048e12782e21ecff2088f2ab78bc9d59b1069
-TickTockNotifications  tick-tock-notifications  34e7dfe557c6024a802ba195b190d205c30dba18
-TickTockWindows        tick-tock-windows        e5efc08f640ded720b426ce7b447e1970e6302f6
-TickTockTable          tick-tock-table          921d5d37b05836dfd6ce5eccdfa90450ceb4c555
+TickTockPieEngine      tick-tock-pie-engine     cdd49b0758752e51f2c8ca75ea8400d9457e5017
+TickTockThemes         tick-tock-themes         929ce003e351518b38722a1d32089a56a2a07030
+TickTockInput          tick-tock-input          7eaaf86eab51e275761de18454bb63c4408ad757
+TickTockHomeSearch     tick-tock-home-search    33f9d410391dd44b7504b0175f3e38aad9cfc08d
+TickTockControls       tick-tock-controls       1fc0e6810003eee6dc14b6e570cf468d5e3e898f
+TickTockContextPies    tick-tock-context-pies   282157321a29126ec441680d9719697cc2f195b9
+TickTockTimepiece      tick-tock-timepiece      272e35e2b60cf71975c2af80fe0317255c88c176
+TickTockNotifications  tick-tock-notifications  479e665b8180e54ce462a1170a0dca1104520dbf
+TickTockWindows        tick-tock-windows        1cd475a1acb8afb6da264d0557971c847cac503a
+TickTockTable          tick-tock-table          139f1dd8e8d66c1068d95670b04cb9cd8f42a676
