@@ -1,8 +1,22 @@
 # SPDX-FileCopyrightText: Tick-Tock contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# The lab image for building the Debian package: the Ubuntu development image
-# plus the packaging tools. Build from ci/containers:
-#   podman build -f Containerfile.release -t ticktock-dev:release .
-FROM localhost/ticktock-dev:ubuntu-plasma
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libkf6kcmutils-dev libkf6crash-dev qt6-multimedia-dev debhelper dpkg-dev fakeroot
+# The image the Debian package is built in: a fresh, fully upgraded Ubuntu
+# 26.04 with the packaging tools and only debian/control's Build-Depends
+# (audit SH-11). The exact Qt and KWin the package pins come from here, so it
+# must match what users get from the archive today, and a Build-Depends entry
+# that is missing fails the build instead of being covered by a dev image.
+# The build context is a folder holding only debian/control (package-proof.sh
+# and .github/workflows/package.yml make one):
+#   ctx=$(mktemp -d) && cp debian/control "$ctx"/
+#   podman build -f ci/containers/Containerfile.release -t ticktock-dev:release "$ctx"
+FROM docker.io/library/ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -y full-upgrade \
+    && apt-get install -y --no-install-recommends devscripts equivs dpkg-dev debhelper fakeroot lintian git ca-certificates
+COPY control /tmp/build-deps/control
+RUN cd /tmp/build-deps \
+    && mk-build-deps --install --remove \
+        --tool 'apt-get -o Acquire::Retries=5 -y --no-install-recommends' control \
+    && rm -rf /tmp/build-deps /var/lib/apt/lists/*

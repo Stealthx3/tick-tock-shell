@@ -111,12 +111,16 @@ base="localhost/ticktock-dev:ubuntu-plasma"
 
 if [ "${PROOF_SKIP_BUILD:-0}" != 1 ]; then
     rm -f "$out"/tick-tock_*
-    podman build -q -f "$src/ci/containers/Containerfile.release" -t localhost/ticktock-dev:release "$src/ci/containers" >/dev/null
+    # A fresh Ubuntu 26.04 with only the Build-Depends, rebuilt every time
+    # (--pull: the archive's current Qt and KWin; audit SH-11).
+    ctx=$(mktemp -d) && cp "$src/debian/control" "$ctx/"
+    podman build -q --pull=always -f "$src/ci/containers/Containerfile.release" -t localhost/ticktock-dev:release "$ctx" >/dev/null
+    rm -r "$ctx"
     echo "building the package (log: $out/build.log)"
     # The tree is copied inside the container, so the build leaves nothing behind.
     podman run --rm --userns=keep-id -e DEB_BUILD_OPTIONS="parallel=${PROOF_JOBS:-2}" \
         -v "$src:/src:ro,z" -v "$out:/out:z" localhost/ticktock-dev:release \
-        sh -c 'cp -a /src /tmp/pkg-src && cd /tmp/pkg-src && dpkg-buildpackage -us -uc -b >/out/build.log 2>&1 && cp ../tick-tock_*.deb ../tick-tock_*.buildinfo /out/' \
+        sh -c 'cp -a /src /tmp/pkg-src && cd /tmp/pkg-src && dpkg-query -W libqt6gui6 libkwin6 >/out/build.log && dpkg-buildpackage -us -uc -b >>/out/build.log 2>&1 && cp ../tick-tock_*.deb ../tick-tock_*.buildinfo /out/' \
         || { tail -n 30 "$out/build.log"; echo "FAIL: build"; exit 1; }
     echo "ok: build"
 fi
