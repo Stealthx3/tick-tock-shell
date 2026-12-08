@@ -11,7 +11,7 @@
             }
         ],
         "Category": "",
-        "Description": "Tick-Tock, the pie-driven shell (milestone M0: empty shell package)",
+        "Description": "Tick-Tock, the pie-driven shell",
         "Icon": "user-desktop",
         "Id": "org.ticktock.desktop",
         "License": "GPL-2.0+",

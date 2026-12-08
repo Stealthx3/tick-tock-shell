@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Every pin in version-pins.txt must be a commit on its repository's main
+# (audit SH-17): a pin from an unmerged or force-pushed branch fails; a pin
+# behind main is fine and only noted, with how far behind it is.
+name: Pins
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  on-main:
+    name: Every pin is on its repository's main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare each pin with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fail=0
+          while read -r pkg repo commit; do
+            status=$(gh api "repos/Stealthx3/$repo/compare/$commit...main" -q '.status + " " + (.ahead_by|tostring)') || { echo "::error::$repo: cannot compare $commit with main"; fail=1; continue; }
+            set -- $status
+            case "$1" in
+              identical) echo "$repo: ${commit%"${commit#???????}"} is main" ;;
+              ahead) echo "::notice::$repo: pin ${commit%"${commit#???????}"} is $2 commit(s) behind main" ;;
+              *) echo "::error::$repo: pin $commit is not on main ($1)"; fail=1 ;;
+            esac
+          done <<PINS
+          $(awk '/^[A-Za-z]/ { print $1, $2, $3 }' version-pins.txt)
+          PINS
+          exit "$fail"
