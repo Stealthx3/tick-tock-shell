@@ -32,4 +32,7 @@ Depends: ${shlibs:Depends}, ${misc:Depends}, ${kwin:Depends},
 Recommends: kdialog
 Description: pie menu shell for Plasma 6 on Wayland
  A shell for Plasma 6 on Wayland built around pie menus. Installs the
- "Tick-Tock" session beside Plasma's own, which stays as it was.
+ "Tick-Tock" session beside Plasma's own. Plasma's panels and layout are
+ not touched; the first Tick-Tock login sets a few settings both sessions
+ share (the Ember theme, Meta+Tab, the title bar middle click), as
+ docs/INSTALL.md at the homepage lists.
