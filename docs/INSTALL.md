@@ -41,6 +41,14 @@ sudo apt autoremove
 
 Use `purge`, not `remove`: the autostart entries in `/etc/xdg/autostart` are configuration files, and `remove` leaves them behind. Your own settings stay until you delete `~/.config/tick-tock` and `~/.config/ticktockrc`.
 
+Before the purge, put back the settings your first Tick-Tock login changed in files Plasma reads too: Meta+Tab for Walk Through Windows and Walk through activities, the title bar's middle click, and the global and sound theme you had before Ember. Run this as yourself, from a Plasma session or a text console:
+
+```sh
+tick-tock-session --restore-plasma
+```
+
+Then log out and in again. A setting you changed yourself after Tick-Tock set it is left as you set it. With no theme saved from before (Ember came with your first login on this account), it applies Breeze.
+
 ## When apt holds back Qt or KWin
 
 The package is built for one exact Qt and one exact KWin. Tick-Tock's platform theme uses Qt's private API, and the title bar hook loads only into the KWin release it was built for. So the package depends on those versions exactly (`qt6-base-private-abi (= …)`, `libkwin6 (= …)`).

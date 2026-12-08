@@ -15,6 +15,9 @@
 #
 # Usage: tick-tock-session            start the session (from the login manager)
 #        tick-tock-session --check    only run the version check; exit 0 or 1
+#        tick-tock-session --restore-plasma
+#                                     put back the shared settings the first
+#                                     Tick-Tock login changed (before uninstalling)
 #
 # Environment (tests and development only):
 #   TICKTOCK_SUPPORTED_PLASMA   another supported-range file
@@ -165,6 +168,65 @@ if [ "${1:-}" = --check ]; then
     exit 1
 fi
 
+# The settings both sessions read that the first Tick-Tock login changes
+# (audit SH-06): before each first write, the value it replaces is kept in
+# ticktockrc [Saved] ("<unset>" when there was none), once.
+TAB="$(printf '\t')"
+WTW_TICKTOCK="Alt+Tab,Meta+Tab${TAB}Alt+Tab,Walk Through Windows"
+WTWR_TICKTOCK="Alt+Shift+Tab,Meta+Shift+Tab${TAB}Alt+Shift+Tab,Walk Through Windows (Reverse)"
+ACTIVITY_TICKTOCK="none,Meta+Tab,Walk through activities"
+OVERVIEW_TICKTOCK="Meta+Tab,Meta+Tab,Tick-Tock: window overview"
+
+save_original() { # save_original <file> <group> <key> <name>
+    [ -n "$(kreadconfig6 --file ticktockrc --group Saved --key "$4" 2>/dev/null)" ] && return 0
+    value=$(kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null)
+    kwriteconfig6 --file ticktockrc --group Saved --key "$4" "${value:-<unset>}"
+}
+
+# restore_original <file> <group> <key> <name> <Tick-Tock's value>: put the
+# saved value back, unless the setting changed since Tick-Tock wrote it.
+restore_original() {
+    saved=$(kreadconfig6 --file ticktockrc --group Saved --key "$4" 2>/dev/null)
+    [ -n "$saved" ] || return 0
+    now=$(kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null)
+    if [ "$now" != "$5" ]; then
+        log "kept $1 [$2] $3: it changed after Tick-Tock set it"
+    elif [ "$saved" = "<unset>" ]; then
+        kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete
+    else
+        kwriteconfig6 --file "$1" --group "$2" --key "$3" "$saved"
+    fi
+    kwriteconfig6 --file ticktockrc --group Saved --key "$4" --delete
+}
+
+if [ "${1:-}" = --restore-plasma ]; then
+    restore_original kglobalshortcutsrc kwin "Walk Through Windows" WalkThroughWindows "$WTW_TICKTOCK"
+    restore_original kglobalshortcutsrc kwin "Walk Through Windows (Reverse)" WalkThroughWindowsReverse "$WTWR_TICKTOCK"
+    restore_original kglobalshortcutsrc plasmashell "next activity" NextActivity "$ACTIVITY_TICKTOCK"
+    if [ "$(kreadconfig6 --file kglobalshortcutsrc --group kwin --key "Tick-Tock Window Overview" 2>/dev/null)" = "$OVERVIEW_TICKTOCK" ]; then
+        kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Tick-Tock Window Overview" --delete
+    fi
+    restore_original kwinrc MouseBindings CommandActiveTitlebar2 CommandActiveTitlebar2 "Operations menu"
+    restore_original kwinrc MouseBindings CommandInactiveTitlebar2 CommandInactiveTitlebar2 "Operations menu"
+    lnf=$(kreadconfig6 --file ticktockrc --group Saved --key LookAndFeelPackage 2>/dev/null)
+    if [ -n "$lnf" ]; then
+        if [ "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage 2>/dev/null)" = org.ticktock.ember.desktop ]; then
+            [ "$lnf" = "<unset>" ] && lnf=org.kde.breeze.desktop
+            QT_QPA_PLATFORM=offscreen plasma-apply-lookandfeel --apply "$lnf" >/dev/null 2>&1 \
+                || log "warning: could not apply $lnf; pick a global theme in System Settings"
+        else
+            log "kept the global theme: it changed after Tick-Tock set Ember"
+        fi
+        kwriteconfig6 --file ticktockrc --group Saved --key LookAndFeelPackage --delete
+    fi
+    restore_original kdeglobals Sounds Theme SoundTheme org.ticktock.ember
+    for marker in MetaTabFreed TitleBarMiddleClickSet EmberThemeApplied; do
+        kwriteconfig6 --file ticktockrc --group Session --key "$marker" --delete
+    done
+    log "put back the Plasma settings the first Tick-Tock login changed; log out and in again to see them"
+    exit 0
+fi
+
 PROFILE="${TICKTOCK_PROFILE:-/etc/profile}"
 [ -f "$PROFILE" ] && . "$PROFILE"
 
@@ -226,7 +288,10 @@ export TICKTOCK_SESSION=1
 # writes these entries there on the first Tick-Tock login (the same entries
 # tick-tock-windows' e2e test writes). Alt+Tab and Alt+Shift+Tab stay.
 if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev/null)" != true ]; then
-    tab="$(printf '\t')"
+    tab="$TAB"
+    save_original kglobalshortcutsrc kwin "Walk Through Windows" WalkThroughWindows
+    save_original kglobalshortcutsrc kwin "Walk Through Windows (Reverse)" WalkThroughWindowsReverse
+    save_original kglobalshortcutsrc plasmashell "next activity" NextActivity
     # The marker only once every entry is written, so a failed write (a
     # read-only file, a full disk) is tried again next login (audit SH-05).
     if kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows" \
@@ -269,6 +334,7 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key TitleBarMiddleClick
     written=true
     for key in CommandActiveTitlebar2 CommandInactiveTitlebar2; do
         if [ -z "$(kreadconfig6 --file kwinrc --group MouseBindings --key "$key" 2>/dev/null)" ]; then
+            save_original kwinrc MouseBindings "$key" "$key"
             kwriteconfig6 --file kwinrc --group MouseBindings --key "$key" "Operations menu" || written=false
         fi
     done
@@ -305,6 +371,8 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2
     && command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
     # No display exists before startplasma, so run it on the offscreen platform
     # (without it, Qt aborts: no platform plugin).
+    save_original kdeglobals KDE LookAndFeelPackage LookAndFeelPackage
+    save_original kdeglobals Sounds Theme SoundTheme
     if QT_QPA_PLATFORM=offscreen plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
         kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember
         kwriteconfig6 --file ticktockrc --group Session --key EmberThemeApplied true
