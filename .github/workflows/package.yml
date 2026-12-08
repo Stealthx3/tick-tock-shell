@@ -45,7 +45,10 @@ jobs:
         run: docker run --rm -v "$GITHUB_WORKSPACE/out:/out:ro" ticktock-release sh -c 'lintian --fail-on error --info /out/tick-tock_*.deb'
       - name: Install into a plain Ubuntu 26.04 and check
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE/out:/out:ro" ubuntu:26.04 sh -c '
+          # kwin_wayland carries the CAP_SYS_NICE file capability; without it in
+          # the bounding set the kernel refuses to run it, and --check cannot
+          # read KWin's version.
+          docker run --rm --cap-add=SYS_NICE -v "$GITHUB_WORKSPACE/out:/out:ro" ubuntu:26.04 sh -c '
             set -e
             export DEBIAN_FRONTEND=noninteractive
             apt-get -o Acquire::Retries=5 update
