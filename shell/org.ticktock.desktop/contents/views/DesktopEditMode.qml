@@ -95,6 +95,11 @@ Item {
 
                     PC.ToolButton {
                         id: addPanelButton
+                        // Tick-Tock has no panels (the Table is the desktop):
+                        // Plasma 6 opens the widget explorer only in edit
+                        // mode, so this toolbar shows for "Add widget…" too,
+                        // and must not offer "Add Panel" (audit LW-66).
+                        visible: false
                         height: addWidgetButton.height
                         property QtObject qAction: containment?.plasmoid.corona.action("add panel") || null
                         text: qAction?.text
