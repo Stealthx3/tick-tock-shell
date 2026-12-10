@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     d0946b1e30da167b0812cacaaf786dc1523fb742
-TickTockThemes         tick-tock-themes         33f5e64a33e50633bf2b1524f100da0266d204f9
-TickTockInput          tick-tock-input          f79ff069c1cb38b6b4ec9fe3f3805719b958180a
-TickTockHomeSearch     tick-tock-home-search    ac51babba6e11acdf8b772013af65ad7b1cc109a
-TickTockControls       tick-tock-controls       1de93d817d3afda7aa0c13c3a79749b883d899ce
-TickTockContextPies    tick-tock-context-pies   c8516666bed96f85587b9596edd5059a9d1a50af
-TickTockTimepiece      tick-tock-timepiece      7471d4a3639f757e36164c3af468080ac7374b22
-TickTockNotifications  tick-tock-notifications  3c65172590bef183f60dcc745919426eeb0a4e08
-TickTockWindows        tick-tock-windows        95ea2a2624bd2d65d1810b75ebda887bb7ce8f9f
-TickTockTable          tick-tock-table          4b21bd97f0e52d362add72f02f4c64a3896de64e
+TickTockPieEngine      tick-tock-pie-engine     719f3ca828364d6ddc9a2446be014995e73edbbc
+TickTockThemes         tick-tock-themes         d7dc76c257d31b9d199fd1ab61e60bac7e0a8ab7
+TickTockInput          tick-tock-input          dc5dd8db1fec5a19de01705ccaefb82109f0f22d
+TickTockHomeSearch     tick-tock-home-search    94f2b8a6f6dcf831e01529b9c1a6a7abfe54ba3d
+TickTockControls       tick-tock-controls       1ead7002892a59394e1da4f5d1b559920f6ffe96
+TickTockContextPies    tick-tock-context-pies   282157321a29126ec441680d9719697cc2f195b9
+TickTockTimepiece      tick-tock-timepiece      373fee1ce5d2d5341b9a1ff787eaa9ad5ad279ef
+TickTockNotifications  tick-tock-notifications  0fe51309fc960249203cc6d079867e57235b72db
+TickTockWindows        tick-tock-windows        b3fd2ce9a333d6e06649ba12108f84d946fd93a9
+TickTockTable          tick-tock-table          e15b4eac5a5bc08ba816022fcd2e4aa821545104
