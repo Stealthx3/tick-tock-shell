@@ -27,11 +27,10 @@ AppletConfiguration {
             icon: "preferences-desktop-wallpaper"
             source: "ConfigurationContainmentAppearance.qml"
         }
-        ConfigCategory {
-            name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@title:group for configuration dialog page", "Mouse Actions")
-            icon: "preferences-desktop-mouse"
-            source: "ConfigurationContainmentActions.qml"
-        }
+        // No "Mouse Actions" page (audit LW-67): every desktop is the Table,
+        // which takes the right-click for the Table pie itself, and the shell
+        // defaults bind no containment action; the page only showed
+        // "Right-Button: Standard Menu", which never opened.
     }
 //END model
 

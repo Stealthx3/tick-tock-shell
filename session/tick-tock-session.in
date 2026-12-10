@@ -15,17 +15,23 @@
 #
 # Usage: tick-tock-session            start the session (from the login manager)
 #        tick-tock-session --check    only run the version check; exit 0 or 1
+#        tick-tock-session --restore-plasma
+#                                     put back the shared settings the first
+#                                     Tick-Tock login changed (before uninstalling)
 #
 # Environment (tests and development only):
 #   TICKTOCK_SUPPORTED_PLASMA   another supported-range file
+#   TICKTOCK_XDG_DIR            another folder of session defaults (kwinrc, ...)
 #   TICKTOCK_SKIP_PLASMA_CHECK  1 = start outside the range (a Plasma built from
 #                               source; never for users, KDE foundations p. 12)
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
 #   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
+#   TICKTOCK_BUILT_WITH         another record of the build's Qt and KWin
 
 SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
 SUPPORTED_FILE="${TICKTOCK_SUPPORTED_PLASMA:-@TICKTOCK_SUPPORTED_PLASMA_FILE@}"
+BUILT_WITH="${TICKTOCK_BUILT_WITH:-@TICKTOCK_BUILT_WITH_FILE@}"
 
 log() {
     echo "tick-tock-session: $*" >&2
@@ -69,6 +75,26 @@ plasmashell_version() {
     else
         QT_QPA_PLATFORM=offscreen version_of plasmashell </dev/null
     fi
+}
+
+# A value from the build's record (built-with: qt, qtcore, kwin), or nothing.
+built_with() {
+    sed -n "s/^$1=//p" "$BUILT_WITH" 2>/dev/null | head -n 1
+}
+
+# The Qt installed now: the target of the Qt Core soname link the build
+# recorded (libQt6Core.so.6 -> libQt6Core.so.6.10.2), else qtpaths.
+installed_qt() {
+    lib=$(built_with qtcore)
+    if [ -n "$lib" ] && real=$(readlink -f "$lib" 2>/dev/null) && [ -e "$real" ]; then
+        case "${real##*/libQt6Core.so.}" in
+            [0-9]*.[0-9]*.[0-9]*) echo "${real##*/libQt6Core.so.}"; return 0 ;;
+        esac
+    fi
+    for tool in qtpaths6 qtpaths; do
+        command -v "$tool" >/dev/null 2>&1 && "$tool" --qt-version 2>/dev/null && return 0
+    done
+    return 1
 }
 
 # Supported series, one per line, from the data file (first field of each line).
@@ -142,13 +168,73 @@ if [ "${1:-}" = --check ]; then
     exit 1
 fi
 
+# The settings both sessions read that the first Tick-Tock login changes
+# (audit SH-06): before each first write, the value it replaces is kept in
+# ticktockrc [Saved] ("<unset>" when there was none), once.
+TAB="$(printf '\t')"
+WTW_TICKTOCK="Alt+Tab,Meta+Tab${TAB}Alt+Tab,Walk Through Windows"
+WTWR_TICKTOCK="Alt+Shift+Tab,Meta+Shift+Tab${TAB}Alt+Shift+Tab,Walk Through Windows (Reverse)"
+ACTIVITY_TICKTOCK="none,Meta+Tab,Walk through activities"
+OVERVIEW_TICKTOCK="Meta+Tab,Meta+Tab,Tick-Tock: window overview"
+
+save_original() { # save_original <file> <group> <key> <name>
+    [ -n "$(kreadconfig6 --file ticktockrc --group Saved --key "$4" 2>/dev/null)" ] && return 0
+    value=$(kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null)
+    kwriteconfig6 --file ticktockrc --group Saved --key "$4" "${value:-<unset>}"
+}
+
+# restore_original <file> <group> <key> <name> <Tick-Tock's value>: put the
+# saved value back, unless the setting changed since Tick-Tock wrote it.
+restore_original() {
+    saved=$(kreadconfig6 --file ticktockrc --group Saved --key "$4" 2>/dev/null)
+    [ -n "$saved" ] || return 0
+    now=$(kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null)
+    if [ "$now" != "$5" ]; then
+        log "kept $1 [$2] $3: it changed after Tick-Tock set it"
+    elif [ "$saved" = "<unset>" ]; then
+        kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete
+    else
+        kwriteconfig6 --file "$1" --group "$2" --key "$3" "$saved"
+    fi
+    kwriteconfig6 --file ticktockrc --group Saved --key "$4" --delete
+}
+
+if [ "${1:-}" = --restore-plasma ]; then
+    restore_original kglobalshortcutsrc kwin "Walk Through Windows" WalkThroughWindows "$WTW_TICKTOCK"
+    restore_original kglobalshortcutsrc kwin "Walk Through Windows (Reverse)" WalkThroughWindowsReverse "$WTWR_TICKTOCK"
+    restore_original kglobalshortcutsrc plasmashell "next activity" NextActivity "$ACTIVITY_TICKTOCK"
+    if [ "$(kreadconfig6 --file kglobalshortcutsrc --group kwin --key "Tick-Tock Window Overview" 2>/dev/null)" = "$OVERVIEW_TICKTOCK" ]; then
+        kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Tick-Tock Window Overview" --delete
+    fi
+    restore_original kwinrc MouseBindings CommandActiveTitlebar2 CommandActiveTitlebar2 "Operations menu"
+    restore_original kwinrc MouseBindings CommandInactiveTitlebar2 CommandInactiveTitlebar2 "Operations menu"
+    lnf=$(kreadconfig6 --file ticktockrc --group Saved --key LookAndFeelPackage 2>/dev/null)
+    if [ -n "$lnf" ]; then
+        if [ "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage 2>/dev/null)" = org.ticktock.ember.desktop ]; then
+            [ "$lnf" = "<unset>" ] && lnf=org.kde.breeze.desktop
+            QT_QPA_PLATFORM=offscreen plasma-apply-lookandfeel --apply "$lnf" >/dev/null 2>&1 \
+                || log "warning: could not apply $lnf; pick a global theme in System Settings"
+        else
+            log "kept the global theme: it changed after Tick-Tock set Ember"
+        fi
+        kwriteconfig6 --file ticktockrc --group Saved --key LookAndFeelPackage --delete
+    fi
+    restore_original kdeglobals Sounds Theme SoundTheme org.ticktock.ember
+    for marker in MetaTabFreed TitleBarMiddleClickSet EmberThemeApplied; do
+        kwriteconfig6 --file ticktockrc --group Session --key "$marker" --delete
+    done
+    log "put back the Plasma settings the first Tick-Tock login changed; log out and in again to see them"
+    exit 0
+fi
+
 PROFILE="${TICKTOCK_PROFILE:-/etc/profile}"
 [ -f "$PROFILE" ] && . "$PROFILE"
 
 # 1. The settings overlay: Tick-Tock's kwinrc, kdeglobals and shell settings.
 mkdir -p "$HOME/.config/tick-tock"
 # After it, Tick-Tock's installed session defaults (KWin settings and
-# shortcuts; the autostart entries are in /etc/xdg/autostart, OnlyShowIn=TickTock).
+# shortcuts). The autostart entries are in /etc/xdg/autostart and run only in
+# this session, through tick-tock-autostart and TICKTOCK_SESSION (below).
 export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:${TICKTOCK_XDG_DIR:-@TICKTOCK_XDG_DIR@}:${XDG_CONFIG_DIRS:-/etc/xdg}"
 
 # 2. The supported range.
@@ -171,9 +257,26 @@ export PLASMA_DEFAULT_SHELL="$SHELL_PACKAGE"
 # Qt apps' context menus open as context pies through tick-tock-context-pies'
 # platform theme bridge, which forwards everything else to Plasma's own "kde"
 # theme. A theme the user chose themselves is left alone.
+# The bridge uses Qt's private API, so it is only set while the installed Qt is
+# the one Tick-Tock was built with (audit SH-03): after a Qt update and before a
+# rebuild, Qt apps keep Plasma's theme instead of loading a mismatched plugin.
 case "${QT_QPA_PLATFORMTHEME:-kde}" in
-    kde|"") export QT_QPA_PLATFORMTHEME=ticktock ;;
+    kde|"")
+        built_qt=$(built_with qt)
+        running_qt=$(installed_qt)
+        if [ -z "$built_qt" ] || [ "$running_qt" = "$built_qt" ]; then
+            export QT_QPA_PLATFORMTHEME=ticktock
+        else
+            log "warning: Qt is ${running_qt:-unknown} now, and Tick-Tock was built with Qt $built_qt; context pies in Qt apps' menus are off until Tick-Tock is rebuilt"
+        fi
+        ;;
 esac
+# The title bar hook loads only into the KWin release it was built for (its
+# plugin id carries the version); KWin skips it silently otherwise (SH-02).
+built_kwin=$(built_with kwin)
+if [ -n "$built_kwin" ] && [ -n "${KWIN_VERSION:-}" ] && [ "$KWIN_VERSION" != "$built_kwin" ]; then
+    log "warning: KWin is $KWIN_VERSION now, and Tick-Tock's title bar hook was built for KWin $built_kwin; the title bar opens KWin's own menu, not the window pie, until Tick-Tock is rebuilt"
+fi
 # Tick-Tock's autostart entries run only while this is set (tick-tock-autostart);
 # startplasma hands the environment to systemd's user manager.
 export TICKTOCK_SESSION=1
@@ -185,7 +288,10 @@ export TICKTOCK_SESSION=1
 # writes these entries there on the first Tick-Tock login (the same entries
 # tick-tock-windows' e2e test writes). Alt+Tab and Alt+Shift+Tab stay.
 if [ "$(kreadconfig6 --file ticktockrc --group Session --key MetaTabFreed 2>/dev/null)" != true ]; then
-    tab="$(printf '\t')"
+    tab="$TAB"
+    save_original kglobalshortcutsrc kwin "Walk Through Windows" WalkThroughWindows
+    save_original kglobalshortcutsrc kwin "Walk Through Windows (Reverse)" WalkThroughWindowsReverse
+    save_original kglobalshortcutsrc plasmashell "next activity" NextActivity
     # The marker only once every entry is written, so a failed write (a
     # read-only file, a full disk) is tried again next login (audit SH-05).
     if kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Walk Through Windows" \
@@ -228,6 +334,7 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key TitleBarMiddleClick
     written=true
     for key in CommandActiveTitlebar2 CommandInactiveTitlebar2; do
         if [ -z "$(kreadconfig6 --file kwinrc --group MouseBindings --key "$key" 2>/dev/null)" ]; then
+            save_original kwinrc MouseBindings "$key" "$key"
             kwriteconfig6 --file kwinrc --group MouseBindings --key "$key" "Operations menu" || written=false
         fi
     done
@@ -264,6 +371,8 @@ if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2
     && command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
     # No display exists before startplasma, so run it on the offscreen platform
     # (without it, Qt aborts: no platform plugin).
+    save_original kdeglobals KDE LookAndFeelPackage LookAndFeelPackage
+    save_original kdeglobals Sounds Theme SoundTheme
     if QT_QPA_PLATFORM=offscreen plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
         kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember
         kwriteconfig6 --file ticktockrc --group Session --key EmberThemeApplied true

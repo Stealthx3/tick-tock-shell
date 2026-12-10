@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# What this Tick-Tock build was compiled against (session/CMakeLists.txt).
+# tick-tock-session compares it with the running system at every login
+# (audit SH-02, SH-03): the context-pies platform theme uses Qt's private API,
+# and the title bar hook loads only into the exact KWin it was built for.
+qt=@TICKTOCK_BUILT_QT@
+qtcore=@TICKTOCK_BUILT_QTCORE@
+kwin=@TICKTOCK_BUILT_KWIN@

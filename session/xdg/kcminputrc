@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Every touchpad clicks by finger count, in the Tick-Tock session only
+# (maintainer decision, 2026-12-07; audit IN-10): a two-finger click is a right
+# click and a three-finger click a middle click, which opens the window pie on
+# a title bar. KWin reads [Libinput][Defaults][Touchpad] as the default of each
+# touchpad's own [Libinput][<vendor>][<product>][<name>] group, so a click
+# method the user picks in System Settings (written there, in ~/.config/
+# kcminputrc) still wins. ClickMethod is libinput's enum:
+# 1 = button areas, 2 = clickfinger. A plain Plasma session does not read this file.
+[Libinput][Defaults][Touchpad]
+ClickMethod=2

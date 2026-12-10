@@ -18,6 +18,30 @@ else()
     set(TICKTOCK_SESSION_EXEC "${KDE_INSTALL_FULL_BINDIR}/tick-tock-session")
 endif()
 
+# What the build was compiled against, for the session's start-up check
+# (audit SH-02, SH-03): Qt (the platform theme bridge uses Qt's private API,
+# so it must run on the exact Qt it was built with) and KWin (the title bar
+# hook's plugin interface carries KWin's full version). qtcore is the shared
+# library's soname link, whose target names the Qt that is installed now.
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Core)
+set(TICKTOCK_BUILT_QT "${Qt6Core_VERSION}")
+get_target_property(_qtcore Qt6::Core LOCATION)
+get_filename_component(_qtcore_dir "${_qtcore}" DIRECTORY)
+set(TICKTOCK_BUILT_QTCORE "${_qtcore_dir}/libQt6Core.so.${Qt6Core_VERSION_MAJOR}")
+set(TICKTOCK_BUILT_KWIN "")
+if(TICKTOCK_BUILD_KWIN_HOOK)
+    # KWin's plugin.h builds the plugin interface id from this string.
+    find_file(TICKTOCK_KWIN_CONFIG_H config-kwin.h PATH_SUFFIXES kwin)
+    if(TICKTOCK_KWIN_CONFIG_H)
+        file(STRINGS "${TICKTOCK_KWIN_CONFIG_H}" _kwin_line REGEX "KWIN_PLUGIN_VERSION_STRING")
+        string(REGEX MATCH "[0-9]+(\\.[0-9]+)+" TICKTOCK_BUILT_KWIN "${_kwin_line}")
+    endif()
+endif()
+message(STATUS "Tick-Tock is built against Qt ${TICKTOCK_BUILT_QT} (${TICKTOCK_BUILT_QTCORE}) and KWin ${TICKTOCK_BUILT_KWIN}")
+set(TICKTOCK_BUILT_WITH_FILE "${KDE_INSTALL_FULL_DATADIR}/tick-tock/built-with")
+configure_file(built-with.in "${CMAKE_CURRENT_BINARY_DIR}/built-with" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/built-with" DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
+
 configure_file(tick-tock-session.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" @ONLY
     FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
 configure_file(tick-tock.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" @ONLY)

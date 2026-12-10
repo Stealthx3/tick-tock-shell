@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The Debian package from a clean build (audit SH-11): built in a fresh,
+# fully upgraded Ubuntu 26.04 that has only debian/control's Build-Depends
+# (ci/containers/Containerfile.release), checked with lintian, then installed
+# into a plain Ubuntu 26.04, where the session's version check and the tools
+# it calls must be there. Weekly as well, because the archive's Qt and KWin
+# move under the package's exact pins.
+name: Package
+
+on:
+  pull_request:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build, lint and install the .deb (Ubuntu 26.04)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image with only the Build-Depends
+        run: |
+          ctx=$(mktemp -d) && cp debian/control "$ctx/"
+          docker build --pull -f ci/containers/Containerfile.release -t ticktock-release "$ctx"
+      - name: Build the package
+        run: |
+          mkdir -p out
+          docker run --rm -e DEB_BUILD_OPTIONS="parallel=$(nproc)" \
+            -v "$GITHUB_WORKSPACE:/src:ro" -v "$GITHUB_WORKSPACE/out:/out" ticktock-release sh -c '
+              set -e
+              dpkg-query -W -f "\${Package} \${Version}\n" libqt6gui6 libkwin6 | tee /out/versions.txt
+              cp -a /src /tmp/pkg-src && cd /tmp/pkg-src
+              dpkg-buildpackage -us -uc -b >/out/build.log 2>&1 || { tail -n 60 /out/build.log; exit 1; }
+              cp ../tick-tock_*.deb ../tick-tock_*.buildinfo /out/'
+          dpkg-deb -f out/tick-tock_*.deb Depends | tr ',' '\n' | grep -E 'libkwin6|private-abi'
+      - name: lintian
+        # Through sh, so the shell expands the package's name.
+        run: docker run --rm -v "$GITHUB_WORKSPACE/out:/out:ro" ticktock-release sh -c 'lintian --fail-on error --info /out/tick-tock_*.deb'
+      - name: Install into a plain Ubuntu 26.04 and check
+        run: |
+          # kwin_wayland carries the CAP_SYS_NICE file capability; without it in
+          # the bounding set the kernel refuses to run it, and --check cannot
+          # read KWin's version.
+          docker run --rm --cap-add=SYS_NICE -v "$GITHUB_WORKSPACE/out:/out:ro" ubuntu:26.04 sh -c '
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -o Acquire::Retries=5 update
+            apt-get install -y --no-install-recommends /out/tick-tock_*.deb
+            for tool in kreadconfig6 kwriteconfig6 systemctl kwin_wayland plasmashell startplasma-wayland; do
+              command -v "$tool" >/dev/null || { echo "missing after install: $tool"; exit 1; }
+            done
+            useradd -m proof
+            su proof -c "tick-tock-session --check"
+            apt-get purge -y tick-tock >/dev/null
+            ! ls /etc/xdg/autostart/org.ticktock.* 2>/dev/null'
+      - name: Keep the package and its build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tick-tock-deb
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 7
