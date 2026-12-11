@@ -34,6 +34,11 @@ set +e
 # shellcheck disable=SC2086
 { ctest --test-dir build --output-on-failure ${CTEST_ARGS:-}; echo $? >build/ctest.status; } 2>&1 | tee build/ctest.log
 status=$(cat build/ctest.status)
+# Passing tests' output isn't in --output-on-failure's log, so a slow but green
+# nested session (home-search#95 warns past 540 s of a 780 s cap) would go
+# unseen. Print those warnings from ctest's full log.
+slow=$(grep -a -h 'warning: the nested session took' build/Testing/Temporary/LastTest*.log 2>/dev/null)
+[ -n "$slow" ] && printf 'run-plasma: slow nested sessions:\n%s\n' "$slow"
 sh ci/check-skips.sh build/ctest.log ci/allowed-skips.txt "$leg"
 gate=$?
 [ "$status" -eq 0 ] && [ "$gate" -eq 0 ]
