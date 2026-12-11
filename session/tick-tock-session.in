@@ -237,12 +237,15 @@ mkdir -p "$HOME/.config/tick-tock"
 # (tick-tock-windows). Without that effect installed, a per-login overlay ahead
 # of the defaults turns KWin's Overview back on, so the overview isn't lost.
 data_installed() { # data_installed <path under share/>
-    for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" $(echo "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" | tr : ' '); do
-        [ -e "$dir/$1" ] && return 0
+    [ -e "${XDG_DATA_HOME:-$HOME/.local/share}/$1" ] && return 0
+    _dirs="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:"
+    while [ -n "$_dirs" ]; do
+        _dir="${_dirs%%:*}"; _dirs="${_dirs#*:}"
+        [ -n "$_dir" ] && [ -e "$_dir/$1" ] && return 0
     done
     return 1
 }
-fallback_xdg="${XDG_RUNTIME_DIR:-/tmp}/tick-tock-xdg"
+fallback_xdg="${XDG_RUNTIME_DIR:-$HOME/.cache}/tick-tock-xdg"
 rm -rf "$fallback_xdg"
 fallback_dirs=""
 if ! data_installed kwin/effects/ticktock-overview/metadata.json; then

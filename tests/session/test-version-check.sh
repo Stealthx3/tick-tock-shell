@@ -25,6 +25,10 @@ fake() { # fake <dir> <kwin version|-> <plasmashell version|->
     rm -rf "$1"; mkdir -p "$1"
     if [ "$2" != - ]; then printf '#!/bin/sh\necho "kwin %s"\n' "$2" >"$1/kwin_wayland"; chmod +x "$1/kwin_wayland"; fi
     if [ "$3" != - ]; then printf '#!/bin/sh\necho "plasmashell %s"\n' "$3" >"$1/plasmashell"; chmod +x "$1/plasmashell"; fi
+    # tick-tock-windows' overview effect, so the session keeps its plain
+    # XDG_CONFIG_DIRS (test-session-fallback.sh covers it missing).
+    mkdir -p "$work/share/kwin/effects/ticktock-overview"
+    : >"$work/share/kwin/effects/ticktock-overview/metadata.json"
     printf '#!/bin/sh\nenv >"%s/started.env"\n' "$work" >"$1/startplasma-wayland"
     chmod +x "$1/startplasma-wayland"
 }
