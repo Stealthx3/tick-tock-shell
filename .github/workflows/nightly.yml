@@ -52,6 +52,17 @@ jobs:
             -e TICKTOCK_SKIP_PLASMA_CHECK=1 -e LIBGL_ALWAYS_SOFTWARE=1 \
             -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/nightly.sh:/nightly.sh:ro" -w /src \
             invent-registry.kde.org/neon/docker-images/plasma:unstable sh /nightly.sh
+      # Root-owned, partly unreadable logs made the upload's zip step fail
+      # (EACCES); see ci.yml.
+      - name: Make the logs of failed end-to-end tests readable
+        if: failure()
+        run: |
+          for d in build/_deps/*-build/tests/failed-logs; do
+            [ -e "$d" ] || continue
+            sudo find "$d" ! -type f ! -type d -delete || true
+            sudo chown -R "$(id -u):$(id -g)" "$d" || true
+            chmod -R u+rwX "$d" || true
+          done
       - name: Keep the logs of failed end-to-end tests
         if: failure()
         uses: actions/upload-artifact@v4
