@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     bbe161d363a944258b54135a87b82d59ccc50c65
-TickTockThemes         tick-tock-themes         74d702e6c313032efde943b3959fedcf531acbbf
-TickTockInput          tick-tock-input          dc5dd8db1fec5a19de01705ccaefb82109f0f22d
-TickTockHomeSearch     tick-tock-home-search    d2112d8b145276574250bada33d55ea5b9da2bf2
-TickTockControls       tick-tock-controls       91852deb7c37e49d8881129e8e5bab1fc4d13339
-TickTockContextPies    tick-tock-context-pies   9dbf08794074a4c4a73ef4ceeb68a9cafe25f014
-TickTockTimepiece      tick-tock-timepiece      30a9e53f33ad775a924bd7fddb0034015a28006d
-TickTockNotifications  tick-tock-notifications  002ff8351b64fbecf694651abd59812a9fc84b45
-TickTockWindows        tick-tock-windows        0523047295519e8b09ea2376cbdfa66ee05fcec2
-TickTockTable          tick-tock-table          41262e623cece7e3aa0cee1e1179860277f18249
+TickTockPieEngine      tick-tock-pie-engine     3d948bacc9bf75a9485a8a076c921a9c56b4d20b
+TickTockThemes         tick-tock-themes         60132d3178f5962747badad4e370d366d866c8a0
+TickTockInput          tick-tock-input          07e5e3eea65cc4c06e56ac529eb90e66c75de448
+TickTockHomeSearch     tick-tock-home-search    781d8f0fd83c6f5439686766355766df58ffa0ba
+TickTockControls       tick-tock-controls       d5220e64592ecc095e70d29b834b5a8bb5b2c5db
+TickTockContextPies    tick-tock-context-pies   e2f6a25e4597bc307948f8e2ab825f96b99d3a83
+TickTockTimepiece      tick-tock-timepiece      85f153342e78d3ad8a7146152c330c57d868335b
+TickTockNotifications  tick-tock-notifications  128f92093a1d19e87e0e63fbc862d8e750fe8433
+TickTockWindows        tick-tock-windows        b057bdcf270b5e1cd13784bbb923bef146be1da5
+TickTockTable          tick-tock-table          be77faf6f05e33bb5b5a3a2a4ab7f9fdcd1583f6
