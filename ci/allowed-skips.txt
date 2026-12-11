@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Tests that may skip (exit 77) in CI, per leg of the "plasma" job
+# (ci/check-skips.sh; audit SH-01). Any other skip fails the job: a skip is a
+# test that did not run. Keep this list short, and say why for each line.
+# <leg or *>  <extended regex for the whole test name>  <why>
+#
+# Debian 13 has Plasma 6.3, outside the supported range: the leg checks that
+# the session refuses it, builds without the title bar hook and runs no e2e
+# test (-LE e2e). An e2e test that is missing its label would show up here.
+debian-13  .*\.e2e\..*  Plasma 6.3 is outside the range; the 6.6-based shell is not expected to run there
