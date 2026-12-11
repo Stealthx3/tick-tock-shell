@@ -28,7 +28,7 @@ arch)
     pacman -Syu --noconfirm --needed $pkgs
     ;;
 ubuntu|debian)
-    base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-svg-plugins libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev libkf6crash-dev reuse"
+    base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-svg-plugins libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev libkf6crash-dev locales reuse"
     plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
@@ -44,7 +44,7 @@ ubuntu|debian)
 neon)
     # KDE neon unstable names KDE Frameworks "kf6-*"; its image has the
     # repository set up already.
-    pkgs="build-essential ca-certificates git cmake ninja-build kf6-extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev qt6-multimedia-dev kf6-krunner-dev kf6-kservice-dev kf6-kio-dev kf6-kconfig-dev kf6-ki18n-dev kf6-kcolorscheme-dev kf6-kcrash-dev kf6-kpackage-dev kf6-kcmutils-dev kf6-kstatusnotifieritem-dev libkf6screen-dev libkf6screen-bin kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libplasmaactivitiesstats-dev libwayland-dev libwayland-bin libxkbcommon-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber plasma-wayland-protocols libnotify-bin qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri fuse3 at-spi2-core python3-gi gir1.2-atspi-2.0"
+    pkgs="build-essential ca-certificates git cmake ninja-build kf6-extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev qt6-multimedia-dev kf6-krunner-dev kf6-kservice-dev kf6-kio-dev kf6-kconfig-dev kf6-ki18n-dev kf6-kcolorscheme-dev kf6-kcrash-dev kf6-kpackage-dev kf6-kcmutils-dev kf6-kstatusnotifieritem-dev libkf6screen-dev libkf6screen-bin kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libplasmaactivitiesstats-dev libwayland-dev libwayland-bin libxkbcommon-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber plasma-wayland-protocols libnotify-bin qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri fuse3 at-spi2-core python3-gi gir1.2-atspi-2.0 locales"
     export DEBIAN_FRONTEND=noninteractive
     apt="apt-get -o Acquire::Retries=5"
     $apt update
@@ -57,6 +57,22 @@ neon)
 *)
     echo "install-deps: unknown distro $distro" >&2; exit 2 ;;
 esac
+
+# One installed locale besides C: gettext ignores the language it is given in
+# C and C.UTF-8, which is all these images have, so translation tests
+# (tick-tock-table's host.i18n) would only ever skip.
+if ! command -v locale-gen >/dev/null 2>&1; then
+    echo "install-deps: no locale-gen here; translation tests will skip" >&2
+elif [ -f /etc/locale.gen ]; then
+    # Arch and Debian: enable the line, then generate what is enabled.
+    sed -i 's/^# *\(en_US\.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+    grep -q '^en_US.UTF-8 UTF-8' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >>/etc/locale.gen
+    locale-gen >/dev/null || echo "install-deps: locale-gen failed; translation tests will skip" >&2
+else
+    # Ubuntu: locale-gen takes the locale itself.
+    locale-gen en_US.UTF-8 >/dev/null || echo "install-deps: locale-gen failed; translation tests will skip" >&2
+fi
+locale -a 2>/dev/null | grep -qi '^en_US\.utf-\?8$' && echo "install-deps: en_US.UTF-8 available"
 
 # The layer check: a plasma-free install must not have pulled in any Plasma package.
 if [ "$profile" = plasma-free ]; then
