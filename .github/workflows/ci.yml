@@ -129,6 +129,19 @@ jobs:
             -e CMAKE_ARGS="${{ matrix.cmake_args }}" -e CTEST_ARGS="${{ matrix.ctest_args }}" \
             -v "$GITHUB_WORKSPACE:/src" -w /src \
             ${{ matrix.image }} sh ci/run-plasma.sh ${{ matrix.distro }} ${{ matrix.leg }}
+      # The container writes the logs as root, some unreadable (kactivitymanagerdrc
+      # is 0600), and may leave sockets or pipes, so the upload's zip step failed
+      # with EACCES and no logs were kept. Hand them to the runner user and keep
+      # only plain files and folders first.
+      - name: Make the logs of failed end-to-end tests readable
+        if: failure()
+        run: |
+          for d in build/_deps/*-build/tests/failed-logs build/ctest.log; do
+            [ -e "$d" ] || continue
+            sudo find "$d" ! -type f ! -type d -delete || true
+            sudo chown -R "$(id -u):$(id -g)" "$d" || true
+            chmod -R u+rwX "$d" || true
+          done
       - name: Keep the logs of failed end-to-end tests
         if: failure()
         uses: actions/upload-artifact@v4
