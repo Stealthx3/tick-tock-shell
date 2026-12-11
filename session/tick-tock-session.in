@@ -232,10 +232,33 @@ PROFILE="${TICKTOCK_PROFILE:-/etc/profile}"
 
 # 1. The settings overlay: Tick-Tock's kwinrc, kdeglobals and shell settings.
 mkdir -p "$HOME/.config/tick-tock"
+# A KWin effect Tick-Tock replaces must not go with it when Tick-Tock's own is
+# missing: the session defaults turn KWin's Overview off for ticktock-overview
+# (tick-tock-windows). Without that effect installed, a per-login overlay ahead
+# of the defaults turns KWin's Overview back on, so the overview isn't lost.
+data_installed() { # data_installed <path under share/>
+    [ -e "${XDG_DATA_HOME:-$HOME/.local/share}/$1" ] && return 0
+    _dirs="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:"
+    while [ -n "$_dirs" ]; do
+        _dir="${_dirs%%:*}"; _dirs="${_dirs#*:}"
+        [ -n "$_dir" ] && [ -e "$_dir/$1" ] && return 0
+    done
+    return 1
+}
+fallback_xdg="${XDG_RUNTIME_DIR:-$HOME/.cache}/tick-tock-xdg"
+rm -rf "$fallback_xdg"
+fallback_dirs=""
+if ! data_installed kwin/effects/ticktock-overview/metadata.json; then
+    if mkdir -p "$fallback_xdg" \
+        && printf '[Plugins]\noverviewEnabled=true\nticktock-overviewEnabled=false\n' >"$fallback_xdg/kwinrc"; then
+        fallback_dirs="$fallback_xdg:"
+        log "warning: Tick-Tock's window overview (tick-tock-windows) is not installed; KWin's own Overview stays on"
+    fi
+fi
 # After it, Tick-Tock's installed session defaults (KWin settings and
 # shortcuts). The autostart entries are in /etc/xdg/autostart and run only in
 # this session, through tick-tock-autostart and TICKTOCK_SESSION (below).
-export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:${TICKTOCK_XDG_DIR:-@TICKTOCK_XDG_DIR@}:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export XDG_CONFIG_DIRS="$HOME/.config/tick-tock:$fallback_dirs${TICKTOCK_XDG_DIR:-@TICKTOCK_XDG_DIR@}:${XDG_CONFIG_DIRS:-/etc/xdg}"
 
 # 2. The supported range.
 if ! check_plasma; then
