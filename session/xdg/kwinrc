@@ -18,6 +18,9 @@ ticktock-overviewEnabled=true
 tick-tock-windowsEnabled=true
 tick-tock-menubar-altEnabled=true
 overviewEnabled=false
+# KWin's Window View (Ctrl+F7, Ctrl+F9, Ctrl+F10) is a second switcher; the
+# Tick-Tock overview is the only one (PLAN 5.5).
+windowviewEnabled=false
 
 # The Alt+Tab deck (tick-tock-windows; rules 5.16 and 5.17).
 # Immutable ([$i]): Plasma's startplasma puts ~/.config/kdedefaults first in
