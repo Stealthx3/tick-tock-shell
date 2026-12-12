@@ -1,3 +1,12 @@
+tick-tock (0.1.0~20261211) resolute; urgency=medium
+
+  * Release build from pins round 24: the audit fix pass (rotating pull,
+    Shift+right-click classic list everywhere, widget hold-drag, the A-Z
+    reel ring, LW-40 preview dims), settings reread at use, and the KWin
+    Overview fallback when the window overview is not installed.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Fri, 11 Dec 2026 12:00:00 +0000
+
 tick-tock (0.1.0~20261206) resolute; urgency=medium
 
   * Release build from pins round 18: every program links KF6 Crash (crash
