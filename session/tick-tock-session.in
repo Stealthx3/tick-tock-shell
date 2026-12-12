@@ -250,7 +250,7 @@ rm -rf "$fallback_xdg"
 fallback_dirs=""
 if ! data_installed kwin/effects/ticktock-overview/metadata.json; then
     if mkdir -p "$fallback_xdg" \
-        && printf '[Plugins]\noverviewEnabled=true\nticktock-overviewEnabled=false\n' >"$fallback_xdg/kwinrc"; then
+        && printf '[Plugins]\noverviewEnabled=true\nwindowviewEnabled=true\nticktock-overviewEnabled=false\n' >"$fallback_xdg/kwinrc"; then
         fallback_dirs="$fallback_xdg:"
         log "warning: Tick-Tock's window overview (tick-tock-windows) is not installed; KWin's own Overview stays on"
     fi
