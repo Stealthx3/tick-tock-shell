@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     3d948bacc9bf75a9485a8a076c921a9c56b4d20b
-TickTockThemes         tick-tock-themes         e8a47665bd18e434baaf583019561daace20951d
-TickTockInput          tick-tock-input          07e5e3eea65cc4c06e56ac529eb90e66c75de448
-TickTockHomeSearch     tick-tock-home-search    781d8f0fd83c6f5439686766355766df58ffa0ba
-TickTockControls       tick-tock-controls       d5220e64592ecc095e70d29b834b5a8bb5b2c5db
-TickTockContextPies    tick-tock-context-pies   e2f6a25e4597bc307948f8e2ab825f96b99d3a83
-TickTockTimepiece      tick-tock-timepiece      3e6074ee83ca47f99812339599bad51ded69ec71
-TickTockNotifications  tick-tock-notifications  128f92093a1d19e87e0e63fbc862d8e750fe8433
-TickTockWindows        tick-tock-windows        b057bdcf270b5e1cd13784bbb923bef146be1da5
-TickTockTable          tick-tock-table          3e1fe244da4209dcd484e407c6ecbff762d321aa
+TickTockPieEngine      tick-tock-pie-engine     d7c4db7c6da2a2acd20b64dcb6978d9e76583ba5
+TickTockThemes         tick-tock-themes         b59cd87fabeeb74c175ff685cc621deb44fc0142
+TickTockInput          tick-tock-input          b825d84ff6d1451f9d31f87441f327e8962ae768
+TickTockHomeSearch     tick-tock-home-search    eaecbf08a988106d1c62c82bb5cce221b78e951d
+TickTockControls       tick-tock-controls       cfbd8d7ff1877c70fa19f71d18c0846f14bebff4
+TickTockContextPies    tick-tock-context-pies   e4584744ee1918d86c267f37d9ee1149b00615ed
+TickTockTimepiece      tick-tock-timepiece      7f4e245cb53ed9c936f552ae950bcc20db8e17c7
+TickTockNotifications  tick-tock-notifications  ef251abf36e2248c12e261d7a627b654ed3b3ce1
+TickTockWindows        tick-tock-windows        3dcd022c66db87bdaa815027f2a5601dc9a818db
+TickTockTable          tick-tock-table          f9d98a12e2c3251ec769f7f5bce919a051932123
