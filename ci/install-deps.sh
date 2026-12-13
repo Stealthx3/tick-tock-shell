@@ -29,7 +29,7 @@ arch)
     ;;
 ubuntu|debian)
     base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-svg-plugins libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev libkf6crash-dev locales reuse"
-    plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0"
+    plasma="kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev libpipewire-0.3-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
@@ -44,7 +44,7 @@ ubuntu|debian)
 neon)
     # KDE neon unstable names KDE Frameworks "kf6-*"; its image has the
     # repository set up already.
-    pkgs="build-essential ca-certificates git cmake ninja-build kf6-extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev qt6-multimedia-dev kf6-krunner-dev kf6-kservice-dev kf6-kio-dev kf6-kconfig-dev kf6-ki18n-dev kf6-kcolorscheme-dev kf6-kcrash-dev kf6-kpackage-dev kf6-kcmutils-dev kf6-kstatusnotifieritem-dev libkf6screen-dev libkf6screen-bin kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libplasmaactivitiesstats-dev libwayland-dev libwayland-bin libxkbcommon-dev libvulkan-dev libwireplumber-0.5-dev pipewire wireplumber plasma-wayland-protocols libnotify-bin qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri fuse3 at-spi2-core python3-gi gir1.2-atspi-2.0 locales"
+    pkgs="build-essential ca-certificates git cmake ninja-build kf6-extra-cmake-modules qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-declarative-private-dev qt6-multimedia-dev kf6-krunner-dev kf6-kservice-dev kf6-kio-dev kf6-kconfig-dev kf6-ki18n-dev kf6-kcolorscheme-dev kf6-kcrash-dev kf6-kpackage-dev kf6-kcmutils-dev kf6-kstatusnotifieritem-dev libkf6screen-dev libkf6screen-bin kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libplasmaactivitiesstats-dev libwayland-dev libwayland-bin libxkbcommon-dev libvulkan-dev libwireplumber-0.5-dev libpipewire-0.3-dev pipewire wireplumber plasma-wayland-protocols libnotify-bin qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri fuse3 at-spi2-core python3-gi gir1.2-atspi-2.0 locales"
     export DEBIAN_FRONTEND=noninteractive
     apt="apt-get -o Acquire::Retries=5"
     $apt update

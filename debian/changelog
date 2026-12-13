@@ -1,3 +1,12 @@
+tick-tock (0.1.0~20261213.1) resolute; urgency=medium
+
+  * Release build from pins round 28: the rotating pull turns the ring as one
+    transform (pie-engine#117, controls#77, themes#136), feedback sounds
+    through Tick-Tock's own PipeWire stream (themes#135), and every fix
+    merged since round 27.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Sun, 13 Dec 2026 20:00:00 +0000
+
 tick-tock (0.1.0~20261213) resolute; urgency=medium
 
   * Release build from pins round 27, from the maintainer's workstation test:

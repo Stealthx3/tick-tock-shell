@@ -38,6 +38,9 @@ if [ "${1:-}" = --inside ]; then
         /usr/share/config.kcfg/ /usr/share/plasma/shells/org.ticktock.desktop/; do
         grep -q "^$f" /tmp/installed; check $? "installed: $f"
     done
+    # Feedback sounds play through Tick-Tock's own PipeWire stream (themes#135).
+    grep -q '/plugins/ticktock/ticktock_sound_pipewire\.so$' /tmp/installed
+    check $? "installed: the PipeWire sound plugin"
     # Runtime only, and no login-manager config (audit SH-10, SH-15).
     ! grep -Eq '^/usr/include/|/cmake/TickTock|\.a$|first-test|FirstTest|-draft\.json$' /tmp/installed
     check $? "no development files, prototype or draft matrix"
