@@ -8,13 +8,44 @@ A pie-driven shell for KDE Plasma: summon, aim, release.
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSES/GPL-2.0-or-later.txt)
 ![Plasma 6.6 · 6.7 · 6.8](https://img.shields.io/badge/KDE%20Plasma-6.6%20·%206.7%20·%206.8-1d99f3)
 ![Wayland only](https://img.shields.io/badge/Wayland-only-ffb000)
-![Release 1 in development](https://img.shields.io/badge/release%201-in%20development-orange)
+[![Release 1 candidate](https://img.shields.io/badge/release%201-candidate-orange)](https://github.com/Stealthx3/tick-tock-shell/releases/tag/v0.1.0-rc.20261212)
 
 <img src="docs/readme/be-desktop.jpg" alt="The whole Tick-Tock desktop: the home pie at the pointer, the Timepiece clock at the bottom, a notification above it, widgets behind the windows, and no taskbar." width="100%">
+
+<sub>Design art from the Tick-Tock artbook. Screenshots of the release 1 candidate are below.</sub>
 
 </div>
 
 ---
+
+## Release 1 candidate, as it runs today
+
+Screenshots from the release 1 candidate on a 2016 laptop (KDE Plasma 6.6, 1366 × 768, the Ember theme). The [`.deb` for Ubuntu 26.04](https://github.com/Stealthx3/tick-tock-shell/releases/tag/v0.1.0-rc.20261212) is on the releases page.
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/readme/shot-desktop.jpg" alt="The empty Table: the wallpaper and the Timepiece at the bottom edge, with no panel or taskbar."></td>
+</tr>
+<tr>
+<td colspan="2"><sub><b>The Table.</b> Only the wallpaper and the Timepiece: a clock between status and tray bands.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/readme/shot-home-pie.jpg" alt="The home pie open in the middle of the screen."></td>
+<td width="50%"><img src="docs/readme/shot-search.jpg" alt="The search overlay with Konsole as the best match."></td>
+</tr>
+<tr>
+<td><sub><b>The home pie.</b> Meta opens it at the pointer.</sub></td>
+<td><sub><b>Search.</b> Typing in the home pie searches apps, files and more through KRunner.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/readme/shot-timepiece-pie.jpg" alt="The Timepiece pie fanned out from the clock, with a notification beside it."></td>
+<td><img src="docs/readme/shot-overview.jpg" alt="The window overview with Dolphin and Konsole."></td>
+</tr>
+<tr>
+<td><sub><b>The Timepiece pie and a notification.</b></sub></td>
+<td><sub><b>The window overview,</b> the only window switcher.</sub></td>
+</tr>
+</table>
 
 ## Why Tick-Tock?
 
@@ -125,6 +156,21 @@ Release 1 is the desktop and laptop on KDE Plasma, touch screens included. Later
 </tr>
 </table>
 
+## Roadmap
+
+Tick-Tock grows one form factor at a time, on the same pie engine. Every release keeps the earlier ones working.
+
+| Release | What it adds | First hardware |
+|---|---|---|
+| **Release 1** (release candidate now) | The desktop and laptop shell on KDE Plasma 6 (Wayland): the home pie and search, controls inside the pie, context pies, the Timepiece, notifications, the window overview, the Table and widgets, and themes. Mouse, touchpad, keyboard, pen and touch screen. Shipped as a `.deb` for Ubuntu 26.04. | A Linux desktop and a 2016 laptop as the low-end floor |
+| **Release 1.5** | Gestures and game controllers on the desktop: shared hold timings, a gesture vocabulary in the input layer, and SDL3 controllers working alongside KWin. | The same machines, plus a desktop controller |
+| **Release 2** | PC handhelds: a 10-foot-friendly layout driven by the controls and the touch screen. | Steam Deck |
+| **Release 3** | The living room: TV and remote, with a game mode. | A home theater PC |
+| **Release 4** | Tablets. | A Linux tablet |
+| **Later** | Phones, watches and XR, on thin hosts around the same portable core. | |
+
+Alongside the releases, **Tick-Tock OS** is planned: an Ubuntu 26.04 LTS based distribution with Tick-Tock as its default session, starting after the first package release.
+
 ## Architecture
 
 Tick-Tock is eleven projects: ten components and this one, which ties them together.
@@ -186,7 +232,19 @@ flowchart TB
 ## Trying it
 
 > [!WARNING]
-> Release 1 is still in development. Run it on a spare machine or a test account; it replaces the Plasma shell for the session you log into.
+> This is a release candidate. Run it on a spare machine or a test account: it replaces the Plasma shell for the session you log into, and your normal Plasma session stays as it was.
+
+### From the package (Ubuntu 26.04)
+
+Download `tick-tock_0.1.0.20261212_amd64.deb` from the [release 1 candidate](https://github.com/Stealthx3/tick-tock-shell/releases/tag/v0.1.0-rc.20261212), then:
+
+```bash
+sudo apt install ./tick-tock_0.1.0.20261212_amd64.deb
+```
+
+Log out and pick **Tick-Tock** at the login screen. To go back, pick **Plasma** there; `sudo apt remove tick-tock` removes it.
+
+### From source
 
 Requirements: KDE Plasma **6.6, 6.7 or 6.8** on Wayland, Qt 6.8 or later, KDE Frameworks 6.13 or later, CMake 3.24 or later.
 
@@ -196,9 +254,7 @@ cmake --build build
 sudo cmake --install build
 ```
 
-Then log out and pick **Tick-Tock** at the login screen. To try it inside your running desktop instead, `scripts/nested-session.sh` starts the shell in a nested `kwin_wayland` window.
-
-To build against local checkouts of the components, pass `-DTICKTOCK_LOCAL_SOURCES=<folder holding the tick-tock-* checkouts>`.
+To try it inside your running desktop instead, `scripts/nested-session.sh` starts the shell in a nested `kwin_wayland` window. To build against local checkouts of the components, pass `-DTICKTOCK_LOCAL_SOURCES=<folder holding the tick-tock-* checkouts>`.
 
 ## Lineage and thanks
 
