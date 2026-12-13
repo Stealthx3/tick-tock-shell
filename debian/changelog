@@ -1,3 +1,12 @@
+tick-tock (0.1.0~20261212) resolute; urgency=medium
+
+  * Release build from pins round 26: the home pie's Apps follow the KDE
+    menu (kmenuedit edits included) and rebuild when KDE's app database
+    changes; the Timepiece's tray bands default to Plasma's system tray
+    settings; round band ends.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Sat, 12 Dec 2026 12:00:00 +0000
+
 tick-tock (0.1.0~20261211) resolute; urgency=medium
 
   * Release build from pins round 24: the audit fix pass (rotating pull,
