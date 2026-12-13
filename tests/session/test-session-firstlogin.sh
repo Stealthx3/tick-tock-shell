@@ -13,6 +13,7 @@ tt_need_kconfig
 
 cfg="$TT/user/.config"
 fresh() { rm -rf "$cfg"; mkdir -p "$cfg"; rm -f "$TT/log/"*; }
+w() { "$TT_KWRITE" --file "$cfg/$1" --group "$2" --key "$3" "$4"; }
 expect() { # expect <name> <value> <file> <group...> <key>
     name="$1"; want="$2"; shift 2
     got=$(tt_read "$@")
@@ -32,23 +33,19 @@ expect "a saved current activity stays" "$a2" kactivitymanagerdrc main currentAc
 fresh; tt_run
 expect "no activities yet: nothing written (kactivitymanagerd makes Default)" "" kactivitymanagerdrc main currentActivity
 
-# Ember, once: the global theme on the offscreen platform, then the sound theme
-# and the marker; a failure leaves both for the next login.
+# Ember's sounds, once; never a global theme or color scheme at login
+# (maintainer, 2026-12-13: dark mode only when settings or the chosen theme ask).
 fresh; tt_run
-tt_check "Ember: plasma-apply-lookandfeel --apply org.ticktock.ember.desktop" \
-    grep -qx -- "--apply org.ticktock.ember.desktop" "$TT/log/lookandfeel"
+tt_check "no global theme is applied at login" test ! -s "$TT/log/lookandfeel"
 expect "Ember: sound theme" org.ticktock.ember kdeglobals Sounds Theme
 expect "Ember: marker" true ticktockrc Session EmberThemeApplied
+w kdeglobals Sounds Theme ocean
 tt_run
-tt_check "Ember: applied only once" test "$(wc -l <"$TT/log/lookandfeel")" -eq 1
-fresh; tt_run TT_LNF_STATUS=1
-expect "Ember failed: no marker" "" ticktockrc Session EmberThemeApplied
-expect "Ember failed: no sound theme" "" kdeglobals Sounds Theme
-tt_check "Ember failed: logged, retried next login" grep -q "will try again next login" "$TT/log/logger"
-tt_run
-expect "Ember: the next login applies it" true ticktockrc Session EmberThemeApplied
+expect "Ember: the sound theme is set only once" ocean kdeglobals Sounds Theme
+fresh; w kdeglobals KDE LookAndFeelPackage org.kde.breezedark.desktop; tt_run
+expect "the user's global theme stays" org.kde.breezedark.desktop kdeglobals KDE LookAndFeelPackage
+tt_check "still no global theme applied" test ! -s "$TT/log/lookandfeel"
 fresh; rm "$TT/bin/plasma-apply-lookandfeel"; tt_run
 tt_check "without plasma-apply-lookandfeel the session still starts" test "$RC" -eq 0 -a -f "$TT/started.env"
-expect "without plasma-apply-lookandfeel: no marker" "" ticktockrc Session EmberThemeApplied
 
 tt_done

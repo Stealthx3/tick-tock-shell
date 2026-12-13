@@ -390,24 +390,22 @@ if [ -z "$(kreadconfig6 --file kactivitymanagerdrc --group main --key currentAct
     fi
 fi
 
-# 5. Ember, once: on the first Tick-Tock login, apply the Ember global theme and
-# sound theme (tick-tock-themes; maintainer decisions 13 and 14, 2026-12-01).
-# It runs before plasmashell starts, so nothing visibly switches. The global
-# theme writes layered defaults (~/.config/kdedefaults), so anything the user
-# picks later in System Settings wins, and the marker stops it re-applying.
-# No --resetLayout: the panel layout is left alone.
-if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2>/dev/null)" != true ] \
-    && command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
-    # No display exists before startplasma, so run it on the offscreen platform
-    # (without it, Qt aborts: no platform plugin).
-    save_original kdeglobals KDE LookAndFeelPackage LookAndFeelPackage
+# 5. Ember's sounds, once: on the first Tick-Tock login, set the Ember sound
+# theme (tick-tock-themes; maintainer decision 14, 2026-12-01). The session
+# never applies a global theme or color scheme at login (maintainer, 2026-12-13:
+# "Dark mode shouldn't be enabled at login, but it should be applied and
+# provided to applications when it is configured in settings. Or if the active
+# theme requests it"): apps keep the colors chosen in System Settings, and a
+# Tick-Tock theme that asks for matching app colors applies them when the
+# person picks that theme in Tick-Tock's settings, not here. Tick-Tock's own
+# surfaces draw with the active Tick-Tock theme whatever the app colors are.
+if [ "$(kreadconfig6 --file ticktockrc --group Session --key EmberThemeApplied 2>/dev/null)" != true ]; then
     save_original kdeglobals Sounds Theme SoundTheme
-    if QT_QPA_PLATFORM=offscreen plasma-apply-lookandfeel --apply org.ticktock.ember.desktop >/dev/null 2>&1; then
-        kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember
+    if kwriteconfig6 --file kdeglobals --group Sounds --key Theme org.ticktock.ember; then
         kwriteconfig6 --file ticktockrc --group Session --key EmberThemeApplied true
-        log "applied the Ember theme (first Tick-Tock login)"
+        log "set the Ember sound theme (first Tick-Tock login)"
     else
-        log "warning: could not apply org.ticktock.ember.desktop; will try again next login"
+        log "warning: could not set the Ember sound theme; will try again next login"
     fi
 fi
 
