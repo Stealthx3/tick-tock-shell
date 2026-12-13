@@ -73,6 +73,18 @@ expect_refuse "unreadable version refused"        garbage 6.8.1 "cannot read the
 expect_refuse "missing range file refused"        6.8.1  6.8.1  "supported Plasma versions is missing" TICKTOCK_SUPPORTED_PLASMA="$work/none.conf"
 expect_start  "developer override starts 6.9"     6.9.0  6.9.0  TICKTOCK_SKIP_PLASMA_CHECK=1
 
+# The KWin version probe runs with no session bus, so it cannot start the
+# desktop portal before the compositor exists (apps at login then got no color
+# scheme).
+fake "$work/bin" 6.8.3 6.8.3
+printf '#!/bin/sh\necho "$DBUS_SESSION_BUS_ADDRESS" >"%s/kwin-bus"\necho "kwin 6.8.3"\n' "$work" >"$work/bin/kwin_wayland"
+run_session "$work/bin" DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+if [ "$RC" -eq 0 ] && [ "$(cat "$work/kwin-bus" 2>/dev/null)" = "unix:path=/dev/null/no-bus" ]; then
+    ok "the KWin version probe gets no session bus"
+else
+    bad "the KWin version probe gets no session bus (it saw '$(cat "$work/kwin-bus" 2>/dev/null)')"
+fi
+
 # plasmashell's version comes from Plasma's session file when there is one.
 mkdir -p "$work/share/wayland-sessions"
 printf '[Desktop Entry]\nName=Plasma\nX-KDE-PluginInfo-Version=6.7.2\n' >"$work/share/wayland-sessions/plasma.desktop"
