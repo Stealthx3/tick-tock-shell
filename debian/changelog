@@ -1,3 +1,16 @@
+tick-tock (0.1.0~20261213) resolute; urgency=medium
+
+  * Release build from pins round 27, from the maintainer's workstation test:
+    dark mode at login (no portal started before the compositor, no global
+    theme applied at login), Favorites from Plasma's launcher, the Context
+    slice's window pie and Table pie, one surface per output with the right
+    fractional scale (home pie, Timepiece, notifications, context pies,
+    windows), the Timepiece's aim, sharp ticks and Flatpak players' sliver,
+    the reel's More orbit and right-click going back, and the stuck
+    notification in Do Not Disturb.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Sun, 13 Dec 2026 12:00:00 +0000
+
 tick-tock (0.1.0~20261212) resolute; urgency=medium
 
   * Release build from pins round 26: the home pie's Apps follow the KDE

@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     d7c4db7c6da2a2acd20b64dcb6978d9e76583ba5
-TickTockThemes         tick-tock-themes         b59cd87fabeeb74c175ff685cc621deb44fc0142
-TickTockInput          tick-tock-input          b825d84ff6d1451f9d31f87441f327e8962ae768
-TickTockHomeSearch     tick-tock-home-search    8f729a4302c7edb51b20986ae41d2f17cf5734fc
-TickTockControls       tick-tock-controls       cfbd8d7ff1877c70fa19f71d18c0846f14bebff4
-TickTockContextPies    tick-tock-context-pies   e4584744ee1918d86c267f37d9ee1149b00615ed
-TickTockTimepiece      tick-tock-timepiece      50803999c00cf4b72c036b0dfbd037c25b659bba
-TickTockNotifications  tick-tock-notifications  f8251483a3696af9bfba6e6d8572c816f3ff8e5f
-TickTockWindows        tick-tock-windows        3dcd022c66db87bdaa815027f2a5601dc9a818db
-TickTockTable          tick-tock-table          f9d98a12e2c3251ec769f7f5bce919a051932123
+TickTockPieEngine      tick-tock-pie-engine     b6865864bf3ea7ab1b36905fbbd467183f1aa117
+TickTockThemes         tick-tock-themes         08d64206ae3fb99e3554a1b88acc4c2a1bad73ca
+TickTockInput          tick-tock-input          c2b02ce7f573e52865a5a865b9561c910d7aa70d
+TickTockHomeSearch     tick-tock-home-search    f8c11d720e2fc93ec1e4fd1ca4fd565825a88e16
+TickTockControls       tick-tock-controls       1558837e049acbdb07d50eda8da1b337fa292ef1
+TickTockContextPies    tick-tock-context-pies   63dd9554aabdbe803c22d3bc5e983de52b177c2d
+TickTockTimepiece      tick-tock-timepiece      985a9953876301229fbafa9ac23e0b8a41ebf6ea
+TickTockNotifications  tick-tock-notifications  e0f07f30482d8e50a0a40f5ca86e12cf58580a03
+TickTockWindows        tick-tock-windows        9f75349a41a446ca6fcbf5b1ce81d3976704e84e
+TickTockTable          tick-tock-table          b4fcc5baddd4887c677119d99df7890c8488da1e
