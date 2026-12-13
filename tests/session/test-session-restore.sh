@@ -37,12 +37,14 @@ w kglobalshortcutsrc plasmashell "next activity" "$next_kde"
 w kdeglobals KDE LookAndFeelPackage org.kde.breezedark.desktop
 w kdeglobals Sounds Theme ocean
 tt_run
-expect "first login: Ember applied" org.ticktock.ember.desktop kdeglobals KDE LookAndFeelPackage
+expect "first login: the global theme is left alone" org.kde.breezedark.desktop kdeglobals KDE LookAndFeelPackage
+tt_check "first login: no global theme applied" test ! -s "$TT/log/lookandfeel"
+expect "first login: Ember sound theme" org.ticktock.ember kdeglobals Sounds Theme
 expect "first login: Walk Through Windows changed" "Alt+Tab,Meta+Tab${tab}Alt+Tab,Walk Through Windows" \
     kglobalshortcutsrc kwin "Walk Through Windows"
 expect "saved: Walk Through Windows" "$wtw_kde" ticktockrc Saved WalkThroughWindows
 expect "saved: no Reverse entry before" "<unset>" ticktockrc Saved WalkThroughWindowsReverse
-expect "saved: the global theme" org.kde.breezedark.desktop ticktockrc Saved LookAndFeelPackage
+expect "saved: no global theme (none was changed)" "" ticktockrc Saved LookAndFeelPackage
 expect "saved: no title bar middle click before" "<unset>" ticktockrc Saved CommandActiveTitlebar2
 tt_run
 expect "a second login keeps the first saved value" "$wtw_kde" ticktockrc Saved WalkThroughWindows
@@ -59,10 +61,19 @@ expect "restored: Walk through activities" "$next_kde" kglobalshortcutsrc plasma
 expect "removed: the overview's Meta+Tab" "" kglobalshortcutsrc kwin "Tick-Tock Window Overview"
 expect "restored: active title bar middle click (no entry)" "" kwinrc MouseBindings CommandActiveTitlebar2
 expect "kept: the inactive one the user changed" Lower kwinrc MouseBindings CommandInactiveTitlebar2
-tt_check "restored: the global theme applied" grep -qx -- "--apply org.kde.breezedark.desktop" "$TT/log/lookandfeel"
+tt_check "restored: no global theme applied (none was changed)" test ! -s "$TT/log/lookandfeel"
 expect "restored: the sound theme" ocean kdeglobals Sounds Theme
 expect "markers cleared" "" ticktockrc Session MetaTabFreed
 expect "saved values cleared" "" ticktockrc Saved WalkThroughWindows
+
+# A login from an older Tick-Tock applied Ember and saved the theme before it:
+# --restore-plasma still puts that theme back.
+rm -rf "$cfg"; mkdir -p "$cfg"
+w kdeglobals KDE LookAndFeelPackage org.ticktock.ember.desktop
+w ticktockrc Saved LookAndFeelPackage org.kde.breezedark.desktop
+restore
+tt_check "older login: the saved global theme is applied back" grep -qx -- "--apply org.kde.breezedark.desktop" "$TT/log/lookandfeel"
+expect "older login: the saved theme is cleared" "" ticktockrc Saved LookAndFeelPackage
 
 # Nothing saved (no Tick-Tock login yet): nothing changes.
 rm -rf "$cfg"; mkdir -p "$cfg"
