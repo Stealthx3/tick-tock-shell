@@ -21,7 +21,9 @@ case "$profile" in plasma-free|plasma) ;; *) echo "install-deps: unknown profile
 
 case "$distro" in
 arch)
-    base="base-devel git cmake ninja extra-cmake-modules qt6-base qt6-declarative qt6-shadertools qt6-svg krunner kconfig ki18n kcolorscheme reuse"
+    # Fonts: without any, every letter is a wide box, and the tests that check
+    # whether text fits its clock face or pill fail (round 31, 2026-12-16).
+    base="noto-fonts ttf-dejavu inter-font base-devel git cmake ninja extra-cmake-modules qt6-base qt6-declarative qt6-shadertools qt6-svg krunner kconfig ki18n kcolorscheme reuse"
     plasma="kwin plasma-workspace plasma-desktop libplasma qt6-multimedia vulkan-headers pipewire wireplumber plasma-activities-stats layer-shell-qt plasma-wayland-protocols kpackage qt6-wayland qt6-tools mesa dbus xorg-xwayland breeze libnotify at-spi2-core python-gobject"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
     # shellcheck disable=SC2086
