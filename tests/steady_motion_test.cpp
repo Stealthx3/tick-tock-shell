@@ -98,17 +98,17 @@ int main(int argc, char **argv)
     const QList<Step> dial{{"summon", {}, 60}, {"choose", 2, 120}};
     const QList<Motion> motions{
         {"pie opens", {}, home, 0.15},
-        {"aim goes round", home, {{"aim", 0, 6}, {"aim", 45, 6}, {"aim", 90, 6}, {"aim", 135, 6}, {"aim", 180, 6}, {"aim", 225, 6}, {"aim", 270, 6}, {"aim", 315, 6}}, 0.65}, // the aim hand, as wide as its slice
+        {"aim goes round", home, {{"aim", 0, 6}, {"aim", 45, 6}, {"aim", 90, 6}, {"aim", 135, 6}, {"aim", 180, 6}, {"aim", 225, 6}, {"aim", 270, 6}, {"aim", 315, 6}}, 0.65}, // the hub's name, and the rim flash
         {"pie zooms", home, times(6, {"zoom", 1, 4}), 0.1},
         {"pull turns the ring", home, {{"pull", 230, 2}, {"pull", 240, 2}, {"pull", 250, 2}, {"pull", 260, 2}, {"pull", 270, 2}, {"pull", 280, 2}, {"endPull", {}, 30}}, 0.1},
         {"submenu opens", home, {{"choose", 1, 60}}, 0.5}, // the link between the two pies, drawn on
         {"reel opens", home, {{"choose", 0, 60}}, 0.2},
-        {"reel zooms", reel, times(6, {"zoom", 1, 4}), 0.55}, // the tick ring round it, by tick-tock-themes
-        {"reel spins", reel, {{"turn", -4, 60}}, 0.8}, // names shortened to the room they have, the marker's in bold
+        {"reel zooms", reel, times(6, {"zoom", 1, 4}), 0.55}, // the tick ring (tick-tock-themes), and the reel's hub text, band edges and Back's orbit
+        {"reel spins", reel, {{"turn", -4, 60}}, 1}, // not steady: the names, cut to the room they have at every angle
         {"back from the reel", reel, {{"back", {}, 60}}, 0.15},
         {"dial opens", home, {{"choose", 2, 60}}, 0.15},
         {"dial turns", dial, times(6, {"step", 1, 4}), 0.65}, // the value
-        {"dial zooms", dial, times(6, {"zoom", 1, 4}), 0.65}, // the whole dial
+        {"dial zooms", dial, times(6, {"zoom", 1, 4}), 0.65}, // all of it: the dial has no zoom by a transform yet
         {"colour wheel opens", home, {{"choose", 3, 60}}, 0.15},
         {"pad opens", home, {{"choose", 4, 60}}, 0.15},
         {"pie closes", home, {{"dismiss", {}, 40}}, 0.1},
