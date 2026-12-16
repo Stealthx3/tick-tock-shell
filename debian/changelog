@@ -1,3 +1,15 @@
+tick-tock (0.1.0~20261215) resolute; urgency=medium
+
+  * Release build from pins round 29: the Table pie opens on the screen under
+    the pointer, Ember zooms by one transform, the reel's orbit highlights and
+    gap, the icon bubble at the perceived size, Ember reports dark to apps that
+    follow the system, the tt-more and tt-wired glyphs, the clock's hand
+    follows the pointer, volume and microphone scroll, status glyphs whenever
+    their hardware is present, the dodge and presence motion, and notifications
+    that follow the Timepiece.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Tue, 15 Dec 2026 12:00:00 +0000
+
 tick-tock (0.1.0~20261213.1) resolute; urgency=medium
 
   * Release build from pins round 28: the rotating pull turns the ring as one
