@@ -41,6 +41,10 @@ if [ "${1:-}" = --inside ]; then
     # Feedback sounds play through Tick-Tock's own PipeWire stream (themes#135).
     grep -q '/plugins/ticktock/ticktock_sound_pipewire\.so$' /tmp/installed
     check $? "installed: the PipeWire sound plugin"
+    # The morph from a pie to its control is a shader (themes#154). Built without
+    # Qt Shader Tools it is left out, and the package would only cross-fade.
+    grep -qx '/usr/share/tick-tock/shaders/morphring.frag.qsb' /tmp/installed
+    check $? "installed: the morph's shader"
     # The boot splash themes, once tick-tock-themes has them: installed, with
     # the system's name drawn in, and not chosen by installing.
     if grep -q '^/usr/share/plymouth/themes/ember/' /tmp/installed; then
