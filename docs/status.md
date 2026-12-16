@@ -71,6 +71,9 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 | Submenu: first frame | 111 | 92 | 101 |
 
   Still over their budgets (PLACEHOLDERS): every opening's first frame, the pie's zoom, one hang of about 95 ms while aiming, and the reel's spin.
+## Qt Shader Tools (2026-12-16)
+
+`ci/install-deps.sh` installs `qt6-shadertools` (Arch) and `qt6-shadertools-dev` (Ubuntu, Debian): tick-tock-themes compiles the morph's shaders with it, at build time only. Without it the build warns and the morph is a cross-fade. Not added for KDE neon, whose package name was not checked.
 
 ## Next
 

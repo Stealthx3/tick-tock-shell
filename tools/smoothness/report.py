@@ -37,6 +37,9 @@ def one(rec, start, end):
     begin = inputs[0][0] if inputs else start
     if len(inputs) > 1 and inputs[0][1] == 2 and inputs[1][1] == 3:
         begin = inputs[1][0]  # a click chooses as the button comes up
+    wheel = [i[0] for i in inputs if i[1] == 31]
+    if wheel and inputs[0][1] in (6, 7, 31):
+        begin = wheel[0]  # not the Ctrl held down for it
     count = collections.Counter(w for w, t in rec["F"] if begin <= t < end)
     if not count:
         return None
