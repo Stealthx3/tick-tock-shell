@@ -52,6 +52,17 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 - Controls: done (above).
 - Context pies (Prompt 9): not started yet. It needs the maintainer at the desktop app to start the session.
 
+## Smoothness (from 2026-12-16)
+
+- **`tick-tock-shell.integration.steady-motion`** plays 15 of the pies' and controls' animations with every component as pinned, and fails when one builds a shape or lays out a text again in more of its frames than its limit. That is what made the zoom and the pull lag on 2026-12-13.
+  - It runs on Qt's null graphics backend: the real scene graph, no GPU, no clock. The same shares on Qt 6.8 and 6.12, and at a quarter of one core (79 s there, 21 s otherwise). A motion that moves nothing fails too.
+  - `tests/rebuildwatch.h` does the counting with public Qt alone; any component's test may take it.
+  - Its limits are today's values with some room, to be lowered as the components improve. Not steady yet, with what is built again: the reel's zoom (about 11 at each notch: the tick ring's three shapes, and in the reel its hub's text, the band's edges and Back's orbit); the dial's zoom (up to 12, all of the dial); the reel's spin (about 6 in half or more of its frames: names cut to the room they have at every angle).
+
+## Qt Shader Tools (2026-12-16)
+
+`ci/install-deps.sh` installs `qt6-shadertools` (Arch) and `qt6-shadertools-dev` (Ubuntu, Debian): tick-tock-themes compiles the morph's shaders with it, at build time only. Without it the build warns and the morph is a cross-fade. Not added for KDE neon, whose package name was not checked.
+
 ## Next
 
 - Start the context pies session (Prompt 9) and an input session for matrix format version 3.
