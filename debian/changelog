@@ -1,3 +1,17 @@
+tick-tock (0.1.0~20261216) resolute; urgency=medium
+
+  * Release build from pins round 31: the A-Z reel opens and zooms without a
+    pause, a pie turns into its control, every control has a zoom of its own,
+    a music control with the players Plasma knows, clock faces that fold into
+    their own pills and lie upright at a side edge, 12 or 24 hours as Plasma
+    has it, search icons that stay while typing, recall's buttons next to the
+    recall button, a deeper destructive pull, animation speeds as 0.5x to 2x,
+    and Ember's application icons, Plasma splash, boot splash and login
+    screen, each also as Ember Still with less motion. Installing chooses
+    none of the splashes or the login screen.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Wed, 16 Dec 2026 20:00:00 +0000
+
 tick-tock (0.1.0~20261215.1) resolute; urgency=medium
 
   * Release build from pins round 30: the window overview redesign (tile sets
