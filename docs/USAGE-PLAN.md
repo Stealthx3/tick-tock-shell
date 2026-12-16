@@ -29,7 +29,7 @@ Defined in `.claude/agents/` of every repository, with the usage block's standin
 | implementer | sonnet | medium | Read, Edit, Write, Bash | scoped edits to named files |
 | reviewer | opus | high | Read, Grep, Glob | unanchored review of a diff against its stated requirements |
 
-Component threads are long-lived sessions, not agents: their model and effort follow the routing table
+Component threads are sessions, not agents (one per job, see Working rules): their model and effort follow the routing table
 (feature work: sonnet/medium; a thread doing interface or debugging work slides per §3.1). The integration
 session sets them when it starts or resumes a thread, and passes the §4.1 usage block in every brief.
 
@@ -44,6 +44,8 @@ session sets them when it starts or resumes a thread, and passes the §4.1 usage
 | pins-refresh | scripts/pins-refresh.py | project | moving every pin in version-pins.txt to its repository's main |
 | dell-test | scripts/dell-test.sh | project | syncing a branch to the Dell, building it against the live build and reporting ctest counts and failures |
 | merge-main | scripts/merge-main.sh | project | merging origin/main into a feature branch and union-merging docs/status.md |
+| watch-checks | scripts/watch-checks.sh | project | waiting for PRs to merge or pass; stops at the first failed check and prints its failure lines |
+| trial | scripts/trial.sh | project | the daily trial of every component's main through the full CI |
 Candidates to watch: Dell rebuild-and-report (`ssh ticktock-dell ~/ticktock-lab/rebuild-live.sh` plus the commit list); CI failure triage across a shell run's jobs (failed tests and their FAIL lines only).
 
 ## Pacing (D)
@@ -59,6 +61,25 @@ window, and keeps at most four component threads working at once.
 | 4 | Accessibility follow-ups (7.1), plate comparison (7.5) | M | plan ticked |
 | 5 | Release 1 exit check (7.6) on the Dell | M (opus) | done-when checks recorded |
 
+## Working rules (from 2026-12-16)
+Agreed with the maintainer after an audit of the threads. About three quarters of the usage since 12-13 was
+threads rereading their own history, at almost half a million tokens a step on average.
+1. **A fresh thread for a new job.** Component threads are no longer kept forever: a thread is archived when
+   its job is done, and the next job in that repository starts a new one from a short brief, `CLAUDE.md` and
+   `docs/status.md`. Long threads are replaced when a package is out. What the next one needs to know belongs
+   in the repository's docs, not in a thread's memory.
+2. **Stop at the first failed check.** Whoever waits for a PR uses `scripts/watch-checks.sh`.
+3. **A trial of everything every day** with `scripts/trial.sh`, not only before a package. Skipped while a
+   round's own pins PR is in CI.
+4. **The Dell only for what needs it:** the GPU, latency, smoothness, real input and Ubuntu 26.10. Builds and
+   tests without graphics run in a local podman image on the workstation, as
+   `nice -n 19 ionice -c3 podman run --cpus=8 ...`, so that the maintainer doesn't notice. Nothing visible or
+   audible in the workstation's session, and no sudo.
+5. **Small packages.** A round's contents are fixed when it starts; later work goes into the next round. Only
+   a fix for a fault in the round itself may join.
+6. **One message per finished piece.** To the integration session: "ready to queue" with the link, a question,
+   or a blocker. No progress reports, and nothing twice; details go into the PR or the notes folder.
+
 ## Context (E)
 - Never read by default: `build*/`, `_deps/`, `out/`, `*.png`/`*.jpg`/PDFs (look at a contact sheet instead), `docs/design/artbook-ed*.txt` whole (search it), lockfiles, CI logs whole (grep FAIL/error lines).
 - On-demand docs: `docs/design/*` (search first), `docs/standards/*`, each component's `docs/status.md` sections.
@@ -69,6 +90,7 @@ window, and keeps at most four component threads working at once.
 - 2026-12-03 — plan created. Weekly reset taken from Settings > Usage (Wednesday 9pm Pacific). This supersedes the 2026-12-01 instruction to ignore the weekly limit; pace to ≈80% of it.
 - 2026-12-03 — threads had run on opus/high throughout; feature work re-routed to sonnet/medium from the next resume.
 - 2026-12-03 — new tools: queue-pr.sh, open-prs.sh, pins-refresh.py (repeated integration steps).
+- 2026-12-16 — working rules added after the thread audit; controls, pie-engine, windows, input, progress-page and upstream-filings threads archived.
 
 ## Handoff
 Development paused 2026-12-03. 15 open PRs to scan and queue (`scripts/open-prs.sh`). Waiting on the
