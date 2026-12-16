@@ -45,7 +45,7 @@ The budgets are PLACEHOLDERS until the maintainer has compared them with what th
 
 ## Another program, another animation
 
-Add `scenarios/<name>.sh`: `app`, `ready` and `play`, with `mark <animation>` before each input and `unmark` after it. Put the animation's name under its kind in `budgets.json`.
+Add `scenarios/<name>.sh`: `app`, `ready` and `play`, with `mark <animation>` before each input and `unmark` after it, and `expect` to make sure the program did it: a scenario that lost its way gives no numbers. Put the animation's name under its kind in `budgets.json`.
 
 ## Without a GPU, in CI
 

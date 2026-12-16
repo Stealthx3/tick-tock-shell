@@ -33,8 +33,10 @@ def marks(path):
 
 def one(rec, start, end):
     """One animation, once."""
-    inputs = [i[0] for i in rec["I"] if start <= i[0] < end]
-    begin = inputs[0] if inputs else start
+    inputs = [i for i in rec["I"] if start <= i[0] < end]
+    begin = inputs[0][0] if inputs else start
+    if len(inputs) > 1 and inputs[0][1] == 2 and inputs[1][1] == 3:
+        begin = inputs[1][0]  # a click chooses as the button comes up
     count = collections.Counter(w for w, t in rec["F"] if begin <= t < end)
     if not count:
         return None
@@ -76,6 +78,10 @@ def one(rec, start, end):
 
 def main():
     out = sys.argv[1]
+    if os.path.exists(f"{out}/astray.txt"):
+        print("No numbers: the scenario did not do what it says.")
+        print(open(f"{out}/astray.txt").read().rstrip())
+        return 1
     runs = collections.OrderedDict()
     for path in sorted(glob.glob(f"{out}/frames-*.txt")):
         rec, times = read(path), marks(path.replace("frames-", "marks-"))

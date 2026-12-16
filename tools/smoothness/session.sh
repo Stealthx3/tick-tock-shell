@@ -24,6 +24,10 @@ mark() { python3 -I -c 'import sys, time; print(sys.argv[1], time.clock_gettime_
 # unmark: the animation is over; what follows is not measured.
 unmark() { mark -; }
 
+# expect <what> <is> <should be>: a scenario that lost its way measures something
+# else; report.py then refuses to give numbers.
+expect() { [ "$2" = "$3" ] || echo "run $n: not so: $1 (\"$2\", not \"$3\")" >>"$TT_OUT/astray.txt"; }
+
 . "$TT_SCENARIO"
 n=1
 while [ "$n" -le "$TT_TIMES" ]; do
