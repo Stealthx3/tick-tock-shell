@@ -1,3 +1,14 @@
+tick-tock (0.1.0~20261215.1) resolute; urgency=medium
+
+  * Release build from pins round 30: the window overview redesign (tile sets
+    as the layers of the workspace, renaming any group with a click, grouping
+    from any tab, pulling windows out, undo, and dragging to other screens),
+    the first Meta after login as quick as the rest, Ember's icon bubble as
+    soon as an icon is smaller than normal, a shorter pause when a zoom
+    settles, and notifications that move on the Timepiece's own signals.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Tue, 15 Dec 2026 20:00:00 +0000
+
 tick-tock (0.1.0~20261215) resolute; urgency=medium
 
   * Release build from pins round 29: the Table pie opens on the screen under
