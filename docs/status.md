@@ -59,6 +59,13 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
   - `tests/rebuildwatch.h` does the counting with public Qt alone; any component's test may take it.
   - Its limits are today's values with some room, to be lowered as the components improve. Not steady yet, with what is built again: the reel's zoom (about 11 at each notch: the tick ring's three shapes, and in the reel its hub's text, the band's edges and Back's orbit); the dial's zoom (up to 12, all of the dial); the reel's spin (about 6 in half or more of its frames: names cut to the room they have at every angle).
 
+## Sound (from 2026-12-16)
+
+- **The harness** (`tools/sound`): real programs, real input, recorded from null sinks in a PipeWire of its own, so nothing is heard. For every sound: whether it was heard, when, how loud and whole; and what the program costs at rest. It takes every sound it knows out of the recording, so what is left is a fault. Hard cases as options: a call, a screen share, other cycle lengths, a changing output, a restarted sound server, a busy processor.
+- **Budgets** (`tools/sound/budgets.json`) are PLACEHOLDERS.
+- **Not measured:** a real sound card's own delay, and how long it takes to wake after a silence.
+- `tools/sound/apps.py` is the one of `tools/smoothness` (tick-tock-shell#118); keep one of the two when both are in.
+
 ## Qt Shader Tools (2026-12-16)
 
 `ci/install-deps.sh` installs `qt6-shadertools` (Arch) and `qt6-shadertools-dev` (Ubuntu, Debian): tick-tock-themes compiles the morph's shaders with it, at build time only. Without it the build warns and the morph is a cross-fade. Not added for KDE neon, whose package name was not checked.
