@@ -30,7 +30,8 @@ Depends: ${shlibs:Depends}, ${misc:Depends}, ${kwin:Depends},
 # systemctl --user.
  libkf6config-bin, systemd
 # The window that says why the session refused to start.
-Recommends: kdialog
+Recommends: kdialog, fonts-inter, qml6-module-qtquick-virtualkeyboard
+Suggests: plymouth-label, sddm, fonts-ubuntu
 Description: pie menu shell for Plasma 6 on Wayland
  A shell for Plasma 6 on Wayland built around pie menus. Installs the
  "Tick-Tock" session beside Plasma's own. Plasma's panels and layout are
