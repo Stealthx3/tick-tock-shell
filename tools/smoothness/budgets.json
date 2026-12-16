@@ -6,12 +6,22 @@
   },
   "opening": {
     "what": "Something appears after a press: the wait before its first frame counts most.",
-    "animations": ["pie-open", "submenu-open", "reel-open", "search-open"],
+    "animations": ["pie-open", "submenu-open", "reel-open", "search-open", "tp-pie", "nt-arrive"],
     "limits": { "first": 50, "gap": 25, "dropped": 3 }
   },
   "leaving": {
     "what": "Something goes away or folds back.",
-    "animations": ["reel-back", "submenu-back", "search-close", "pie-close", "reel-letter"],
+    "animations": ["reel-back", "submenu-back", "search-close", "pie-close", "reel-letter", "tp-pie-close", "nt-withdraw"],
     "limits": { "first": 33, "gap": 25, "dropped": 3 }
+  },
+  "moving": {
+    "what": "Something goes from one place to another by itself.",
+    "animations": ["tp-move", "tp-move-back"],
+    "limits": { "gap": 25, "dropped": 3 }
+  },
+  "resting": {
+    "what": "Nothing happens for six seconds, so nothing is drawn: the second hand's tick, once a second, at most.",
+    "animations": ["tp-rest"],
+    "limits": { "frames": 12 }
   }
 }

@@ -32,7 +32,7 @@ Build the shell as it is packaged (`-DCMAKE_BUILD_TYPE=RelWithDebInfo`): a debug
 | GUI/frame | processor time of the GUI thread per frame, median / most |
 | draw/frame | sync and render on the render thread per frame, median / most |
 | GUI held | the longest the GUI thread did not get back to its events. An animation that isn't an Animator or a shader stands still that long. |
-| budget | `budgets.json`: "direct" follows the hand, "opening" appears after a press, "leaving" goes away. The exit code is 1 when one is broken. |
+| budget | `budgets.json`: "direct" follows the hand, "opening" appears after a press, "leaving" goes away, "moving" goes somewhere by itself, "resting" should draw nothing. The exit code is 1 when one is broken. |
 
 The budgets are PLACEHOLDERS until the maintainer has compared them with what they feel.
 
@@ -42,6 +42,10 @@ The budgets are PLACEHOLDERS until the maintainer has compared them with what th
 - `session.sh` gives KWin's headless output a mode of 120 Hz (KWin 6.7 and later; before that it stays at 60, and `screen.txt` says so).
 - Loops that run only when nothing else wants the processor hold its clock up: otherwise the governor drops it between two animations and the same work reads up to three times longer.
 - Input goes through KWin's fake input protocol, as from a device.
+
+## The scenarios
+
+`home`: the home pie, a submenu, the A to Z reel, the search. `timepiece`: the Timepiece at rest, the pointer over it, a status pie, its move (`TT_FACE=classic` for the other face). `notifications`: two arrive, their arcs run, one is withdrawn.
 
 ## Another program, another animation
 
