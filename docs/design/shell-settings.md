@@ -77,8 +77,10 @@ Every animated effect has its own speed setting, and one **All effects** setting
 
 | Setting | Options | Default |
 | --- | --- | --- |
-| Speed per effect | Off (instant), Faster (half the time), Fast (three quarters), Standard, Slow (one and a half times), Slower (twice the time) | Standard |
-| All effects | The same options, applied to every effect | Standard |
+| Speed per effect | Same as all effects, Disabled (instant), 0.5× (twice the time), 1×, 1.5× (two thirds of the time), 2× (half the time) | Same as all effects |
+| All effects | Disabled, 0.5×, 1×, 1.5×, 2×, applied to every effect | 1× |
+
+The number is the speed (maintainer, 16 December 2026). 1× is the shell's own timing, called Standard below.
 
 **Sound (decided 29 November: audio feedback and ambiance are a key part of the shell).** Every theme pack carries a sound layer, and its sounds can be set like its motion:
 
