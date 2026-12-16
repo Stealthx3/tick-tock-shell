@@ -1,0 +1,17 @@
+{
+  "direct": {
+    "what": "It follows the hand: zoom, aim, spin, pull. A late frame is felt.",
+    "animations": ["pie-aim", "pie-zoom-in", "pie-zoom-out", "reel-zoom-in", "reel-zoom-out", "reel-spin"],
+    "limits": { "first": 25, "gap": 16.7, "dropped": 2, "gui_max": 8.3, "draw_max": 8.3 }
+  },
+  "opening": {
+    "what": "Something appears after a press: the wait before its first frame counts most.",
+    "animations": ["pie-open", "submenu-open", "reel-open", "search-open"],
+    "limits": { "first": 50, "gap": 25, "dropped": 3 }
+  },
+  "leaving": {
+    "what": "Something goes away or folds back.",
+    "animations": ["reel-back", "submenu-back", "search-close", "pie-close", "reel-letter"],
+    "limits": { "first": 33, "gap": 25, "dropped": 3 }
+  }
+}
