@@ -43,6 +43,16 @@ if(TICKTOCK_BUILD_RENDERER)
         COMMAND ticktock_qml_modules_test "${CMAKE_BINARY_DIR}/bin" ${_uris})
     set_tests_properties(tick-tock-shell.integration.qml-modules PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # ---- animations move what is drawn, and build nothing again per frame --------
+    # On Qt's null graphics backend: the real scene graph, no GPU and no clock.
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick)
+    add_executable(ticktock_steady_motion_test steady_motion_test.cpp rebuildwatch.h)
+    target_link_libraries(ticktock_steady_motion_test PRIVATE Qt6::Quick)
+    add_test(NAME tick-tock-shell.integration.steady-motion
+        COMMAND ticktock_steady_motion_test "${CMAKE_BINARY_DIR}/bin" "${CMAKE_CURRENT_SOURCE_DIR}/qml/SteadyMotion.qml")
+    set_tests_properties(tick-tock-shell.integration.steady-motion PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=null")
 endif()
 
 # ---- the session script ----------------------------------------------------------
