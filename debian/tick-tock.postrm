@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The initramfs still holds a boot theme of ours if the person had chosen it:
+# rebuild it without. Told from the initramfs itself, as the choice is gone by
+# now (prerm). Never fails the removal.
+set -e
+
+if [ "$1" = remove ] && command -v update-initramfs >/dev/null 2>&1 && command -v lsinitramfs >/dev/null 2>&1; then
+    image="/boot/initrd.img-$(uname -r)"
+    if [ -r "$image" ] && lsinitramfs "$image" 2>/dev/null | grep -Eq 'plymouth/themes/ember(-still)?/'; then
+        update-initramfs -u || echo "tick-tock: update-initramfs failed; run it by hand" >&2
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0
