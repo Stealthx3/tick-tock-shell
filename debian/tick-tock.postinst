@@ -1,0 +1,53 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The boot splash themes (ember, ember-still) show the system's own name.
+# Plymouth cannot read it at boot, so tick-tock-themes' helper draws it into
+# the themes here, and again when os-release changes (debian/tick-tock.triggers).
+# Installing selects no boot theme. The initramfs is rebuilt only when the
+# person already uses one of these themes and its picture changed. Nothing
+# here may fail the installation: without the name the splash has no word.
+set -e
+
+helper=/usr/libexec/tick-tock/boot-splash-name
+
+boot_theme_is_ours() {
+    case "$(readlink -f /etc/alternatives/default.plymouth 2>/dev/null)" in
+        /usr/share/plymouth/themes/ember/*|/usr/share/plymouth/themes/ember-still/*) return 0 ;;
+    esac
+    grep -Eqs '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*ember(-still)?[[:space:]]*$' /etc/plymouth/plymouthd.conf
+}
+
+draw_system_name() {
+    [ -x "$helper" ] || return 0
+    rc=0
+    timeout -k 5 30 "$helper" </dev/null || rc=$?
+    case "$rc" in
+        0)
+            # Upgrades change the themes themselves too, see below.
+            if [ "$1" = triggered ] && boot_theme_is_ours; then rebuild_initramfs; fi
+            ;;
+        3) ;;
+        *) echo "tick-tock: the boot splash shows no system name ($helper: $rc)" >&2 ;;
+    esac
+}
+
+rebuild_initramfs() {
+    command -v update-initramfs >/dev/null 2>&1 || return 0
+    update-initramfs -u || echo "tick-tock: update-initramfs failed; the boot splash is unchanged" >&2
+}
+
+case "$1" in
+    configure)
+        draw_system_name configure
+        if [ -d /usr/share/plymouth/themes/ember ] && boot_theme_is_ours; then rebuild_initramfs; fi
+        ;;
+    triggered)
+        draw_system_name triggered
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

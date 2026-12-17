@@ -1,0 +1,25 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Before the boot themes go: give the boot splash back to the system's own
+# theme if one of them was chosen. The names the postinst drew go with them.
+set -e
+
+themes=/usr/share/plymouth/themes
+
+if [ "$1" = remove ]; then
+    if command -v update-alternatives >/dev/null 2>&1; then
+        for t in ember ember-still; do
+            # Nothing to do, and no error, if it was never registered.
+            update-alternatives --remove default.plymouth "$themes/$t/$t.plymouth" >/dev/null 2>&1 || true
+        done
+    fi
+    for t in ember ember-still; do
+        rm -f "$themes/$t/system-name.png" "$themes/$t/system-name@2x.png"
+    done
+fi
+
+#DEBHELPER#
+
+exit 0

@@ -41,6 +41,20 @@ if [ "${1:-}" = --inside ]; then
     # Feedback sounds play through Tick-Tock's own PipeWire stream (themes#135).
     grep -q '/plugins/ticktock/ticktock_sound_pipewire\.so$' /tmp/installed
     check $? "installed: the PipeWire sound plugin"
+    # The morph from a pie to its control is a shader (themes#154). Built without
+    # Qt Shader Tools it is left out, and the package would only cross-fade.
+    grep -qx '/usr/share/tick-tock/shaders/morphring.frag.qsb' /tmp/installed
+    check $? "installed: the morph's shader"
+    # The boot splash themes, once tick-tock-themes has them: installed, with
+    # the system's name drawn in, and not chosen by installing.
+    if grep -q '^/usr/share/plymouth/themes/ember/' /tmp/installed; then
+        for t in ember ember-still; do
+            [ -s "/usr/share/plymouth/themes/$t/system-name.png" ] && [ -s "/usr/share/plymouth/themes/$t/system-name@2x.png" ]
+            check $? "the $t boot splash shows the system's name"
+        done
+        ! readlink -f /etc/alternatives/default.plymouth 2>/dev/null | grep -q '/themes/ember' && ! grep -qs 'Theme=ember' /etc/plymouth/plymouthd.conf
+        check $? "installing chooses no boot splash"
+    fi
     # Runtime only, and no login-manager config (audit SH-10, SH-15).
     ! grep -Eq '^/usr/include/|/cmake/TickTock|\.a$|first-test|FirstTest|-draft\.json$' /tmp/installed
     check $? "no development files, prototype or draft matrix"

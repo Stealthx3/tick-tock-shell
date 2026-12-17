@@ -1,0 +1,2 @@
+# The boot splash shows the system's name (debian/tick-tock.postinst).
+interest-noawait /usr/lib/os-release
