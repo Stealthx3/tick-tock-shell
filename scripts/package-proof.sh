@@ -64,6 +64,10 @@ if [ "${1:-}" = --inside ]; then
     done
     grep -q '/plugins/kf6/kded/ticktockgtk\.so$' /tmp/installed
     check $? "installed: the GTK theme follower (kded module ticktockgtk)"
+    # Ember's controls for Qt apps: the Qt style TickTockEmber (tick-tock-themes,
+    # docs/qt-style.md), over Breeze's.
+    grep -qE '^/usr/lib/[^/]+/qt6/plugins/styles/ticktockember\.so$' /tmp/installed
+    check $? "installed: the Qt style TickTockEmber"
     # Runtime only, and no login-manager config (audit SH-10, SH-15).
     ! grep -Eq '^/usr/include/|/cmake/TickTock|\.a$|first-test|FirstTest|-draft\.json$' /tmp/installed
     check $? "no development files, prototype or draft matrix"

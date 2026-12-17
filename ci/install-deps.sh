@@ -25,9 +25,10 @@ arch)
     # whether text fits its clock face or pill fail (round 31, 2026-12-16).
     # sassc, python-cairo: tick-tock-themes builds its GTK theme (Ember for
     # GTK apps) as Breeze GTK builds; kdbusaddons, kcoreaddons: its follower,
-    # a kded module. gtk3, gtk4, libadwaita and Xvfb run that theme's tests.
+    # a kded module. gtk3, gtk4, libadwaita and Xvfb run that theme's tests;
+    # breeze, qqc2-desktop-style and kirigami its Qt style's (TickTockEmber).
     base="noto-fonts ttf-dejavu inter-font base-devel git cmake ninja extra-cmake-modules qt6-base qt6-declarative qt6-shadertools qt6-svg krunner kconfig ki18n kcolorscheme kdbusaddons kcoreaddons sassc python-cairo reuse"
-    plasma="gtk3 gtk4 libadwaita xorg-server-xvfb xorg-xauth kwin plasma-workspace plasma-desktop libplasma qt6-multimedia vulkan-headers pipewire wireplumber plasma-activities-stats layer-shell-qt plasma-wayland-protocols kpackage qt6-wayland qt6-tools mesa dbus xorg-xwayland breeze libnotify at-spi2-core python-gobject"
+    plasma="gtk3 gtk4 libadwaita xorg-server-xvfb xorg-xauth qqc2-desktop-style kirigami kwin plasma-workspace plasma-desktop libplasma qt6-multimedia vulkan-headers pipewire wireplumber plasma-activities-stats layer-shell-qt plasma-wayland-protocols kpackage qt6-wayland qt6-tools mesa dbus xorg-xwayland breeze libnotify at-spi2-core python-gobject"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"
     # shellcheck disable=SC2086
     pacman -Syu --noconfirm --needed $pkgs
@@ -35,9 +36,10 @@ arch)
 ubuntu|debian)
     # As for Arch: the GTK theme's build tools, its follower's frameworks, and
     # GTK, libadwaita, Xvfb and the SVG image loader (the theme's check marks)
-    # for its tests.
+    # for its tests; Breeze's Qt style and qqc2-desktop-style for the Qt
+    # style's.
     base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-plugins libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev libkf6crash-dev libkf6dbusaddons-dev libkf6coreaddons-dev sassc python3-cairo locales reuse"
-    plasma="libgtk-3-dev libgtk-4-dev libadwaita-1-dev xvfb xauth librsvg2-common kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev libpipewire-0.3-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0"
+    plasma="libgtk-3-dev libgtk-4-dev libadwaita-1-dev xvfb xauth librsvg2-common kde-style-breeze qml6-module-org-kde-desktop qml6-module-org-kde-kirigami kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev libpipewire-0.3-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"

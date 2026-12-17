@@ -17,8 +17,9 @@ leg="${2:?leg}"
 
 sh ci/install-deps.sh "$distro" plasma
 # shellcheck disable=SC2086
-# TICKTOCK_THEMES_GTK=ON: a missing build tool fails here, as in the package.
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON -DTICKTOCK_THEMES_GTK=ON ${CMAKE_ARGS:-}
+# TICKTOCK_THEMES_GTK=ON, TICKTOCK_THEMES_QT_STYLE=ON: a missing dependency
+# fails here, as in the package.
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON -DTICKTOCK_THEMES_GTK=ON -DTICKTOCK_THEMES_QT_STYLE=ON ${CMAKE_ARGS:-}
 cmake --build build
 
 # Inputs some components' e2e tests look for, from this build: the context-pies

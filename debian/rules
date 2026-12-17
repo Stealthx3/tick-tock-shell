@@ -23,7 +23,7 @@ override_dh_auto_install:
 # The components come from GitHub at the commits in version-pins.txt, so the
 # build needs the network (debhelper turns FetchContent's downloads off).
 override_dh_auto_configure:
-	dh_auto_configure -- -DBUILD_TESTING=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=OFF -DTICKTOCK_THEMES_GTK=ON
+	dh_auto_configure -- -DBUILD_TESTING=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=OFF -DTICKTOCK_THEMES_GTK=ON -DTICKTOCK_THEMES_QT_STYLE=ON
 
 # Tests run on the integration build in CI and in the lab, not while packaging.
 override_dh_auto_test:
