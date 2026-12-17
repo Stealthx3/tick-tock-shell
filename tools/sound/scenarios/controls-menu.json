@@ -1,0 +1,15 @@
+{
+  "format": "org.ticktock.menu",
+  "version": 2,
+  "menu": {
+    "id": "sounds",
+    "label": "Sounds",
+    "description": "tools/sound: the controls scenario",
+    "items": [
+      { "id": "switch", "label": "Switch", "icon": "system-switch-user", "control": { "type": "flip", "binding": "demo-switch" } },
+      { "id": "volume", "label": "Volume", "icon": "audio-volume-high", "control": { "type": "dial", "binding": "output-volume" } },
+      { "id": "delete", "label": "Delete", "icon": "edit-delete", "control": { "type": "pull" }, "action": { "type": "demo.run" } },
+      { "id": "four", "label": "Four", "icon": "document-open", "action": { "type": "demo.run" } }
+    ]
+  }
+}

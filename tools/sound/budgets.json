@@ -1,0 +1,21 @@
+{
+  "direct": {
+    "what": "It follows the hand, a tick for each step.",
+    "sounds": ["ratchet-tick", "glass-tick-fine", "glass-tick", "muted-pluck", "glass-click"],
+    "limits": { "program": 12, "graph_over_quantum": 2, "gui": 0.5 }
+  },
+  "answer": {
+    "what": "It answers a press, with the frame that shows it.",
+    "sounds": ["glass-breath", "glass-breath-falling", "soft-chime", "glass-tick-low", "glass-tick-high", "glass-tap-rising", "glass-tap-falling", "paper-rustle"],
+    "limits": { "program": 60, "after_frame": 40, "before_frame": 80, "graph_over_quantum": 2, "gui": 0.5 }
+  },
+  "event": {
+    "what": "Something happened by itself: an arrival, a move.",
+    "sounds": ["glass-chime-two-note", "glass-fold", "glass-dodge", "glass-wake", "two-plucks"],
+    "limits": { "graph_over_quantum": 2, "gui": 0.5 }
+  },
+  "rest": {
+    "what": "Nobody does anything: no stream runs, and the sound threads sleep.",
+    "limits": { "sound_wakeups_per_second": 1, "running": 0 }
+  }
+}

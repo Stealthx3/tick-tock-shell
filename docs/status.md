@@ -74,6 +74,12 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 
   The last column holds tick-tock-themes#156, tick-tock-controls#96 and #97 and tick-tock-home-search#111. Still over the budgets (PLACEHOLDERS): the first frame of the pie, of a submenu and of the search. The pie's zoom is smooth in every notch; its 105 ms come 340 ms after the last one, when the pie stands still and is laid out once at its final size.
 
+## Sound (from 2026-12-16)
+
+- **The harness** (`tools/sound`): real programs, real input, recorded from null sinks in a PipeWire of its own, so nothing is heard. For every sound: whether it was heard, when, how loud and whole; and what the program costs at rest. It takes every sound it knows out of the recording, so what is left is a fault. Hard cases as options: a call, a screen share, other cycle lengths, a changing output, a restarted sound server, a busy processor.
+- **Budgets** (`tools/sound/budgets.json`) are PLACEHOLDERS.
+- **Not measured:** a real sound card's own delay, and how long it takes to wake after a silence.
+
 ## Qt Shader Tools (2026-12-16)
 
 `ci/install-deps.sh` installs `qt6-shadertools` (Arch) and `qt6-shadertools-dev` (Ubuntu, Debian): tick-tock-themes compiles the morph's shaders with it, at build time only. Without it the build warns and the morph is a cross-fade. Not added for KDE neon, whose package name was not checked.
