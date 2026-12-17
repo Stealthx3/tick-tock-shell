@@ -7,7 +7,7 @@
 # back, after a long silence, a choice, and the program at rest.
 app="$TT_BIN/tick-tock-home"
 export TICKTOCK_HOME_DRY_RUN=1
-python3 -I "$TT_HERE/apps.py" "$XDG_DATA_HOME" 200
+python3 -I "$TT_HERE/../smoothness/apps.py" "$XDG_DATA_HOME" 200
 kbuildsycoca6 >/dev/null 2>&1
 ready() { grep -q "warmed up in\|no warm-up" "$log" 2>/dev/null; }
 home() { dbus-send --session --print-reply=literal --dest=org.ticktock.Home /Home "$@" 2>/dev/null | sed 's/^ *variant *//; s/^ *//; s/ *$//'; }

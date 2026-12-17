@@ -47,7 +47,7 @@ Window {
         return false;
     }
     /// What a motion changes: one that leaves all of it as it was did nothing.
-    readonly property string state: [pie.open ? "open" : "closed", controls.activeType, pie.levels.length, pie.aimedIndex, pie.zoom.toFixed(2), pie.ringTurn.toFixed(1),
+    readonly property string state: [pie.open ? "open" : "closed", controls.activeType, pie.levels.length, pie.aimedIndex, pie.zoom.toFixed(2), pie.controlZoom.toFixed(2), pie.ringTurn.toFixed(1),
         controls.reel ? controls.reel.position.toFixed(2) : "", controls.dial ? controls.dial.fraction.toFixed(2) : ""].join(" ")
 
     PieController {
