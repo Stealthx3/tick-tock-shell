@@ -8,6 +8,9 @@
 // monotonic clock:
 //   load <at> <took> <sound> <file>
 //   play <at> <took> <sound> <volume> <1 if taken>
+//   loop <at> <took> <sound> <loop, -1 if refused>
+//   loopvolume <at> <took> <loop> <volume>
+//   loopstop <at> <loop>
 //   input <at> <when KWin had it, ms> <kind>
 //   frame <at>          a window's new frame is on its way to the screen
 
@@ -28,6 +31,7 @@
 #include <unistd.h>
 
 using ticktock::themes::SoundBackend;
+using ticktock::themes::SoundLoops;
 
 namespace
 {
@@ -56,17 +60,19 @@ __attribute__((format(printf, 1, 2))) void line(const char *format, ...)
 }
 } // namespace
 
-class SoundProbe : public QObject, public SoundBackend
+// Loops too (the Table's ambiance), when the real backend has them.
+class SoundProbe : public QObject, public SoundBackend, public SoundLoops
 {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID TickTockSoundBackend_iid)
-    Q_INTERFACES(ticktock::themes::SoundBackend)
+    Q_INTERFACES(ticktock::themes::SoundBackend ticktock::themes::SoundLoops)
 
 public:
     SoundProbe()
     {
         QPluginLoader loader(qEnvironmentVariable("TTSOUND_REAL"));
         m_real = qobject_cast<SoundBackend *>(loader.instance());
+        m_loops = qobject_cast<SoundLoops *>(loader.instance());
         if (!m_real)
             line("error no real backend: %s\n", qPrintable(loader.errorString()));
         if (qApp)
@@ -95,6 +101,26 @@ public:
         return taken;
     }
     void stopAll() override { m_real->stopAll(); }
+    int startLoop(int sound) override
+    {
+        const long long at = nowUs();
+        const int loop = m_loops ? m_loops->startLoop(sound) : -1;
+        line("loop %lld %lld %d %d\n", at, nowUs() - at, sound, loop);
+        return loop;
+    }
+    bool setLoopVolume(int loop, float volume) override
+    {
+        const long long at = nowUs();
+        const bool taken = m_loops && m_loops->setLoopVolume(loop, volume);
+        line("loopvolume %lld %lld %d %.6f\n", at, nowUs() - at, loop, double(volume));
+        return taken;
+    }
+    void stopLoop(int loop) override
+    {
+        line("loopstop %lld %d\n", nowUs(), loop);
+        if (m_loops)
+            m_loops->stopLoop(loop);
+    }
 
     bool eventFilter(QObject *object, QEvent *event) override
     {
@@ -122,6 +148,7 @@ public:
 
 private:
     SoundBackend *m_real = nullptr;
+    SoundLoops *m_loops = nullptr;
     QSet<QObject *> m_windows;
 };
 
