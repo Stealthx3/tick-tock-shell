@@ -55,7 +55,7 @@ Then, for each run: underruns, faults, how often the stream was turned on, and w
 
 ## The scenarios
 
-`home`: the home pie and the A to Z reel (parts: `sweep`, `reel`, `silence`, `choose`, `rest`). `ticks`: a thousand ticks, 45 to 125 ms apart. `controls`: a flip, a dial, the destructive pull. `search`. `notifications`. `timepiece`. `fullscreen`: a pie over a fullscreen program. `hold`: beside a player, and with the output suspended and unplugged just after a sound. `ambiance`: the Table's, with `ambiance.py` for its level, its seam and what it costs.
+`home`: the home pie and the A to Z reel (parts: `sweep`, `reel`, `silence`, `choose`, `rest`). `ticks`: a thousand ticks, 45 to 125 ms apart. `controls`: a flip, a dial, the destructive pull. `search`. `notifications`. `timepiece`. `fullscreen`: a pie over a fullscreen program. `hold`: beside a player, and with the output suspended and unplugged just after a sound. `ambiance`: the Table's, with `ambiance.py` for its level, its seam, what it costs over 30 s and which way it played (the shell's sound stream or Qt's media player).
 
 Another one: `scenarios/<name>.sh` with `app`, `ready` and `play`; `mark <step>` before each input and `unmark` after it; `want <step> <sound>=<n>` for what has to be heard there, and `expect` to make sure the program did what the step says.
 
