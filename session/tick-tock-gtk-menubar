@@ -1,0 +1,122 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# tick-tock-gtk-menubar in-window|restore: GTK apps keep their menu bars in
+# their windows in the Tick-Tock session (the maintainer's decision of
+# 2026-12-17), and a plain Plasma login gets back what it had.
+#
+# Why: the session runs Plasma's global-menu registrar
+# (com.canonical.AppMenu.Registrar: kded's appmenu module, started because
+# tick-tock-context-pies owns org.kde.kappmenuview), which the menu-bar pie
+# needs for apps that export their menu bars. Plasma's GTK menu proxy
+# (gmenudbusmenuproxy, plasma-workspace) sees the registrar and writes
+# gtk-modules+=appmenu-gtk-module and gtk-shell-shows-menubar=1 into
+# ~/.config/gtk-3.0/settings.ini (and the module into ~/.gtkrc-2.0). KDE's
+# GTK settings daemon (kde-gtk-config) hands gtk-modules to GTK 3 apps on
+# Wayland (org.gtk.Settings); appmenu-gtk-module then sees the registrar,
+# takes the menu bar out of the window and exports it where only a global menu
+# could show it: on Wayland through gtk-shell, which KWin does not read. So
+# the menu bar is gone. GTK 4 has no modules and no global menu on KWin, so it
+# is not affected.
+#
+# tick-tock-session keeps the proxy from running in this session (a runtime
+# drop-in for plasma-gmenudbusmenuproxy.service) and calls:
+#   in-window   at login, before Plasma starts: takes appmenu-gtk-module out of
+#               gtk-modules and removes gtk-shell-shows-menubar, as the proxy
+#               itself does when no global menu runs. What it took is kept in
+#               ticktockrc [Saved] (once: a session that ended without its
+#               cleanup keeps the first record).
+#   restore     at the end of the session, and from --restore-plasma: puts back
+#               what in-window took, keeping whatever else changed meanwhile
+#               (kde-gtk-config adds modules of its own), so a Plasma login
+#               with its global-menu applet finds its setup as it left it.
+set -u
+
+module=appmenu-gtk-module
+gtk3="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini"
+# The same GTK 2 file as Plasma's proxy and kde-gtk-config.
+gtk2="${GTK2_RC_FILES:-}"
+gtk2="${gtk2%%:*}"
+[ -n "$gtk2" ] || gtk2="$HOME/.gtkrc-2.0"
+
+log() {
+    echo "tick-tock-gtk-menubar: $*" >&2
+    command -v logger >/dev/null 2>&1 && logger -t tick-tock-session -- "$*" 2>/dev/null
+    return 0
+}
+saved() { kreadconfig6 --file ticktockrc --group Saved --key "$1" 2>/dev/null; }
+save() { kwriteconfig6 --file ticktockrc --group Saved --key "$1" "$2"; }
+forget() { kwriteconfig6 --file ticktockrc --group Saved --key "$1" --delete; }
+ini() { kreadconfig6 --file "$gtk3" --group Settings --key "$1" 2>/dev/null; }
+
+# A colon-separated module list without the module, and whether it had it.
+without() { echo "$1" | tr ':' '\n' | grep -vx "$module" | grep -v '^$' | tr '\n' ':' | sed 's/:$//'; }
+has() { echo "$1" | tr ':' '\n' | grep -qx "$module"; }
+
+# GTK 2: the gtk-modules line, as Plasma's proxy writes it (no quotes).
+gtk2_modules() { sed -n 's/^[[:space:]]*gtk-modules[[:space:]]*=[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}[[:space:]]*$/\1/p' "$gtk2" 2>/dev/null | tail -n 1; }
+gtk2_write() { # the new module list ("" removes the line)
+    tmp="$gtk2.tick-tock.$$"
+    grep -v '^[[:space:]]*gtk-modules[[:space:]]*=' "$gtk2" >"$tmp" 2>/dev/null
+    [ -n "$1" ] && printf 'gtk-modules=%s\n' "$1" >>"$tmp"
+    cat "$tmp" >"$gtk2" && rm -f "$tmp"
+}
+
+case "${1:-}" in
+in-window)
+    modules=$(ini gtk-modules)
+    shows=$(ini gtk-shell-shows-menubar)
+    took=""
+    if has "$modules"; then
+        [ -n "$(saved GtkAppMenuModule3)" ] || save GtkAppMenuModule3 true
+        rest=$(without "$modules")
+        if [ -n "$rest" ]; then
+            kwriteconfig6 --file "$gtk3" --group Settings --key gtk-modules "$rest"
+        else
+            kwriteconfig6 --file "$gtk3" --group Settings --key gtk-modules --delete
+        fi
+        took="$took gtk-3.0 $module,"
+    fi
+    if [ -n "$shows" ]; then
+        [ -n "$(saved GtkShellShowsMenubar3)" ] || save GtkShellShowsMenubar3 "$shows"
+        kwriteconfig6 --file "$gtk3" --group Settings --key gtk-shell-shows-menubar --delete
+        took="$took gtk-3.0 gtk-shell-shows-menubar,"
+    fi
+    modules2=$(gtk2_modules)
+    if [ -f "$gtk2" ] && has "$modules2"; then
+        [ -n "$(saved GtkAppMenuModule2)" ] || save GtkAppMenuModule2 true
+        gtk2_write "$(without "$modules2")"
+        took="$took gtk-2.0 $module,"
+    fi
+    [ -n "$took" ] && log "GTK menu bars stay in their windows: took out${took%,} (put back when the session ends)"
+    exit 0
+    ;;
+restore)
+    if [ "$(saved GtkAppMenuModule3)" = true ]; then
+        modules=$(ini gtk-modules)
+        if ! has "$modules"; then
+            mkdir -p "$(dirname "$gtk3")"
+            kwriteconfig6 --file "$gtk3" --group Settings --key gtk-modules "${modules:+$modules:}$module"
+        fi
+        forget GtkAppMenuModule3
+    fi
+    shows=$(saved GtkShellShowsMenubar3)
+    if [ -n "$shows" ]; then
+        [ -n "$(ini gtk-shell-shows-menubar)" ] || kwriteconfig6 --file "$gtk3" --group Settings --key gtk-shell-shows-menubar "$shows"
+        forget GtkShellShowsMenubar3
+    fi
+    if [ "$(saved GtkAppMenuModule2)" = true ]; then
+        modules2=$(gtk2_modules)
+        if [ -f "$gtk2" ] && ! has "$modules2"; then
+            gtk2_write "${modules2:+$modules2:}$module"
+        fi
+        forget GtkAppMenuModule2
+    fi
+    exit 0
+    ;;
+*)
+    echo "usage: tick-tock-gtk-menubar in-window|restore" >&2
+    exit 2
+    ;;
+esac
