@@ -27,6 +27,9 @@ for v in heard[start:start + 12 * r]:
     run = run + 1 if abs(v) < 1e-5 else 0
     silent = max(silent, run)
 print(f"longest silence {silent / r * 1000:.1f} ms")
+asked = open(os.path.join(out, "asked-1.txt")).read().split("\n") if os.path.exists(os.path.join(out, "asked-1.txt")) else []
+loops = [l for l in asked if l.startswith("loop ") and not l.endswith(" -1")]
+print("played through " + ("the shell's sound stream (a loop in the sound backend)" if loops else "Qt's media player"))
 rest = json.load(open(os.path.join(out, "rest-1.json")))
 t, s = rest["threads"], rest["seconds"]
 print(f"all day: {sum(x['ms'] for x in t) / s:.2f} ms of processor and {sum(x['wakeups'] for x in t) / s:.0f} wakeups a second, " + ", ".join(
