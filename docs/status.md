@@ -59,6 +59,21 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
   - `tests/rebuildwatch.h` does the counting with public Qt alone; any component's test may take it.
   - Its limits are today's values with some room, to be lowered as the components improve. Not steady yet, with what is built again: the reel's zoom (about 11 at each notch: the tick ring's three shapes, and in the reel its hub's text, the band's edges and Back's orbit); the dial's zoom (up to 12, all of the dial); the reel's spin (about 6 in half or more of its frames: names cut to the room they have at every angle).
 
+- **`tools/smoothness`** measures the real programs: real input through KWin, 120 Hz, the Dell's GPU, and for each animation the wait for its first frame, the longest gap, the dropped frames and what each thread did (`tools/smoothness/README.md`). Run it on the Dell, through `dell-slot`. It gives no numbers when a scenario did not do what it says.
+- **First numbers**, the home pie with about 200 apps at 3440x1440 and 1.25, medians of three runs (ms):
+
+| | main, early 16 December | with tick-tock-themes#155 | with the morph too |
+|---|---|---|---|
+| All apps: first frame after the click | 1153 | 641 | 29 |
+| Reel zoom in: longest gap | 456 | 11 | 11 |
+| Reel spin: frames dropped | 28 | 28 | 0 |
+| Back from the reel: longest gap | 45 | 11 | 11 |
+| Aiming round the pie: longest gap | 93 | 92 | 14 |
+| Pie zoom in: longest gap | 203 | 191 | 105 |
+| Submenu: first frame | 111 | 101 | 57 |
+
+  The last column holds tick-tock-themes#156, tick-tock-controls#96 and #97 and tick-tock-home-search#111. Still over the budgets (PLACEHOLDERS): the first frame of the pie, of a submenu and of the search. The pie's zoom is smooth in every notch; its 105 ms come 340 ms after the last one, when the pie stands still and is laid out once at its final size.
+
 ## Qt Shader Tools (2026-12-16)
 
 `ci/install-deps.sh` installs `qt6-shadertools` (Arch) and `qt6-shadertools-dev` (Ubuntu, Debian): tick-tock-themes compiles the morph's shaders with it, at build time only. Without it the build warns and the morph is a cross-fade. Not added for KDE neon, whose package name was not checked.
