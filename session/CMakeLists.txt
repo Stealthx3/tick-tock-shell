@@ -4,6 +4,8 @@
 set(TICKTOCK_XDG_DIR "${KDE_INSTALL_FULL_DATADIR}/tick-tock/xdg")
 set(TICKTOCK_SUPPORTED_PLASMA_FILE "${KDE_INSTALL_FULL_DATADIR}/tick-tock/supported-plasma.conf")
 set(TICKTOCK_PLASMASHELL_DROPIN "${KDE_INSTALL_FULL_DATADIR}/tick-tock/systemd/plasma-plasmashell.conf")
+set(TICKTOCK_GMENU_DROPIN "${KDE_INSTALL_FULL_DATADIR}/tick-tock/systemd/plasma-gmenudbusmenuproxy.conf")
+set(TICKTOCK_GTK_MENUBAR "${KDE_INSTALL_FULL_BINDIR}/tick-tock-gtk-menubar")
 
 # Plasma's own session runs startplasma-wayland through this helper, which starts
 # a D-Bus session only when the login manager has not; do the same when found.
@@ -49,7 +51,9 @@ configure_file(tick-tock.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.deskt
 install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${KDE_INSTALL_BINDIR}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
 install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
-install(FILES systemd/plasma-plasmashell.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
+install(FILES systemd/plasma-plasmashell.conf systemd/plasma-gmenudbusmenuproxy.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
+# GTK menu bars in their windows (the maintainer's decision of 2026-12-17).
+install(PROGRAMS tick-tock-gtk-menubar DESTINATION "${KDE_INSTALL_BINDIR}")
 install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg" PATTERN autostart EXCLUDE)
 # Plasma 6 starts autostart entries through systemd's xdg-autostart generator,
 # which reads only the system autostart folder (/etc/xdg/autostart) and the

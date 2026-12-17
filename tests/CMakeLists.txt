@@ -98,6 +98,14 @@ if(TICKTOCK_BUILD_HOST)
                     "${CMAKE_SOURCE_DIR}/session/systemd/plasma-plasmashell.conf")
         set_tests_properties(tick-tock-shell.e2e.crash-recovery PROPERTIES
             LABELS e2e TIMEOUT 240 SKIP_RETURN_CODE 77)
+        # GTK menu bars stay in their windows (the maintainer's decision of
+        # 2026-12-17): real kded appmenu, kde-gtk-config and appmenu-gtk-module.
+        add_test(NAME tick-tock-shell.e2e.gtk-menubar
+            COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/e2e/test-nested-gtk-menubar.sh"
+                    "${CMAKE_SOURCE_DIR}/session/tick-tock-gtk-menubar"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/e2e/gtk-menubar-app.py")
+        set_tests_properties(tick-tock-shell.e2e.gtk-menubar PROPERTIES
+            LABELS e2e TIMEOUT 240 SKIP_RETURN_CODE 77)
     else()
         message(STATUS "kwin_wayland not found: the nested-session test is skipped")
     endif()
