@@ -52,7 +52,7 @@ jobs:
       - name: Install toolchain, Qt and ECM only
         run: sh ci/install-deps.sh arch plasma-free
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=OFF -DCMAKE_INSTALL_PREFIX=/opt/ticktock
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=OFF -DTICKTOCK_THEMES_GTK=ON -DCMAKE_INSTALL_PREFIX=/opt/ticktock
       - name: Build
         run: cmake --build build
       - name: Test
