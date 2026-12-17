@@ -1,3 +1,22 @@
+tick-tock (0.1.0~20261217) resolute; urgency=medium
+
+  * Release build from pins round 32: tray icons fade out and the others slide
+    together, the clock's ring and hint fade, the notification list makes
+    room and closes its gaps with a slide, dismissed rows fade, the window
+    overview flies open and closed, the Plasma splash fades in, pies open
+    without KWin's window effect, a context pie turns into the home pie in
+    place, dimmed slices say why, the first search after login is as fast
+    as the rest and keeps every key, moving water in transfer beads, links
+    readable on the pills, menu entries with their app's icon, ring icons
+    from Ember's artbook, a file pie around the drop target, the classic list
+    drawn as designed, volume for browsers in the music control, nested pies
+    that pull at high zoom, sounds as decided (quieter fast reels, the clock's
+    move sounds, one volume tick, a chime for search results, silence over
+    fullscreen apps except calls), the Table's ambiance on the shell's own
+    sound stream, and sounds that come back after the sound server restarts.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Thu, 17 Dec 2026 20:00:00 +0000
+
 tick-tock (0.1.0~20261216) resolute; urgency=medium
 
   * Release build from pins round 31: the A-Z reel opens and zooms without a
