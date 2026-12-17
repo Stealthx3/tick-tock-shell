@@ -35,9 +35,9 @@ play() {
         want dial-open glass-tick-high=1
         mark dial-open; fake move $(at 90 "$half") sleep 60 click left sleep 900; unmark
         expect "the dial opens" "$(grep -c "TT control dial" "$log")" 1
-        want dial-step ratchet-tick=6
+        want dial-step glass-tick-fine=6
         mark dial-step; fake move $(at 90 "$half") sleep 100 wheel 15 sleep 250 wheel 15 sleep 250 wheel 15 sleep 250 wheel -15 sleep 250 wheel -15 sleep 250 wheel -15 sleep 500; unmark
-        want dial-fast ratchet-tick=5-60
+        want dial-fast glass-tick-fine=5-60
         mark dial-fast; fake move $(at 90 "$half") sleep 100 $(awk 'BEGIN { for (i = 0; i < 40; ++i) printf " wheel %d sleep 12", i < 20 ? -15 : 15 }') sleep 500; unmark
         want dial-back glass-tick-low=1
         mark dial-back; fake key 1 sleep 900; unmark

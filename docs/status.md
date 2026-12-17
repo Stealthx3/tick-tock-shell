@@ -79,6 +79,7 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 - **The harness** (`tools/sound`): real programs, real input, recorded from null sinks in a PipeWire of its own, so nothing is heard. For every sound: whether it was heard, when, how loud and whole; and what the program costs at rest. It takes every sound it knows out of the recording, so what is left is a fault. Hard cases as options: a call, a screen share, other cycle lengths, a changing output, a restarted sound server, a busy processor.
 - **Budgets** (`tools/sound/budgets.json`) are PLACEHOLDERS.
 - **Not measured:** a real sound card's own delay, and how long it takes to wake after a silence.
+- **The decisions of 2026-12-17** (round 32) are what the scenarios expect: the volume dial ticks with the fine glass tick, choosing a search result chimes, the Timepiece sounds as it folds for a maximized window and comes back (moved by the person it is silent), and the fullscreen scenario runs the Timepiece, which tells every program's sound gate. Measured on the new components: the A to Z reel at full speed -26.1 LUFS (was -22.9), under the select chime (-23.6).
 
 ## Qt Shader Tools (2026-12-16)
 
