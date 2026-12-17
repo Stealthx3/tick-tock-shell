@@ -78,6 +78,7 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 
 - **The harness** (`tools/sound`): real programs, real input, recorded from null sinks in a PipeWire of its own, so nothing is heard. For every sound: whether it was heard, when, how loud and whole; and what the program costs at rest. It takes every sound it knows out of the recording, so what is left is a fault. Hard cases as options: a call, a screen share, other cycle lengths, a changing output, a restarted sound server, a busy processor.
 - **Budgets** (`tools/sound/budgets.json`) are PLACEHOLDERS.
+- **Loops** (branch `sound-harness-loops`): the probe forwards tick-tock-themes' `SoundLoops` too (`loop`, `loopvolume`, `loopstop` lines), so the Table's ambiance takes the shell's own sound stream under the harness as it does in a session. The `ambiance` scenario measures 30 s and says which way the ambiance played. Needs tick-tock-themes' `sound-loops` PR merged first: the probe is built against its `soundbackend.h`. On the Dell: Qt's media player 184 to 190 wakeups and 17.4 to 17.8 ms a second, the stream 47 and 3.7 to 3.8 (tick-tock-table's `docs/status/2026-12-16-ambiance-stream.md`).
 - **Not measured:** a real sound card's own delay, and how long it takes to wake after a silence.
 
 ## Qt Shader Tools (2026-12-16)
