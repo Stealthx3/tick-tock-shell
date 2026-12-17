@@ -422,10 +422,13 @@ dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.
 # 2026-12-17). This session runs Plasma's global-menu registrar for the
 # menu-bar pie, and Plasma's GTK menu proxy, seeing it, would make GTK 3 apps
 # move their menu bars out of their windows (tick-tock-gtk-menubar says how).
-# So the proxy does not run in this login (a runtime drop-in, which also checks
-# TICKTOCK_SESSION), and the module it adds is taken out of GTK's settings
-# until the session ends.
+# So the proxy does not run in this login (a runtime drop-in that holds it back
+# only while this script runs, by its pid), and the module it adds is taken
+# out of GTK's settings until the session ends.
 gmenu_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-gmenudbusmenuproxy.service.d}"
+# The drop-in holds the proxy back only while this script runs (its pid).
+pid_file="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/tick-tock/session.pid}"
+[ -n "$pid_file" ] && mkdir -p "${pid_file%/*}" && echo $$ >"$pid_file"
 sh "$GTK_MENUBAR" in-window || log "warning: could not keep GTK menu bars in their windows"
 
 # 7. At the end of the session, also when the login manager stops it with a
@@ -438,7 +441,7 @@ sh "$GTK_MENUBAR" in-window || log "warning: could not keep GTK menu bars in the
 cleanup() {
     trap - EXIT
     if [ -n "$dropin_dir" ]; then
-        rm -f "$dropin_dir/50-tick-tock.conf" "$gmenu_dir/50-tick-tock.conf"
+        rm -f "$dropin_dir/50-tick-tock.conf" "$gmenu_dir/50-tick-tock.conf" "$pid_file"
         systemctl --user daemon-reload 2>/dev/null
     fi
     sh "$GTK_MENUBAR" restore
@@ -449,6 +452,12 @@ cleanup() {
     fi
     # shellcheck disable=SC2086
     systemctl --user unset-environment $vars 2>/dev/null
+    # D-Bus's own activation environment (services D-Bus starts without
+    # systemd) got TICKTOCK_SESSION from startplasma too; it cannot unset a
+    # variable, so it gets an empty one, which tick-tock-autostart treats as
+    # not Tick-Tock.
+    command -v dbus-update-activation-environment >/dev/null 2>&1 \
+        && dbus-update-activation-environment TICKTOCK_SESSION= >/dev/null 2>&1
 }
 trap cleanup EXIT
 trap 'exit 129' HUP

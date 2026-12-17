@@ -54,6 +54,11 @@ install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-toc
 install(FILES systemd/plasma-plasmashell.conf systemd/plasma-gmenudbusmenuproxy.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
 # GTK menu bars in their windows (the maintainer's decision of 2026-12-17).
 install(PROGRAMS tick-tock-gtk-menubar DESTINATION "${KDE_INSTALL_BINDIR}")
+# Every Plasma login sources plasma-workspace/env/*.sh: in one that is not
+# Tick-Tock's, it takes out what a crashed Tick-Tock session left in the user
+# manager's environment.
+configure_file(plasma-env/tick-tock-leftovers.sh.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-leftovers.sh" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-leftovers.sh" DESTINATION "${KDE_INSTALL_CONFDIR}/plasma-workspace/env")
 install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg" PATTERN autostart EXCLUDE)
 # Plasma 6 starts autostart entries through systemd's xdg-autostart generator,
 # which reads only the system autostart folder (/etc/xdg/autostart) and the
