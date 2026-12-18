@@ -34,6 +34,10 @@ One more shared setting changes only while a Tick-Tock session runs: if a Plasma
 
 Tick-Tock's own defaults (KWin settings, the touchpad's click method, shortcuts of its KWin scripts) live in `/usr/share/tick-tock/xdg` and `~/.config/tick-tock`, which only the Tick-Tock session reads.
 
+## GTK apps
+
+The package installs Ember's GTK theme (`/usr/share/themes/TickTockEmber`) and a kded module, `ticktockgtk`, in both sessions. Installing selects nothing. While the colour scheme is TickTockEmber (the Ember global theme, or Look and Sound's "Ember also sets dark colors for apps"), the module asks kde-gtk-config (`kde-config-gtk-style`, recommended) for the GTK theme TickTockEmber and adds Ember's colours and controls for libadwaita apps to `~/.config/gtk-4.0/gtk.css`. Choosing another colour scheme brings back the GTK theme you had and removes that line. A GTK theme you pick yourself in System Settings stays. Details: tick-tock-themes' `docs/gtk-theme.md`.
+
 ## Uninstall
 
 ```sh
@@ -49,7 +53,7 @@ Before the purge, put back the settings your first Tick-Tock login changed in fi
 tick-tock-session --restore-plasma
 ```
 
-Then log out and in again. A setting you changed yourself after Tick-Tock set it is left as you set it. With no theme saved from before (Ember came with your first login on this account), it applies Breeze.
+Then log out and in again. A setting you changed yourself after Tick-Tock set it is left as you set it. Leaving Ember's colours this way also brings back the GTK theme you had, while the package is still installed: purge it only afterwards, or GTK apps keep asking for a theme that is gone and fall back to GTK's own. With no theme saved from before (Ember came with your first login on this account), it applies Breeze.
 
 ## When apt holds back Qt or KWin
 

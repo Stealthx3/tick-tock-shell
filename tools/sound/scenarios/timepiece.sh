@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 # The Timepiece (tick-tock-timepiece): the wheel over its volume icon, a pie
-# from it, its move to another place, folding into its bead behind a
-# fullscreen program and coming back, and at rest.
+# from it, its move to another place by the person (silent), folding into
+# its bead for a maximized window and coming back, and at rest.
 app="$TT_BIN/tick-tock-timepiece"
 tp() { dbus-send --session --print-reply=literal --dest=org.ticktock.Timepiece /Timepiece "org.ticktock.Timepiece.$@" 2>/dev/null | sed 's/^ *variant *//; s/^ *//; s/ *$//'; }
 ready() { [ -n "$(tp IconRect string:volume)" ]; }
@@ -26,9 +26,16 @@ play() {
     want fan-close glass-breath-falling=1
     mark fan-close; fake key 1 sleep 900; unmark
     fake key 1 sleep 400
+    # Moved by the person (Move to): no sound.
     want move
     mark move; tp SetDefaultPlacement string:left-top >/dev/null; sleep 2; unmark
     want move-back
     mark move-back; tp SetDefaultPlacement string:bottom-center >/dev/null; sleep 2; unmark
+    # Out of the way by itself, and back (maintainer, 2026-12-17): a
+    # maximized window folds it into its bead.
+    want aside glass-dodge=1
+    mark aside; "$TT_BIN/notifications-test-window" Cover >"$TT_OUT/window.log" 2>&1 & cover=$!; sleep 2; unmark
+    want back glass-wake=1
+    mark back; kill "$cover"; wait "$cover" 2>/dev/null; sleep 2; unmark
     if wanted rest; then sleep 1; rest 10; fi
 }

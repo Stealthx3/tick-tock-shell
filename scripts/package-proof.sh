@@ -55,6 +55,19 @@ if [ "${1:-}" = --inside ]; then
         ! readlink -f /etc/alternatives/default.plymouth 2>/dev/null | grep -q '/themes/ember' && ! grep -qs 'Theme=ember' /etc/plymouth/plymouthd.conf
         check $? "installing chooses no boot splash"
     fi
+    # Ember for GTK apps (tick-tock-themes, docs/gtk-theme.md): the GTK theme
+    # for GTK 3 and 4 and libadwaita's file, and the kded module that selects
+    # them while TickTockEmber is the color scheme.
+    for f in gtk-3.0/gtk.css gtk-3.0/gtk-dark.css gtk-4.0/gtk.css gtk-4.0/gtk-dark.css libadwaita/ember.css; do
+        grep -qx "/usr/share/themes/TickTockEmber/$f" /tmp/installed
+        check $? "installed: the GTK theme's $f"
+    done
+    grep -q '/plugins/kf6/kded/ticktockgtk\.so$' /tmp/installed
+    check $? "installed: the GTK theme follower (kded module ticktockgtk)"
+    # Ember's controls for Qt apps: the Qt style TickTockEmber (tick-tock-themes,
+    # docs/qt-style.md), over Breeze's.
+    grep -qE '^/usr/lib/[^/]+/qt6/plugins/styles/ticktockember\.so$' /tmp/installed
+    check $? "installed: the Qt style TickTockEmber"
     # Runtime only, and no login-manager config (audit SH-10, SH-15).
     ! grep -Eq '^/usr/include/|/cmake/TickTock|\.a$|first-test|FirstTest|-draft\.json$' /tmp/installed
     check $? "no development files, prototype or draft matrix"

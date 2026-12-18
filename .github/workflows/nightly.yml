@@ -41,7 +41,7 @@ jobs:
           set -eu
           sh ci/install-deps.sh neon plasma
           dpkg-query -W -f '${Package} ${Version}\n' plasma-workspace kwin-wayland libplasma-dev qt6-base-dev
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DTICKTOCK_BUILD_HOST=ON -DTICKTOCK_THEMES_GTK=ON -DTICKTOCK_THEMES_QT_STYLE=ON
           cmake --build build
           ctest --test-dir build --output-on-failure
           SCRIPT
