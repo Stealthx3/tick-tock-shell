@@ -80,6 +80,7 @@ Exit check, *REUSE lint passes in every project*: passed. The REUSE job is green
 - **Budgets** (`tools/sound/budgets.json`) are PLACEHOLDERS.
 - **Loops** (branch `sound-harness-loops`): the probe forwards tick-tock-themes' `SoundLoops` too (`loop`, `loopvolume`, `loopstop` lines), so the Table's ambiance takes the shell's own sound stream under the harness as it does in a session. The `ambiance` scenario measures 30 s and says which way the ambiance played. Needs tick-tock-themes' `sound-loops` PR merged first: the probe is built against its `soundbackend.h`. On the Dell: Qt's media player 184 to 190 wakeups and 17.4 to 17.8 ms a second, the stream 47 and 3.7 to 3.8 (tick-tock-table's `docs/status/2026-12-16-ambiance-stream.md`).
 - **Not measured:** a real sound card's own delay, and how long it takes to wake after a silence.
+- **The decisions of 2026-12-17** (round 32) are what the scenarios expect: the volume dial ticks with the fine glass tick, choosing a search result chimes, the Timepiece sounds as it folds for a maximized window and comes back (moved by the person it is silent), and the fullscreen scenario runs the Timepiece, which tells every program's sound gate. Measured on the new components: the A to Z reel at full speed -26.1 LUFS (was -22.9), under the select chime (-23.6).
 
 ## Qt Shader Tools (2026-12-16)
 
