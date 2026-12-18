@@ -144,7 +144,7 @@ The effect list, the six speed steps and their names are a first guess and open 
 | Screens | Mirror, Extend, Arrange, Only this | Extend | Rule 5.9 |
 | Overview grouping | Custom (by hand, groups can be renamed), By app, Tile sets | Not stated | Overview plates, pp. 101 to 104 |
 
-The Timepiece's out-of-the-way behavior (dodge, then bead, then sliver, and behind any fullscreen app) is settled design, not a setting (rules 4.17 to 4.21). The bead's edge is moved by dragging. A click on the bead opens The Timepiece's default layout where the bead sits; with no further action and still no free placement, it folds back into the bead after a set delay. Whenever the default spot is free, The Timepiece returns there on its own. On phones and tablets its own indicators replace the system time and status bar, and while an app is open it becomes a faded bead that a first tap wakes and expands. None of this is a setting.
+The Timepiece's out-of-the-way behavior (dodge, then bead, then sliver, and behind any fullscreen app) is settled design, not a setting (rules 4.17 to 4.21). The bead's edge is moved by dragging. A click on the bead opens The Timepiece where the bead sits, in the layout of the zone it sits in (aligned near either end of an edge, centered near the middle), with the clock on the bead's spot and quarter fans only in a real corner; with no further action and still no free placement, it folds back into the bead after a set delay. Whenever the default spot is free, The Timepiece returns there on its own. On phones and tablets its own indicators replace the system time and status bar, and while an app is open it becomes a faded bead that a first tap wakes and expands. None of this is a setting.
 
 **Proposed:**
 
