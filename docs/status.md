@@ -161,3 +161,14 @@ The workstation runs Plasma 6.6.7, inside the supported range. Running Tick-Tock
 ## Interface needs
 
 - None recorded yet. The shared interfaces (menu model, matrix data, theme format) start in M1 and later; changes to them come here for review.
+
+## Ember for GTK and Qt apps: packaging (2026-12-17, branch `gtk-ember-packaging`)
+
+For tick-tock-themes#174 and #176 (merged), once `version-pins.txt` includes them.
+- **`debian/control`:** Build-Depends `sassc`, `python3-cairo`, `libkf6dbusaddons-dev`, `libkf6coreaddons-dev`; Recommends `kde-config-gtk-style` (the follower works through kde-gtk-config), `gtk2-engines-pixbuf` (the theme's GTK 2 part) and `librsvg2-common` (GTK loads the theme's SVG check marks with it).
+- **`debian/rules`:** `-DTICKTOCK_THEMES_GTK=ON`, so a missing build tool fails the package instead of leaving the theme out. The same in CI (`plasma-free`, `ci/run-plasma.sh`, nightly).
+- **`ci/install-deps.sh`:** the same build tools and frameworks in every leg's base; the plasma profile adds GTK 3, GTK 4, libadwaita, Xvfb and the SVG loader, so the theme's GTK tests run instead of being left out. Every name checked on Arch, Ubuntu 26.04 and 26.10 and Debian 13; tick-tock-themes' GTK tests pass on Debian 13 (GTK 4.18, libadwaita 1.7) with exactly these packages.
+- **`scripts/package-proof.sh`:** the .deb must hold `/usr/share/themes/TickTockEmber` (GTK 3 and 4 sheets, `libadwaita/ember.css`) and the `ticktockgtk` kded plugin. It fails until the pin includes #174.
+- **`docs/INSTALL.md`:** what the GTK theme follower does, and to leave Ember's colours before purging.
+- **Ember's Qt style** (tick-tock-themes#176, `TickTockEmber`, over Breeze): configured with `-DTICKTOCK_THEMES_QT_STYLE=ON` (package, `ci/run-plasma.sh`, nightly; not the plasma-free leg, which builds no host layer); Recommends `kde-style-breeze`; `scripts/package-proof.sh` checks `/usr/lib/<triplet>/qt6/plugins/styles/ticktockember.so`. No new Build-Depends; the plasma profile installs Breeze's Qt style and qqc2-desktop-style so the style's test runs over Breeze and through Qt Quick instead of skipping those parts (names checked on Arch, Ubuntu 26.04 and 26.10 and Debian 13).
+
