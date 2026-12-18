@@ -5,18 +5,90 @@
 # The boot splash themes (ember, ember-still) show the system's own name.
 # Plymouth cannot read it at boot, so tick-tock-themes' helper draws it into
 # the themes here, and again when os-release changes (debian/tick-tock.triggers).
-# Installing selects no boot theme. The initramfs is rebuilt only when the
-# person already uses one of these themes and its picture changed. Nothing
-# here may fail the installation: without the name the splash has no word.
+# Installing selects no boot theme; on systems that keep the boot theme in the
+# alternative default.plymouth (Ubuntu) it only offers them there, which is what
+# System Settings' Boot Splash page needs to select one. The initramfs is
+# rebuilt only when it carries one of these themes and the theme changed.
+# Nothing here may fail the installation: without the name the splash has no
+# word.
 set -e
 
 helper=/usr/libexec/tick-tock/boot-splash-name
+themes=/usr/share/plymouth/themes
+# Below every distribution's theme (Ubuntu's lowest has 70), so ours is never
+# the automatic choice. Nobody else uses 5 (System Settings registers at 100,
+# docs/boot-splash.md of tick-tock-themes uses 10), so an entry of ours at 5 is
+# one made here.
+priority=5
 
+boot_alternatives() { update-alternatives --query default.plymouth 2>/dev/null; }
+
+# Whether the next initramfs carries one of our themes, told the way Plymouth's
+# own initramfs hook tells it: Ubuntu's reads only the alternative, and
+# Theme= in plymouthd.conf changes nothing there; Debian's asks
+# plymouth-set-default-theme, which reads plymouthd.conf. Both distributions'
+# dracut parts choose as their hook does.
 boot_theme_is_ours() {
-    case "$(readlink -f /etc/alternatives/default.plymouth 2>/dev/null)" in
-        /usr/share/plymouth/themes/ember/*|/usr/share/plymouth/themes/ember-still/*) return 0 ;;
+    if grep -Eqs 'update-alternatives.*default\.plymouth' /usr/share/initramfs-tools/hooks/plymouth; then
+        chosen=$(boot_alternatives | sed -n 's/^Value: //p')
+    elif command -v plymouth-set-default-theme >/dev/null 2>&1; then
+        chosen="$themes/$(plymouth-set-default-theme 2>/dev/null)/"
+    else
+        return 1
+    fi
+    case "$chosen" in
+        "$themes"/ember/*|"$themes"/ember-still/*) return 0 ;;
     esac
-    grep -Eqs '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*ember(-still)?[[:space:]]*$' /etc/plymouth/plymouthd.conf
+    return 1
+}
+
+# The registered themes of others that win over ours in automatic mode. An
+# entry whose file is gone doesn't count: update-alternatives drops it.
+other_boot_themes() {
+    boot_alternatives | awk -v ours="$priority" \
+        '$1 == "Alternative:" { path = $2 } $1 == "Priority:" && $2 > ours { print path }' |
+        while read -r path; do
+            case "$path" in
+                "$themes"/ember/*|"$themes"/ember-still/*) ;;
+                *) if [ -e "$path" ]; then echo "$path"; fi ;;
+            esac
+        done
+}
+
+# Offer the themes where others are offered, and select nothing. An entry that
+# is there already stays as it is, whatever its priority: in automatic mode a
+# lower one could take away a theme the person sees now.
+register_boot_themes() {
+    # No such alternative (Debian, no Plymouth): the first entry would be selected.
+    group=$(boot_alternatives) || return 0
+    if [ -z "$(other_boot_themes)" ]; then
+        withdraw_boot_themes
+        return 0
+    fi
+    link=$(printf '%s\n' "$group" | sed -n 's/^Link: //p')
+    for t in ember ember-still; do
+        file="$themes/$t/$t.plymouth"
+        [ -f "$file" ] || continue
+        if printf '%s\n' "$group" | grep -Fqx "Alternative: $file"; then continue; fi
+        update-alternatives --install "$link" default.plymouth "$file" "$priority" >/dev/null \
+            || echo "tick-tock: could not offer the boot splash $t" >&2
+    done
+}
+
+# The last theme of others is gone, and in automatic mode one of ours would
+# take its place without anyone having chosen it. A theme the person selected
+# (manual mode) stays.
+withdraw_boot_themes() {
+    printf '%s\n' "$group" | grep -qx 'Status: auto' || return 0
+    was_ours=0
+    if boot_theme_is_ours; then was_ours=1; fi
+    for t in ember ember-still; do
+        file="$themes/$t/$t.plymouth"
+        if printf '%s\n' "$group" | grep -Fx -A 1 "Alternative: $file" | grep -qx "Priority: $priority"; then
+            update-alternatives --remove default.plymouth "$file" >/dev/null || true
+        fi
+    done
+    if [ "$was_ours" = 1 ] && ! boot_theme_is_ours; then rebuild_initramfs; fi
 }
 
 draw_system_name() {
@@ -41,10 +113,13 @@ rebuild_initramfs() {
 case "$1" in
     configure)
         draw_system_name configure
+        register_boot_themes
         if [ -d /usr/share/plymouth/themes/ember ] && boot_theme_is_ours; then rebuild_initramfs; fi
         ;;
     triggered)
+        # The system's name changed, or a package brought or took a boot theme.
         draw_system_name triggered
+        register_boot_themes
         ;;
 esac
 

@@ -172,3 +172,9 @@ For tick-tock-themes#174 and #176 (merged), once `version-pins.txt` includes the
 - **`docs/INSTALL.md`:** what the GTK theme follower does, and to leave Ember's colours before purging.
 - **Ember's Qt style** (tick-tock-themes#176, `TickTockEmber`, over Breeze): configured with `-DTICKTOCK_THEMES_QT_STYLE=ON` (package, `ci/run-plasma.sh`, nightly; not the plasma-free leg, which builds no host layer); Recommends `kde-style-breeze`; `scripts/package-proof.sh` checks `/usr/lib/<triplet>/qt6/plugins/styles/ticktockember.so`. No new Build-Depends; the plasma profile installs Breeze's Qt style and qqc2-desktop-style so the style's test runs over Breeze and through Qt Quick instead of skipping those parts (names checked on Arch, Ubuntu 26.04 and 26.10 and Debian 13).
 
+## The boot splash on System Settings' Boot Splash page (2026-12-18)
+
+- **Problem:** Ubuntu's boot image takes the theme only from the alternative `default.plymouth`. The page (plymouth-kcm 6.6.4) selects a theme there only if it is already registered; otherwise it registers it and stops, and the old theme stays if the choice was manual.
+- **`debian/tick-tock.postinst`** now registers `ember` and `ember-still` at priority 5, below every distribution's theme, and only beside another theme, so installing still selects nothing. Entries that exist are left as they are. A trigger on `/usr/share/plymouth/themes` does the same for themes installed later, and takes our entries back if the last other theme goes while the choice is automatic.
+- **Boot image:** rebuilt on upgrade only if the distribution's own rule puts our theme in it (`Theme=` in `plymouthd.conf` counts on Debian, not on Ubuntu), and on removal if any kernel's image holds it (initramfs-tools or dracut).
+- **Test:** `tests/package/test-boot-splash.sh`, in throwaway Ubuntu 26.04 and Debian 13 containers; CI runs it in `package.yml`.

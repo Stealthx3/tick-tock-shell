@@ -19,6 +19,26 @@ permissions:
   contents: read
 
 jobs:
+  boot-splash:
+    # debian/'s maintainer scripts with each distribution's real Plymouth and
+    # initramfs builder: the package offers its boot themes and selects none.
+    name: Boot splash choice (${{ matrix.image }}, ${{ matrix.builder }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "ubuntu:26.04", builder: initramfs-tools }
+          - { image: "ubuntu:26.04", builder: dracut }
+          - { image: "debian:trixie", builder: initramfs-tools }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, upgrade, choose and remove
+        run: |
+          docker run --rm -e BOOT_IMAGE_BUILDER=${{ matrix.builder }} -v "$GITHUB_WORKSPACE:/src:ro" \
+            ${{ matrix.image }} sh /src/tests/package/test-boot-splash.sh /src
+
   package:
     name: Build, lint and install the .deb (Ubuntu 26.04)
     runs-on: ubuntu-latest
