@@ -41,6 +41,11 @@ chmod 700 "$out/world/runtime"
 [ -n "$matrix" ] || matrix="$bin/../../src/tick-tock-input/data/desktop-release1.json"
 python3 -I "$here/apps.py" "$out/world/data" 200
 
+# KWin's Scale effect is on by default and animates every window and layer
+# surface that opens or closes, on top of our own motion: off, in this KWin's
+# own kwinrc only. session.sh checks that it is.
+printf '[Plugins]\nscaleEnabled=false\n' >"$out/world/config/kwinrc"
+
 # A laptop's governor drops the clock between two animations, and the same
 # work then reads up to three times longer. Loops that run only when nothing
 # else wants the processor hold it up (tick-tock-themes, 2026-12-15).

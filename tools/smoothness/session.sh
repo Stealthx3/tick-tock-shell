@@ -16,6 +16,11 @@ kscreen-doctor "output.Virtual-0.scale.$TT_SCALE" >/dev/null 2>&1
 sleep 1
 kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E "Modes:|Scale:|Geometry:" >"$TT_OUT/screen.txt"
 kbuildsycoca6 >/dev/null 2>&1
+# The effects that run beside our own motion; Scale must not be one (run.sh).
+effects() { dbus-send --session --print-reply=literal --dest=org.kde.KWin /Effects "$@" 2>&1; }
+effects org.freedesktop.DBus.Properties.Get string:org.kde.kwin.Effects string:loadedEffects >"$TT_OUT/effects.txt"
+scale=$(effects org.kde.kwin.Effects.isEffectLoaded string:scale | tr -s ' ')
+[ "$scale" = " boolean false" ] || echo "KWin's Scale effect is not known to be off:$scale" >>"$TT_OUT/astray.txt"
 
 fake() { "$TT_BIN/ticktock-home-fake-input" "$@"; }
 wanted() { [ -z "$TT_ONLY" ] || case ",$TT_ONLY," in *",$1,"*) true ;; *) false ;; esac; }

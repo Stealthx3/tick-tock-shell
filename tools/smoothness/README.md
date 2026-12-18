@@ -41,6 +41,7 @@ The budgets are PLACEHOLDERS until the maintainer has compared them with what th
 - `ttframes.cpp` is preloaded into the program and changes nothing in it. It listens to each window's scene graph signals, and takes the GUI thread as idle only in its event loop's own wait.
 - `session.sh` gives KWin's headless output a mode of 120 Hz (KWin 6.7 and later; before that it stays at 60, and `screen.txt` says so).
 - Loops that run only when nothing else wants the processor hold its clock up: otherwise the governor drops it between two animations and the same work reads up to three times longer.
+- KWin's Scale effect is switched off, in the headless KWin's own `kwinrc` only. It is on by default and animates every window and layer surface that opens or closes, so its motion and its frames mix with ours. `session.sh` asks KWin whether it is loaded and gives no numbers if it is; `effects.txt` lists the effects that are. Numbers from before 2026-12-18 were measured with it on: don't compare openings and closings across that date.
 - Input goes through KWin's fake input protocol, as from a device.
 
 ## The scenarios
