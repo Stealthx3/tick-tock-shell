@@ -18,9 +18,11 @@ range. Changes from that copy:
 - `contents/defaults`: since milestone M4 tick-tock-table's
   (`src/host/shell/defaults` there). The desktop containment is the Table
   (`org.ticktock.table`, installed by tick-tock-table) instead of Plasma's
-  folder view; the right-click context menu stays for widgets until the widget
-  pie replaces it. The two files are copied verbatim from tick-tock-table and
-  change there first.
+  folder view. The desktop's right button is tick-tock-table's containment
+  action `org.ticktock.tablepie`, never Plasma's standard menu (LW-67): the
+  Table takes its input itself, and on a screen whose layout is Plasma's own
+  (Desktop or Folder View) the action brings the Table pie there. The two
+  files are copied verbatim from tick-tock-table and change there first.
 - `contents/updates/` removed: those scripts migrate `org.kde.plasma.desktop`
   configurations and do not apply to a new shell.
 - `Messages.sh` removed; the QML keeps the `plasma_shell_org.kde.plasma.desktop`

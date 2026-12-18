@@ -30,6 +30,8 @@ Some settings live in files both sessions read, so these reach a plain Plasma lo
 - a title bar's middle click opens the window menu, if you had not set it (`~/.config/kwinrc` `[MouseBindings]`);
 - the current activity is set when none was saved (`~/.config/kactivitymanagerdrc`).
 
+One more shared setting changes only while a Tick-Tock session runs: if a Plasma login with its global menu left `appmenu-gtk-module` and `gtk-shell-shows-menubar` in GTK's settings (`~/.config/gtk-3.0/settings.ini`, `~/.gtkrc-2.0`), each Tick-Tock login takes them out, so GTK apps keep their menu bars in their windows, and puts them back when it ends. If a Tick-Tock session crashes before that, the next Plasma login with the global menu puts them back from the second login on; `tick-tock-session --restore-plasma` puts them back at once.
+
 Tick-Tock's own defaults (KWin settings, the touchpad's click method, shortcuts of its KWin scripts) live in `/usr/share/tick-tock/xdg` and `~/.config/tick-tock`, which only the Tick-Tock session reads.
 
 ## GTK apps

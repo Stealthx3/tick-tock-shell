@@ -26,12 +26,15 @@
 #                               source; never for users, KDE foundations p. 12)
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
 #   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
+#   TICKTOCK_GMENU_DROPIN       another drop-in keeping Plasma's GTK menu proxy off
+#   TICKTOCK_GTK_MENUBAR        another tick-tock-gtk-menubar
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
 #   TICKTOCK_BUILT_WITH         another record of the build's Qt and KWin
 
 SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
 SUPPORTED_FILE="${TICKTOCK_SUPPORTED_PLASMA:-@TICKTOCK_SUPPORTED_PLASMA_FILE@}"
 BUILT_WITH="${TICKTOCK_BUILT_WITH:-@TICKTOCK_BUILT_WITH_FILE@}"
+GTK_MENUBAR="${TICKTOCK_GTK_MENUBAR:-@TICKTOCK_GTK_MENUBAR@}"
 
 log() {
     echo "tick-tock-session: $*" >&2
@@ -226,6 +229,7 @@ if [ "${1:-}" = --restore-plasma ]; then
         kwriteconfig6 --file ticktockrc --group Saved --key LookAndFeelPackage --delete
     fi
     restore_original kdeglobals Sounds Theme SoundTheme org.ticktock.ember
+    sh "$GTK_MENUBAR" restore
     for marker in MetaTabFreed TitleBarMiddleClickSet EmberThemeApplied; do
         kwriteconfig6 --file ticktockrc --group Session --key "$marker" --delete
     done
@@ -414,6 +418,19 @@ fi
 # manager, so PLASMA_DEFAULT_SHELL brings back the Tick-Tock shell.
 dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.service.d}"
 
+# 6b. GTK menu bars stay in their windows (the maintainer's decision of
+# 2026-12-17). This session runs Plasma's global-menu registrar for the
+# menu-bar pie, and Plasma's GTK menu proxy, seeing it, would make GTK 3 apps
+# move their menu bars out of their windows (tick-tock-gtk-menubar says how).
+# So the proxy does not run in this login (a runtime drop-in that holds it back
+# only while this script runs, by its pid), and the module it adds is taken
+# out of GTK's settings until the session ends.
+gmenu_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-gmenudbusmenuproxy.service.d}"
+# The drop-in holds the proxy back only while this script runs (its pid).
+pid_file="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/tick-tock/session.pid}"
+[ -n "$pid_file" ] && mkdir -p "${pid_file%/*}" && echo $$ >"$pid_file"
+sh "$GTK_MENUBAR" in-window || log "warning: could not keep GTK menu bars in their windows"
+
 # 7. At the end of the session, also when the login manager stops it with a
 # signal (audit SH-04): remove the drop-in, and clear what this login handed
 # the user manager, which can outlive the session (UserStopDelaySec, linger).
@@ -424,9 +441,10 @@ dropin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-plasmashell.
 cleanup() {
     trap - EXIT
     if [ -n "$dropin_dir" ]; then
-        rm -f "$dropin_dir/50-tick-tock.conf"
+        rm -f "$dropin_dir/50-tick-tock.conf" "$gmenu_dir/50-tick-tock.conf" "$pid_file"
         systemctl --user daemon-reload 2>/dev/null
     fi
+    sh "$GTK_MENUBAR" restore
     vars="TICKTOCK_SESSION PLASMA_DEFAULT_SHELL"
     [ -n "${set_coredump_notify:-}" ] && vars="$vars KDE_COREDUMP_NOTIFY"
     if systemctl --user show-environment 2>/dev/null | grep -qx 'QT_QPA_PLATFORMTHEME=ticktock'; then
@@ -434,6 +452,12 @@ cleanup() {
     fi
     # shellcheck disable=SC2086
     systemctl --user unset-environment $vars 2>/dev/null
+    # D-Bus's own activation environment (services D-Bus starts without
+    # systemd) got TICKTOCK_SESSION from startplasma too; it cannot unset a
+    # variable, so it gets an empty one, which tick-tock-autostart treats as
+    # not Tick-Tock.
+    command -v dbus-update-activation-environment >/dev/null 2>&1 \
+        && dbus-update-activation-environment TICKTOCK_SESSION= >/dev/null 2>&1
 }
 trap cleanup EXIT
 trap 'exit 129' HUP
@@ -442,10 +466,17 @@ trap 'exit 143' TERM
 
 if [ -n "$dropin_dir" ] && mkdir -p "$dropin_dir" \
     && cp "${TICKTOCK_PLASMASHELL_DROPIN:-@TICKTOCK_PLASMASHELL_DROPIN@}" "$dropin_dir/50-tick-tock.conf"; then
-    systemctl --user daemon-reload 2>/dev/null
+    :
 else
     log "warning: could not install plasmashell's restart drop-in; a killed shell stays down"
 fi
+if [ -n "$gmenu_dir" ] && mkdir -p "$gmenu_dir" \
+    && cp "${TICKTOCK_GMENU_DROPIN:-@TICKTOCK_GMENU_DROPIN@}" "$gmenu_dir/50-tick-tock.conf"; then
+    :
+else
+    log "warning: could not keep Plasma's GTK menu proxy off; GTK 3 apps may lose their menu bars"
+fi
+systemctl --user daemon-reload 2>/dev/null
 
 log "starting Plasma ${KWIN_VERSION:-unknown} with shell $SHELL_PACKAGE"
 # A signal that arrives while startplasma-wayland runs takes effect when it

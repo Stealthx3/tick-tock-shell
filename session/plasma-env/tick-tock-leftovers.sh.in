@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Sourced by startplasma at the start of every Plasma login
+# (<config dir>/plasma-workspace/env). In a login that is not Tick-Tock's, it
+# takes out of the systemd user manager's environment what a Tick-Tock session
+# that ended without its cleanup (a crash, a kill) left there. The manager can
+# outlive a login, and startplasma imports its environment into the new
+# session, so a plain Plasma login would otherwise start Tick-Tock's programs
+# (TICKTOCK_SESSION, tick-tock-autostart), its shell (PLASMA_DEFAULT_SHELL)
+# and its Qt platform theme. Only Tick-Tock's own values are taken out.
+# tick-tock-session sets TICKTOCK_SESSION=1 before Plasma starts, so in a
+# Tick-Tock login this does nothing.
+if [ "${TICKTOCK_SESSION:-}" != 1 ] && command -v systemctl >/dev/null 2>&1; then
+    _tt_env=$(systemctl --user show-environment 2>/dev/null)
+    _tt_vars=""
+    printf '%s\n' "$_tt_env" | grep -qx 'TICKTOCK_SESSION=1' && _tt_vars="TICKTOCK_SESSION"
+    printf '%s\n' "$_tt_env" | grep -qx 'PLASMA_DEFAULT_SHELL=@TICKTOCK_SHELL_PACKAGE@' && _tt_vars="$_tt_vars PLASMA_DEFAULT_SHELL"
+    printf '%s\n' "$_tt_env" | grep -qx 'QT_QPA_PLATFORMTHEME=ticktock' && _tt_vars="$_tt_vars QT_QPA_PLATFORMTHEME"
+    # shellcheck disable=SC2086
+    [ -n "$_tt_vars" ] && systemctl --user unset-environment $_tt_vars 2>/dev/null
+    unset _tt_env _tt_vars
+fi

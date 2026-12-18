@@ -81,6 +81,8 @@ tt_run() { # tt_run [VAR=value ...]; sets RC and OUT
         TICKTOCK_SUPPORTED_PLASMA="$SRC/session/supported-plasma.conf" TICKTOCK_NO_DIALOG=1 \
         TICKTOCK_PROFILE=/dev/null TICKTOCK_XDG_DIR="$SRC/session/xdg" \
         TICKTOCK_PLASMASHELL_DROPIN="$SRC/session/systemd/plasma-plasmashell.conf" \
+        TICKTOCK_GMENU_DROPIN="$SRC/session/systemd/plasma-gmenudbusmenuproxy.conf" \
+        TICKTOCK_GTK_MENUBAR="$SRC/session/tick-tock-gtk-menubar" \
         "$@" sh "$SESSION" 2>&1)
     RC=$?
 }
