@@ -1,3 +1,17 @@
+tick-tock (0.1.0~20261218) resolute; urgency=medium
+
+  * Release build from pins round 33: Ember for GTK apps (a GTK theme with
+    Ember's own controls) and for Qt apps (a Breeze-based Qt style with the
+    same 8 px corners), Inter as the theme's font, menu bars back inside GTK
+    apps' windows with a Menu bar show/hide item in the window pie, the
+    Table pie on Plasma's own desktop layout, going back from a submenu
+    blooming the first pie out of its node, tray icons that fade across the
+    clock and slide apart for a new one, the clock's hint gone on a click,
+    and calls through KDE Connect ringing as incoming calls over fullscreen
+    apps and through Do not disturb.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Fri, 18 Dec 2026 06:00:00 +0000
+
 tick-tock (0.1.0~20261217) resolute; urgency=medium
 
   * Release build from pins round 32: tray icons fade out and the others slide
