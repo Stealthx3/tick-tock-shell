@@ -150,7 +150,7 @@ Every timing, look or input mapping below is a placeholder for review. Rows mark
 
 **Opening the bead** (beadopen)
 
-- Click: the clock grows out of the bead and moves in from the edge, then the bands and core unfold from it into the default (centered) layout, on the spot where the bead sat (300 ms); decided 29 Nov (motion: guess)
+- Click: the clock grows out of the bead on the spot where the bead sat, then the bands and core unfold from it into the layout of the zone the bead sits in: aligned near either end of an edge, centered near the middle; the clock stays on the bead's spot and the rest moves in from the edge only as far as it must; its fans are quarter fans only in a real corner (300 ms); decided 29 Nov, layout amended by the maintainer 2026-12-18 (motion: guess)
 - Left alone with no free placement, it waits, then folds back into the bead in the same spot. Any action on The Timepiece starts the wait again (380 ms); decided 29 Nov (delay: guess)
 - As soon as its default spot (centered on the bottom edge) is free, it goes back there on its own, from a dodge placement, from the open bead or from the bead (640 ms); decided 29 Nov (timing: guess)
 
