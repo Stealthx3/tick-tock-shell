@@ -1,3 +1,17 @@
+tick-tock (0.1.0~20261218.1) resolute; urgency=medium
+
+  * Release build from pins round 35: Ember's full icon set from the
+    artbook (46 new glyphs, so every pie, the clock, notifications and the
+    Table draw Ember's own icons rather than Breeze's), an Ember icon theme
+    and Plasma style that carry the same icons, open pies redrawn when the
+    icon theme changes, a woken bead opening the clock in the layout of
+    the spot it sits in, hover hints on the clock's system tray items and
+    its notification and overview buttons, the music player's volume
+    slice drawn whole, a pie keeping the click and the keyboard when a
+    window opens underneath it, a smoother zoom-in, and steadier tests.
+
+ -- Tick-Tock maintainers <noreply@github.com>  Fri, 18 Dec 2026 07:00:00 +0000
+
 tick-tock (0.1.0~20261218) resolute; urgency=medium
 
   * Release build from pins round 33: Ember for GTK apps (a GTK theme with
