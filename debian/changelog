@@ -1,3 +1,14 @@
+tick-tock (0.1.0~20261219) resolute; urgency=medium
+
+  * Release build from pins round 36: the Menu key opens one pie in KDE
+    apps such as Dolphin, not two; Ember's boot splash themes are offered
+    to System Settings' Boot Splash page, so that choosing one there really
+    selects it (installing still selects none); and the settings' repeated
+    check boxes and the pie editor's tabs have names for screen readers on
+    Qt 6.8.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Sat, 19 Dec 2026 00:00:00 +0000
+
 tick-tock (0.1.0~20261218.1) resolute; urgency=medium
 
   * Release build from pins round 35: Ember's full icon set from the
