@@ -28,6 +28,18 @@ foreach(_test IN LISTS _ci_tests)
     add_test(NAME tick-tock-shell.ci.${_name} COMMAND sh "${_test}" "${CMAKE_SOURCE_DIR}")
 endforeach()
 
+# ---- every icon the components name is one Ember draws ----------------------------
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+    set(_sources "")
+    foreach(_pkg IN LISTS TICKTOCK_COMPONENTS)
+        string(TOLOWER "${_pkg}" _lower)
+        list(APPEND _sources "${${_lower}_SOURCE_DIR}")
+    endforeach()
+    add_test(NAME tick-tock-shell.integration.icon-names
+        COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/icons/check_icon_names.py" "${ticktockthemes_SOURCE_DIR}" ${_sources})
+endif()
+
 # ---- every renderer QML module loads -------------------------------------------
 if(TICKTOCK_BUILD_RENDERER)
     find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Qml)
