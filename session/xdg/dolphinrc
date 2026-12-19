@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Dolphin's Copy To and Move To in its menus, in the Tick-Tock session only
+# (the maintainer, 2026-12-18, the file pie proposal, change 6): Organize in
+# the file pie then leads with Move To in Dolphin as it does on the desktop.
+# It is Dolphin's own setting, off by default (Configure Dolphin, Context Menu,
+# "Copy To" and "Move To" commands); a choice made there, written in
+# ~/.config/dolphinrc, still wins. A plain Plasma session does not read this.
+[ContextMenu]
+ShowCopyMoveMenu=true
