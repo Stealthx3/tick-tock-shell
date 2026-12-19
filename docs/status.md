@@ -18,7 +18,7 @@ What M0 contains here:
 - `session/`: `tick-tock.desktop` (Wayland session file), `tick-tock-session` (overlay in `~/.config/tick-tock`, version check, `PLASMA_DEFAULT_SHELL`, `startplasma-wayland`), and `supported-plasma.conf`, the range as data (6.8 current, 6.7 previous, 6.6 LTS).
 - `shell/org.ticktock.desktop`: the empty shell package, copied from plasma-desktop's `desktoppackage` at `Plasma/6.6` and renamed (see its `README.md`).
 - `scripts/nested-session.sh`: the shell in a nested `kwin_wayland`, in a window or headless (`--virtual`), with its own D-Bus session and config folders.
-- `tests/`: integration (all cores in one binary, all QML modules load), the session script, and the nested end-to-end test.
+- `tests/`: integration (all cores in one binary, all QML modules load, every icon name is one Ember draws or is in `tests/icons/exceptions.txt` with a reason), the session script, and the nested end-to-end test.
 - CI: `ci.yml` (plasma-free; plasma on Arch (current), Ubuntu 26.10 (6.7), Ubuntu 26.04 (6.6) and Debian 13 (refused)), `nightly.yml` (KDE neon unstable), `reuse.yml`.
 - Workstation standards: the lab (`lab.env`, `scripts/lab.sh`, `scripts/provision.sh`, `scripts/in-container.sh`, `ci/`), PII scan with hooks, phone alerts, the progress page; masters in `docs/standards/`.
 
