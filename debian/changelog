@@ -1,3 +1,22 @@
+tick-tock (0.1.0~20261219.1) resolute; urgency=medium
+
+  * Release build from pins rounds 37 and 38: long menus open as a pie of
+    their most common actions with More, which lists every entry A to Z in
+    every pie; a submenu opens where it was clicked; a category with one
+    thing in it is that thing; Dolphin's empty space has eight fixed places;
+    holding the right button, moving and letting go chooses; apps' shortcuts
+    show and work in their pies; a ring around a file names its slice beside
+    it; reels show the whole name in the middle.
+  * Quit and entries that erase something are pulled past the rim in tray
+    apps' menus; the A to Z reel's letters slide at once; 48 new Ember
+    icons, with Wi-Fi, volume and battery following their real level, and
+    Breeze's more specific icons no longer hidden; the music control shows
+    KDE Connect's icon and the phone's name on a phone's pill, and its bead
+    opens KDE Connect; the file pie names and rings the file that was
+    clicked; Dolphin offers Copy To and Move To in the Tick-Tock session.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Sat, 19 Dec 2026 07:15:00 +0000
+
 tick-tock (0.1.0~20261219) resolute; urgency=medium
 
   * Release build from pins round 36: the Menu key opens one pie in KDE
