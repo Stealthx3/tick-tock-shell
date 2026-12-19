@@ -179,3 +179,8 @@ For tick-tock-themes#174 and #176 (merged), once `version-pins.txt` includes the
 - **`debian/tick-tock.postinst`** now registers `ember` and `ember-still` at priority 5, below every distribution's theme, and only beside another theme, so installing still selects nothing. Entries that exist are left as they are. A trigger on `/usr/share/plymouth/themes` does the same for themes installed later, and takes our entries back if the last other theme goes while the choice is automatic.
 - **Boot image:** rebuilt on upgrade only if the distribution's own rule puts our theme in it (`Theme=` in `plymouthd.conf` counts on Debian, not on Ubuntu), and on removal if any kernel's image holds it (initramfs-tools or dracut).
 - **Test:** `tests/package/test-boot-splash.sh`, in throwaway Ubuntu 26.04 and Debian 13 containers; CI runs it in `package.yml`.
+
+## Dolphin's Copy To and Move To (2026-12-18, branch `feat/dolphin-copy-move`)
+
+- Change 6 of the file pie proposal, approved by the maintainer: `session/xdg/dolphinrc` sets Dolphin's own `[ContextMenu] ShowCopyMoveMenu=true` in Tick-Tock sessions only, so that Organize in the file pie leads with Move To in Dolphin as on the desktop. It is a default: what someone chooses in Dolphin (Configure Dolphin, Context Menu) wins, and `~/.config/dolphinrc` is not written.
+- Test: `tests/session/test-session-dolphin.sh`.
