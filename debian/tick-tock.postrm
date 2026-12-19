@@ -7,11 +7,24 @@
 # now (prerm). Never fails the removal.
 set -e
 
-if [ "$1" = remove ] && command -v update-initramfs >/dev/null 2>&1 && command -v lsinitramfs >/dev/null 2>&1; then
-    image="/boot/initrd.img-$(uname -r)"
-    if [ -r "$image" ] && lsinitramfs "$image" 2>/dev/null | grep -Eq 'plymouth/themes/ember(-still)?/'; then
-        update-initramfs -u || echo "tick-tock: update-initramfs failed; run it by hand" >&2
+list_image() {
+    if command -v lsinitramfs >/dev/null 2>&1; then lsinitramfs "$1" 2>/dev/null
+    elif command -v lsinitrd >/dev/null 2>&1; then lsinitrd "$1" 2>/dev/null
     fi
+}
+
+# Every kernel's: the newest, which update-initramfs rebuilds, need not be the
+# running one.
+image_holds_ours() {
+    for image in /boot/initrd.img-*; do
+        [ -r "$image" ] || continue
+        if list_image "$image" | grep -Eq 'plymouth/themes/ember(-still)?/'; then return 0; fi
+    done
+    return 1
+}
+
+if [ "$1" = remove ] && command -v update-initramfs >/dev/null 2>&1 && image_holds_ours; then
+    update-initramfs -u || echo "tick-tock: update-initramfs failed; run it by hand" >&2
 fi
 
 #DEBHELPER#
