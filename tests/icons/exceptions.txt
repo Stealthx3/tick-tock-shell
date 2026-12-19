@@ -6,25 +6,6 @@
 # with "nowhere:" is for a name no icon theme has. "same" rows are slices of a
 # static pie that may wear one icon.
 #
-# No drawing in the artbook: on the icon audit's contact sheet, for the maintainer (2026-12-18).
-align-vertical-bottom	no artbook drawing (Bottom left and Bottom right quarter)
-align-vertical-top	no artbook drawing (Top left and Top right quarter)
-configure-shortcuts	no artbook drawing (the window pie's Shortcut…)
-dialog-ok-apply	no artbook drawing (Keep, after a screen change)
-document-properties	no artbook drawing (Properties)
-edit-duplicate	no artbook drawing (Duplicate)
-edit-none-border	nowhere: no artbook drawing, and Breeze has none either (No border shows its name)
-edit-undo	no artbook drawing (Undo, Revert)
-list-add	no artbook drawing (Add, on settings pages)
-list-remove	no artbook drawing (Remove, on settings pages)
-preferences-system-windows-actions	no artbook drawing (Window rules…)
-process-stop	no artbook drawing (Force close)
-user-desktop	Ember's Desktop is a different picture from Breeze's: on the same sheet
-window-keep-below	no artbook drawing (Keep below)
-window-restore	no artbook drawing (Restore)
-same	window.json	tile-top-right,tile-top-left
-same	window.json	tile-bottom-right,tile-bottom-left
-#
 # Settings pages: KDE's own button icons, as on every other settings page.
 document-replace	a settings page's button
 edit-clear-history	a settings page's button
@@ -39,8 +20,3 @@ preferences-desktop-virtual	a settings page's button, the icon of the page it op
 # Not shown in the shell.
 emblem-music-symbolic	the media source's stand-in for a player without an icon, as Plasma's
 view-grid	the overlay package's icon, in widget lists only
-#
-# Ember has these since tick-tock-themes' and tick-tock-timepiece's fix/icon-audit; delete when the pins have them.
-document-edit	in Ember from the next themes pin
-network-wired	the clock asks for tt-wired from the next timepiece pin
-preferences-system-time	in Ember from the next themes pin
