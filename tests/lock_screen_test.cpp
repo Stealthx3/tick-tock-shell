@@ -23,7 +23,9 @@
 #include <QQmlPropertyMap>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QScopeGuard>
 #include <QScreen>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -111,8 +113,24 @@ public:
     Q_INVOKABLE void switchUser() { asked << u"user"_s; }
     Q_INVOKABLE void suspend() { asked << u"suspend"_s; }
     Q_INVOKABLE void hibernate() { asked << u"hibernate"_s; }
-    Q_INVOKABLE void requestReboot(int how) { asked << u"reboot %1"_s.arg(how); }
-    Q_INVOKABLE void requestShutdown(int how) { asked << u"shutdown %1"_s.arg(how); }
+    // What the lock screen must never ask for.
+    Q_INVOKABLE void requestReboot(int = 0) { asked << u"reboot"_s; }
+    Q_INVOKABLE void requestShutdown(int = 0) { asked << u"shutdown"_s; }
+    Q_INVOKABLE void requestLogout(int = 0) { asked << u"logout"_s; }
+    Q_INVOKABLE void requestLogoutPrompt() { asked << u"logout"_s; }
+Q_SIGNALS:
+    void changed();
+};
+
+// The greeter's WallpaperItem, as far as the lock screen asks it.
+class Wallpaper : public QQuickItem
+{
+    Q_OBJECT
+    Q_PROPERTY(QString pluginName MEMBER pluginName NOTIFY changed)
+    Q_PROPERTY(QVariantMap configuration MEMBER configuration NOTIFY changed)
+public:
+    QString pluginName = u"org.kde.image"_s;
+    QVariantMap configuration;
 Q_SIGNALS:
     void changed();
 };
@@ -202,7 +220,7 @@ struct Greeter {
         engine.rootContext()->setContextProperty(u"kscreenlocker_userName"_s, u"Alex"_s);
         engine.rootContext()->setContextProperty(u"kscreenlocker_userImage"_s, QString());
         QObject::connect(&engine, &QQmlEngine::quit, &authenticator, [this] { unlocks += authenticator.unlocked; });
-        auto *wallpaper = new QQuickItem;
+        auto *wallpaper = new Wallpaper;
         wallpaper->setParent(&authenticator);
         engine.rootContext()->setContextProperty(u"wallpaper"_s, wallpaper);
     }
@@ -258,6 +276,20 @@ struct Greeter {
         click("avatar");
         return QTest::qWaitFor([this] { return pieOpen(); }, 10000);
     }
+    /// The pie's slices as the lock screen makes them; "-" after an empty place.
+    /// The two for the keyboard are as this computer has them.
+    QStringList slices() const
+    {
+        QVariant all;
+        QMetaObject::invokeMethod(item("ember"), "slices", Q_RETURN_ARG(QVariant, all));
+        QStringList out;
+        for (const QVariant &each : (all.canConvert<QJSValue>() ? all.value<QJSValue>().toVariant() : all).toList()) {
+            const QVariantMap slice = each.toMap();
+            const QString id = slice.value(u"id"_s).toString();
+            out << id + (slice.value(u"gap"_s).toBool() && id != u"keyboard"_s && id != u"layout"_s ? u"-"_s : QString());
+        }
+        return out;
+    }
     bool pieOpen() const { return item("pie")->property("open").toBool(); }
     /// Where a slice is drawn: `angle` clockwise from 12, `far` from the middle.
     QPoint slice(qreal angle, qreal far = 180) const
@@ -272,21 +304,18 @@ struct Greeter {
         QTest::mouseMove(views[0].get(), at);
         QTest::qWait(30);
     }
-    /// Pressed on a slice and pulled outward as far as `to` from the middle.
-    void pull(qreal angle, qreal to)
+    /// Pressed on a slice and pulled outward, far past the rim.
+    void pull(qreal angle)
     {
         pointAt(slice(angle));
         QTest::mousePress(views[0].get(), Qt::LeftButton, {}, slice(angle));
-        for (qreal far = 180; far < to; far += 20) {
+        for (qreal far = 180; far <= 460; far += 20) {
             QTest::mouseMove(views[0].get(), slice(angle, far));
-            QTest::qWait(16);
+            QTest::qWait(10);
         }
-        QTest::mouseMove(views[0].get(), slice(angle, to));
-        QTest::qWait(500); // the snap
-        QTest::mouseRelease(views[0].get(), Qt::LeftButton, {}, slice(angle, to));
+        QTest::mouseRelease(views[0].get(), Qt::LeftButton, {}, slice(angle, 460));
         QTest::qWait(100);
     }
-    void asDial() { item("ember")->setProperty("clockStyle", u"dial"_s); }
     QString typed(int view = 0) const { return item("password", view)->property("text").toString(); }
     QString status() const { return item("status")->property("text").toString(); }
     void key(int key, Qt::KeyboardModifiers modifiers = {}, int view = 0) { QTest::keyClick(views.at(view).get(), Qt::Key(key), modifiers); }
@@ -348,7 +377,8 @@ private Q_SLOTS:
     {
         qmlRegisterUncreatableType<Authenticator>("org.kde.kscreenlocker", 1, 0, "Authenticator", u"from the context"_s);
         qInstallMessageHandler([](QtMsgType type, const QMessageLogContext &, const QString &text) {
-            if (type >= QtWarningMsg && text.contains("/lockscreen/ember/"_L1))
+            // Plasma's audio module is not on every computer; EmberVolume.qml does without.
+            if (type >= QtWarningMsg && text.contains("/lockscreen/ember/"_L1) && !text.contains("\"org.kde.plasma.private.volume\" is not installed"_L1))
                 s_warnings << text;
             fprintf(stderr, "%s\n", qPrintable(text));
         });
@@ -386,41 +416,28 @@ private Q_SLOTS:
         QVERIFY(g.unlocksWithThePassword());
     }
 
-    // Nobody is there: the clock. The ring draws once a second, the dial once a
-    // minute. The first key is typed.
-    void theFirstKeyIsKept_data()
-    {
-        QTest::addColumn<bool>("dial");
-        QTest::newRow("ring") << false;
-        QTest::newRow("dial") << true;
-    }
+    // Nobody is there: the clock, which draws once a second. The first key is typed.
     void theFirstKeyIsKept()
     {
-        QFETCH(bool, dial);
         Greeter g;
-        QVERIFY(g.show());
-        if (dial)
-            g.asDial();
-        QVERIFY(g.atClock());
-        QCOMPARE(g.item("dial") != nullptr, dial);
+        QVERIFY(g.show() && g.atClock());
         const QTime now = QTime::currentTime();
-        QVERIFY(qAbs(g.item(dial ? "dial" : "ring")->property("time").toInt() - (now.hour() * 60 + now.minute())) % 1439 <= 1);
-        if (!dial)
-            QTRY_COMPARE(g.item("ring")->property("lit").toInt(), QTime::currentTime().second() + 1);
+        QVERIFY(qAbs(g.item("ring")->property("time").toInt() - (now.hour() * 60 + now.minute())) % 1439 <= 1);
+        QTRY_COMPARE(g.item("ring")->property("lit").toInt(), QTime::currentTime().second() + 1);
         QVERIFY(!g.item("time")->property("text").toString().isEmpty());
         QVERIFY(!g.item("date")->property("text").toString().contains(QString::number(QDate::currentDate().year())));
         QVERIFY(!g.item("login")->isVisible());
         QTRY_VERIFY(!g.item("cover")->isVisible());
         QVERIFY(g.complete());
-        QTest::qWait(1500); // a tick's glow, and what comes in softly
+        QTest::qWait(1500); // what comes in softly
         QSignalSpy frames(g.views[0].get(), &QQuickWindow::frameSwapped);
         QTest::qWait(2000);
-        QVERIFY2(frames.count() <= (dial ? 1 : 3), qPrintable(QString::number(frames.count()))); // a minute may pass
+        QVERIFY2(frames.count() <= 3, qPrintable(QString::number(frames.count())));
         const int started = g.authenticator.started;
         g.type("s");
         QVERIFY(g.awake());
         QVERIFY(g.authenticator.started > started);
-        g.type("ecret"); // while the dial moves
+        g.type("ecret"); // while the clock moves
         QCOMPARE(g.typed(), u"secret"_s);
         QVERIFY(g.atLogin());
         QCOMPARE(g.typed(), u"secret"_s);
@@ -574,13 +591,8 @@ private Q_SLOTS:
     {
         Greeter g;
         QVERIFY(g.show());
-        g.asDial();
         g.key(Qt::Key_Shift);
         QVERIFY(g.atLogin());
-        QQuickItem *dial = g.item("dial");
-        QCOMPARE(dial->position(), QPointF(960, 210));
-        QCOMPARE(dial->property("radius").toReal(), 70.0);
-        QCOMPARE(dial->property("fill").toReal(), 0.0);
         QCOMPARE(g.rect("avatar"), QRectF(880, 380, 160, 160));
         QCOMPARE(g.rect("password"), QRectF(740, 660, 440, 68));
         QCOMPARE(g.item("ring")->position(), QPointF(960, 460));
@@ -590,15 +602,14 @@ private Q_SLOTS:
     void nothingOverlaps_data()
     {
         QTest::addColumn<QSize>("size");
-        QTest::addColumn<bool>("dial");
-        for (const bool dial : {false, true})
-            for (const QSize size : {QSize(800, 600), QSize(1024, 768), QSize(1280, 720), QSize(1280, 800), QSize(1280, 1024), QSize(1366, 768), QSize(1920, 1080), QSize(2560, 1440), QSize(3440, 1440), QSize(3840, 2160), QSize(1080, 1920)})
-                QTest::newRow(qPrintable(u"%1 %2x%3"_s.arg(dial ? u"dial"_s : u"ring"_s).arg(size.width()).arg(size.height()))) << size << dial;
+        for (const QSize size : {QSize(800, 600), QSize(1024, 768), QSize(1280, 720), QSize(1280, 800), QSize(1280, 1024), QSize(1366, 768), QSize(1920, 1080), QSize(2560, 1440), QSize(3440, 1440), QSize(3840, 2160), QSize(1080, 1920)})
+            QTest::newRow(qPrintable(u"%1x%2"_s.arg(size.width()).arg(size.height()))) << size;
     }
     void nothingOverlaps()
     {
         QFETCH(QSize, size);
-        QFETCH(bool, dial);
+        QLocale::setDefault(QLocale(u"en_US"_s)); // AM and PM take the most room
+        const auto back = qScopeGuard([] { QLocale::setDefault(QLocale::system()); });
         // All there can be: stand-ins as large as the real ones, and weather,
         // which has no source yet.
         QTemporaryDir dir;
@@ -613,12 +624,10 @@ private Q_SLOTS:
         Greeter g(dir.path());
         g.authenticator.types = Authenticator::Fingerprint | Authenticator::Smartcard;
         QVERIFY(g.show(size));
-        if (dial)
-            g.asDial();
         g.item("ember")->setProperty("weather", u"Weather.qml"_s);
         g.item("ember")->setProperty("capsLock", true);
         QVERIFY(g.complete());
-        QVERIFY(g.item("media")->isVisible() && g.item("weather")->isVisible() && g.item("buttons")->isVisible());
+        QVERIFY(g.item("media")->isVisible() && g.item("weather")->isVisible());
         const QRectF screen(QPointF(), size);
         const auto check = [&](QList<QPair<const char *, QRectF>> parts) {
             parts.removeIf([](const auto &part) { return part.second.isEmpty(); });
@@ -639,27 +648,25 @@ private Q_SLOTS:
         const auto band = [&] { return g.rect("left") | g.rect("core") | g.rect("right"); };
         const auto named = [&](const char *name) { return qMakePair(name, g.rect(name)); };
         QVERIFY(g.atClock());
-        QCOMPARE(check({{dial ? "dial" : "ring", round(dial ? "dial" : "ring")}, {"band", band()}, named("media"), named("weather")}), QString());
-        if (dial)
-            QCOMPARE(check({{"dial", round("dial")}, named("time"), named("date"), {"band", band()}}), QString());
-        else
-            QVERIFY(round("ring").contains(g.rect("time")) && round("ring").contains(g.rect("date")));
-        QVERIFY(g.rect("date").bottom() < g.rect("startTyping").bottom() - 200 * size.height() / 1080 || !dial);
+        QCOMPARE(check({{"ring", round("ring")}, {"band", band()}, named("media"), named("weather")}), QString());
+        QVERIFY(round("ring").contains(g.rect("time")) && round("ring").contains(g.rect("suffix")) && round("ring").contains(g.rect("date")));
+        QVERIFY(qAbs(g.rect("time").center().x() - size.width() / 2.0) < 1); // the digits, whatever stands after them
         g.key(Qt::Key_Shift);
         QVERIFY(g.atLogin());
+        QVERIFY(g.item("buttons")->isVisible());
         g.authenticator.infoMessage = u"One\nTwo"_s;
         Q_EMIT g.authenticator.infoMessageChanged();
         QSignalSpy frames(g.views[0].get(), &QQuickWindow::frameSwapped); // the rows are laid out for one
         g.views[0]->update();
         QVERIFY(frames.wait());
-        QCOMPARE(check({{"ring", round("ring")}, dial ? qMakePair("dial", round("dial")) : named("time"), dial ? qMakePair("", QRectF()) : named("date"), named("password"), named("capsLock"), named("status"),
+        QCOMPARE(check({{"ring", round("ring")}, named("time"), named("date"), named("password"), named("capsLock"), named("status"),
                         named("fingerprint"), named("smartcard"), named("buttons"), named("left"), named("right"), named("media"), named("weather")}), QString());
         QVERIFY(round("ring").contains(g.rect("avatar").center()));
         QVERIFY(g.rect("media").top() > g.rect("weather").bottom()); // the other way round than at rest
     }
 
     // The clock moves there and back. Ember Still, and Ember with Tick-Tock's
-    // animations off, fade: the dial is at one place or the other.
+    // animations off, fade: the clock is at one place or the other.
     void motion_data()
     {
         QTest::addColumn<QString>("theme");
@@ -678,10 +685,10 @@ private Q_SLOTS:
         allEffects(effects);
         Greeter g;
         QVERIFY(g.show() && g.atClock());
-        QQuickItem *dial = g.item("ring");
+        QQuickItem *ring = g.item("ring");
         QSet<int> places, shades;
-        connect(dial, &QQuickItem::yChanged, dial, [&] { places << qRound(dial->y()); });
-        connect(g.item("login"), &QQuickItem::opacityChanged, dial, [&] { shades << qRound(g.item("login")->opacity() * 100); });
+        connect(ring, &QQuickItem::yChanged, ring, [&] { places << qRound(ring->y()); });
+        connect(g.item("login"), &QQuickItem::opacityChanged, ring, [&] { shades << qRound(g.item("login")->opacity() * 100); });
         g.key(Qt::Key_Shift);
         QVERIFY(g.atLogin());
         const auto few = [&] { return places.size() <= 1; };
@@ -759,6 +766,7 @@ private Q_SLOTS:
         QVERIFY(g.atLogin());
         QVERIFY(!g.item("pie")->property("active").toBool());
         QVERIFY(g.openPie());
+        QTRY_COMPARE(g.item("face")->opacity(), 0.0); // its rim would cut the time in two
         // Sleep, at 8 o'clock.
         g.pointAt(g.slice(240));
         QTRY_VERIFY(g.item("pieName")->isVisible());
@@ -788,64 +796,64 @@ private Q_SLOTS:
         QCOMPARE(g.unlocks, 1);
     }
 
-    // Restart and Shut down: only a pull past the rim does it.
-    void thePull_data()
-    {
-        QTest::addColumn<qreal>("angle");
-        QTest::addColumn<QString>("what");
-        QTest::newRow("Restart") << 120.0 << u"reboot 1"_s; // 1: without Plasma's own question
-        QTest::newRow("Shut down") << 180.0 << u"shutdown 1"_s;
-    }
-    void thePull()
-    {
-        QFETCH(qreal, angle);
-        QFETCH(QString, what);
-        Greeter g;
-        QVERIFY(g.show());
-        g.key(Qt::Key_Shift);
-        QVERIFY(g.atLogin());
-        QVERIFY(g.openPie());
-        g.pointAt(g.slice(angle));
-        QTRY_VERIFY(g.item("pieName")->isVisible());
-        QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(angle));
-        QTest::qWait(300);
-        g.key(Qt::Key_Return);
-        QTest::qWait(300);
-        g.key(Qt::Key_Space);
-        QTest::qWait(300);
-        QCOMPARE(g.session.asked, QStringList());
-        if (!g.pieOpen())
-            QVERIFY(g.openPie());
-        g.pull(angle, 260); // just over the rim
-        QCOMPARE(g.session.asked, QStringList());
-        if (!g.pieOpen())
-            QVERIFY(g.openPie());
-        g.pull(angle, 460);
-        QCOMPARE(g.session.asked, QStringList{what});
-        QTRY_VERIFY(!g.pieOpen());
-    }
-
-    // What the system does not allow is not there, and the others keep their
-    // places; Hibernate, next to Sleep, only where it is allowed.
+    // What Plasma's lock screen offers, where it offers it. What there is nothing
+    // for leaves its place empty, and the others keep theirs.
     void whatIsInThePie()
     {
         Greeter g;
         QVERIFY(g.show());
-        const auto slices = [&] {
-            QVariant all;
-            QMetaObject::invokeMethod(g.item("ember"), "slices", Q_RETURN_ARG(QVariant, all));
-            QStringList out;
-            for (const QVariant &each : all.value<QJSValue>().toVariant().toList()) {
-                const QVariantMap slice = each.toMap();
-                out << slice.value(u"id"_s).toString() + (slice.value(u"gap"_s).toBool() ? u"-"_s : QString()) + (slice.contains(u"control"_s) ? u"!"_s : QString());
-            }
-            return out.join(u' ').replace(u"keyboard-"_s, u"keyboard"_s).replace(u"layout-"_s, u"layout"_s); // as this machine has them
-        };
-        QCOMPARE(slices(), u"user keyboard restart! shutdown! sleep layout"_s);
         g.session.hibernates = true;
-        QCOMPARE(slices(), u"user keyboard restart! shutdown! sleep hibernate layout"_s);
-        g.session.hibernates = g.session.reboots = g.session.user = false;
-        QCOMPARE(slices(), u"user- keyboard restart- shutdown! sleep layout"_s);
+        QCOMPARE(g.slices(), QStringList({u"user"_s, u"keyboard"_s, u"empty-"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s}));
+        g.session.hibernates = g.session.suspends = g.session.user = false;
+        QCOMPARE(g.slices(), QStringList({u"user-"_s, u"keyboard"_s, u"empty-"_s, u"hibernate-"_s, u"sleep-"_s, u"layout"_s}));
+        // The greeter's own word for it, up to Plasma 6.6.
+        g.root()->setProperty("suspendToRamSupported", true);
+        g.root()->setProperty("suspendToDiskSupported", true);
+        QCOMPARE(g.slices(), QStringList({u"user-"_s, u"keyboard"_s, u"empty-"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s}));
+    }
+
+    // No way to restart, shut down or log out, as in Plasma's: not by any click,
+    // pull or key on the pie, not by its name, and not in any of the files.
+    void itEndsNoSession()
+    {
+        Greeter g;
+        g.session.hibernates = true;
+        QVERIFY(g.show());
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        for (int angle = 0; angle < 360; angle += 30) {
+            for (const bool pulled : {false, true}) {
+                if (!g.awake())
+                    g.key(Qt::Key_Shift);
+                QVERIFY(g.atLogin());
+                if (!g.pieOpen())
+                    QVERIFY(g.openPie());
+                if (pulled) {
+                    g.pull(angle);
+                } else {
+                    g.pointAt(g.slice(angle));
+                    QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(angle));
+                    QTest::qWait(50);
+                }
+            }
+        }
+        for (const char *what : {"restart", "reboot", "shutdown", "poweroff", "logout", "empty", ""})
+            QMetaObject::invokeMethod(g.item("ember"), "act", Q_ARG(QVariant, QString::fromLatin1(what)));
+        for (const QString &asked : std::as_const(g.session.asked))
+            QVERIFY2(QStringList({u"user"_s, u"suspend"_s, u"hibernate"_s}).contains(asked), qPrintable(asked));
+        QVERIFY(g.session.asked.contains(u"suspend"_s)); // it did press something
+        const QDir ember(QStringLiteral(LOCK_SCREEN "/ember"));
+        static const QRegularExpression ends(u"reboot|shutdown\\b|requestShut|power.?off|log.?out|org\\.kde\\.Shutdown|login1|\"pull\""_s, QRegularExpression::CaseInsensitiveOption);
+        for (const QString &name : ember.entryList({u"*.qml"_s})) {
+            QFile file(ember.filePath(name));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            int number = 0;
+            for (const QString &line : QString::fromUtf8(file.readAll()).split(u'\n')) {
+                ++number;
+                if (!line.trimmed().startsWith(u"//"_s))
+                    QVERIFY2(!ends.match(line).hasMatch(), qPrintable(u"%1:%2: %3"_s.arg(name).arg(number).arg(line)));
+            }
+        }
     }
 
     // ---- The Timepiece: how many notifications wait, and the handover
@@ -871,8 +879,12 @@ private Q_SLOTS:
         // Nothing but that number was asked of anybody.
         QVERIFY(timepiece.calls.size() >= 3);
         for (const QString &call : std::as_const(timepiece.calls))
-            QCOMPARE(call, u"/Timepiece org.freedesktop.DBus.Properties Get org.ticktock.Timepiece RecallCount"_s);
-        QCOMPARE(ours.calls, QStringList());
+            // (Presence: tick-tock-themes asks, to keep sounds down under a full-screen app.)
+            if (!call.endsWith(u" Get org.ticktock.Timepiece Presence"_s))
+                QCOMPARE(call, u"/Timepiece org.freedesktop.DBus.Properties Get org.ticktock.Timepiece RecallCount"_s);
+        // (DoNotDisturb: the same, to keep sounds down meanwhile.)
+        for (const QString &call : std::as_const(ours.calls))
+            QCOMPARE(call, u"/Notifications org.freedesktop.DBus.Properties Get org.ticktock.Notifications DoNotDisturb"_s);
         QCOMPARE(theirs.calls, QStringList());
     }
 
@@ -938,7 +950,7 @@ private Q_SLOTS:
         QVERIFY2(took.elapsed() < 200, qPrintable(QString::number(took.elapsed())));
     }
 
-    // One switch for what is behind the dial.
+    // One switch for what is behind it all.
     void theBackdrop()
     {
         Greeter g;
@@ -946,9 +958,15 @@ private Q_SLOTS:
         auto *wallpaper = g.engine.rootContext()->contextProperty(u"wallpaper"_s).value<QQuickItem *>();
         wallpaper->setParentItem(g.root());
         QQuickItem *backdrop = g.item("backdrop");
+        // Ember's own until the person has picked a wallpaper: its type, or a picture.
+        QCOMPARE(g.item("ember")->property("backdrop").toString(), u"chosen"_s);
         QVERIFY(backdrop->property("own").toBool());
         QVERIFY(!wallpaper->isVisible());
-        g.item("ember")->setProperty("backdrop", u"wallpaper"_s);
+        wallpaper->setProperty("pluginName", u"org.kde.color"_s);
+        QVERIFY(!backdrop->property("own").toBool());
+        wallpaper->setProperty("pluginName", u"org.kde.image"_s);
+        QVERIFY(backdrop->property("own").toBool());
+        wallpaper->setProperty("configuration", QVariantMap{{u"Image"_s, u"file:///made/up.png"_s}});
         QVERIFY(!backdrop->property("own").toBool());
         QVERIFY(wallpaper->isVisible());
         const int dim = backdrop->property("color").value<QColor>().alpha();
@@ -1000,7 +1018,7 @@ private Q_SLOTS:
         QTest::newRow("EmberLockScreenUi.qml that does not finish") << u"ember/EmberLockScreenUi.qml"_s
             << QByteArray("import QtQuick\nItem { property bool ready: false; Component.onCompleted: { nonsense(); ready = true; } }\n");
         QTest::newRow("nor Plasma's") << QString() << gone;
-        for (const char *file : {"LoginField.qml", "Avatar.qml", "LoginPill.qml", "dial/EmberDial.qml", "dial/EmberBackdrop.qml", "dial/EmberRing.qml", "dial/Geometry.js"})
+        for (const char *file : {"LoginField.qml", "Avatar.qml", "LoginPill.qml", "dial/EmberBackdrop.qml", "dial/EmberRing.qml", "dial/Geometry.js"})
             QTest::newRow(file) << u"ember/"_s + QLatin1String(file) << QByteArray("import QtQuick\nnonsense\n");
     }
     void aBrokenFile()

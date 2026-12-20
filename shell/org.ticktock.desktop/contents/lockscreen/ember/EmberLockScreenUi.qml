@@ -39,20 +39,15 @@ Item {
     id: lock
     objectName: "ember"
 
-    /// THE SWITCH for what is behind the dial:
+    /// THE SWITCH for what is behind it all ("chosen": the maintainer, 2026-12-20):
     ///   "ember"      Ember's own backdrop, as on the login screen
     ///   "wallpaper"  the person's lock screen wallpaper, dimmed
     ///   "chosen"     their wallpaper once they have picked one in System
     ///                Settings, Ember's backdrop until then
-    property string backdrop: "ember"
-    /// THE SWITCH for the clock:
-    ///   "ring"  the time inside a ring of seconds, which becomes the ring
-    ///           round the picture
-    ///   "dial"  the dial with its hands, the time below it; it goes to its
-    ///           place on the login screen
-    property string clockStyle: "ring"
-    /// What draws the weather, a file here: none yet, as nothing on the
-    /// computer has it for the greeter to read (docs/lock-screen.md).
+    property string backdrop: "chosen"
+    /// What draws the weather, a file here. None yet, and its place takes no
+    /// room: nothing on the computer has it for the greeter to read
+    /// (docs/lock-screen.md).
     property string weather: ""
     /// Back to the clock after this long without input, as Plasma's.
     property int idleAfter: 10000
@@ -65,7 +60,6 @@ Item {
     /// The same for all that is not the login itself (Geometry.lock).
     readonly property var k: Geometry.lock
     readonly property real ru: Math.min(height / k.height, width / k.width)
-    readonly property bool ring: clockStyle !== "dial"
     /// Plasma's settings: the clock while nobody is there, or only with the prompt.
     readonly property bool clockIdle: config.alwaysShowClock && !config.hideClockWhenIdle
 
@@ -368,8 +362,8 @@ Item {
         property date now: new Date()
         readonly property int minutes: now.getHours() * 60 + now.getMinutes()
         readonly property int seconds: now.getSeconds()
-        /// Only the ring shows seconds, and only while nobody is there.
-        readonly property bool fine: lock.ring && lock.clockIdle && !lock.uiVisible
+        /// The ring shows seconds, and only while nobody is there.
+        readonly property bool fine: lock.clockIdle && !lock.uiVisible
         onFineChanged: read()
         // The time without seconds, which some languages' short one has, and what
         // stands after it (AM, PM) on its own.
@@ -397,8 +391,6 @@ Item {
         id: next
         onTriggered: clock.read()
     }
-    /// For the dial, which has a `clock` of its own.
-    readonly property int minutes: clock.minutes
     // What is there while nobody is, and moves when somebody comes.
     Item {
         id: stage
@@ -412,22 +404,11 @@ Item {
             visible: config.alwaysShowClock && opacity > 0
             // Out of the way where the on-screen keyboard moves the login over it.
             readonly property bool covered: column.y - login.over < login.clockBottom - 1
-            opacity: covered ? 0 : 1
-            Loader {
-                id: dialLoader
-                active: !lock.ring
-                sourceComponent: EmberDial {
-                    objectName: "dial"
-                    opacity: lock.clockIdle ? 1 : lock.shown
-                    still: lock.still
-                    time: lock.minutes
-                    // The minutes of this hour, gone by the time it is at the login.
-                    fill: lock.minutes % 60 / 60 * lock.clockHome
-                    x: lock.width / 2
-                    y: lock.height * lock.between(lock.g.centerY, lock.k.dial.y / lock.k.height, lock.clockHome)
-                    radius: lock.between(Geometry.dial.radius * lock.g.scale * lock.unit, lock.k.dial.radius * lock.ru, lock.clockHome)
-                    Component.onCompleted: settle()
-                }
+            // And where the lock pie is, whose rim would cut it in two.
+            opacity: covered || pie.open ? 0 : 1
+            Behavior on opacity {
+                enabled: !lock.still && !face.covered
+                NumberAnimation { duration: Geometry.ms.goes }
             }
             // A line of text that is drawn once and then only made larger or
             // smaller: its outlines, where the renderer can.
@@ -441,92 +422,68 @@ Item {
                 visible: opacity > 0
                 textFormat: Text.PlainText
                 color: lock.g.text
-                renderType: lock.ring ? Text.CurveRendering : Text.QtRendering
+                renderType: Text.CurveRendering
                 transform: Scale { origin.x: line.width / 2; origin.y: line.baselineOffset; xScale: line.factor; yScale: line.factor }
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
             }
-            // Inside the ring. The dial has its own below.
-            Loader {
-                active: lock.ring
-                anchors.fill: parent
-                sourceComponent: Item {
-                    id: inside
-                    readonly property var r: lock.k.ring
-                    readonly property var t: lock.k.top
-                    readonly property real centre: lock.height * r.y / lock.k.height
-                    readonly property real wide: digits.implicitWidth + (after.visible ? after.implicitWidth + 12 * lock.ru : 0)
-                    readonly property real large: Math.min(1, r.fit * lock.ru / Math.max(1, wide))
-                    readonly property real small: Math.min(t.size / r.time.size, t.fit * lock.ru / Math.max(1, wide))
-                    readonly property real factor: lock.between(small, large, lock.clockHome)
-                    opacity: lock.clockIdle ? 1 : lock.shown
-                    Item {
-                        // The time as one thing, its middle in the middle.
-                        width: inside.wide
-                        height: 1
-                        x: (lock.width - width) / 2
-                        y: lock.between(lock.height * inside.t.date / lock.k.height - (inside.t.date - inside.t.time) * lock.ru,
-                            inside.centre + (inside.r.time.middle + inside.r.time.size * inside.r.time.capital / 2 * inside.large) * lock.ru, lock.clockHome)
-                        scale: inside.factor
-                        transformOrigin: Item.Top
-                        component Figures: Text {
-                            y: -baselineOffset
-                            textFormat: Text.PlainText
-                            renderType: Text.CurveRendering
-                            color: lock.g.text
-                        }
-                        Figures {
-                            id: digits
-                            objectName: "time"
-                            text: clock.split ? clock.digits : clock.time
-                            font { family: "Inter"; weight: Font.ExtraLight; pixelSize: Math.max(1, inside.r.time.size * lock.ru) }
-                            Accessible.role: Accessible.StaticText
-                            Accessible.name: clock.time
-                        }
-                        Figures {
-                            id: after
-                            objectName: "suffix"
-                            visible: clock.split
-                            anchors.right: parent.right
-                            text: clock.suffix
-                            color: lock.g.muted
-                            font { family: "Inter"; pixelSize: Math.max(1, inside.r.time.size * inside.r.time.suffix * lock.ru) }
-                            Accessible.ignored: true
-                        }
+            // Inside the ring.
+            Item {
+                id: inside
+                readonly property var r: lock.k.ring
+                readonly property var t: lock.k.top
+                readonly property real centre: lock.height * r.y / lock.k.height
+                // The digits are in the middle, AM or PM hangs on their right:
+                // so from the middle the right side is the wider one.
+                readonly property real wide: digits.implicitWidth + (after.visible ? 2 * (after.implicitWidth + 12 * lock.ru) : 0)
+                readonly property real large: Math.min(1, (after.visible ? r.fitSuffix : r.fit) * lock.ru / Math.max(1, wide))
+                readonly property real small: Math.min(t.size / r.time.size, t.fit * lock.ru / Math.max(1, wide))
+                readonly property real factor: lock.between(small, large, lock.clockHome)
+                opacity: lock.clockIdle ? 1 : lock.shown
+                Item {
+                    // The time as one thing, its digits in the middle.
+                    width: digits.implicitWidth
+                    height: 1
+                    x: (lock.width - width) / 2
+                    y: lock.between(lock.height * inside.t.date / lock.k.height - (inside.t.date - inside.t.time) * lock.ru,
+                        inside.centre + (inside.r.time.middle + inside.r.time.size * inside.r.time.capital / 2 * inside.large) * lock.ru, lock.clockHome)
+                    scale: inside.factor
+                    transformOrigin: Item.Top
+                    component Figures: Text {
+                        y: -baselineOffset
+                        textFormat: Text.PlainText
+                        renderType: Text.CurveRendering
+                        color: lock.g.text
                     }
-                    Line {
-                        objectName: "date"
-                        // Gone while it crosses the ring.
-                        opacity: lock.clockHome > 0 && lock.clockHome < 1 ? Math.max(0, 3 * Math.abs(lock.clockHome - 0.45) - 0.65) : 1
-                        at: lock.between(lock.height * inside.t.date / lock.k.height, inside.centre + inside.r.date.line * lock.ru, lock.clockHome)
-                        factor: lock.between(Math.min(inside.t.dateSize / inside.r.date.size, inside.t.fit * lock.ru / Math.max(1, implicitWidth)),
-                            Math.min(1, 0.94 * inside.r.fit * lock.ru / Math.max(1, implicitWidth)), lock.clockHome)
-                        text: clock.date
+                    Figures {
+                        id: digits
+                        objectName: "time"
+                        text: clock.split ? clock.digits : clock.time
+                        font { family: "Inter"; weight: Font.ExtraLight; pixelSize: Math.max(1, inside.r.time.size * lock.ru) }
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: clock.time
+                    }
+                    Figures {
+                        id: after
+                        objectName: "suffix"
+                        visible: clock.split
+                        x: digits.implicitWidth + 12 * lock.ru
+                        text: clock.suffix
                         color: lock.g.muted
-                        font { family: "Inter"; pixelSize: Math.max(1, inside.r.date.size * lock.ru) }
+                        font { family: "Inter"; pixelSize: Math.max(1, inside.r.time.size * inside.r.time.suffix * lock.ru) }
+                        Accessible.ignored: true
                     }
                 }
-            }
-            Loader {
-                active: !lock.ring
-                anchors.fill: parent
-                sourceComponent: Item {
-                    readonly property var d: lock.k.dial
-                    readonly property real centre: lock.height * d.y / lock.k.height
-                    opacity: lock.still ? lock.clockHome : Math.max(0, 2 * lock.clockHome - 1)
-                    visible: opacity > 0
-                    Line {
-                        objectName: "time"
-                        at: parent.centre + parent.d.time.line * lock.ru
-                        text: clock.time
-                        font { family: "Inter"; weight: Font.Light; pixelSize: Math.max(1, parent.d.time.size * lock.ru); letterSpacing: parent.d.time.spacing * lock.ru }
-                    }
-                    Line {
-                        objectName: "date"
-                        at: parent.centre + parent.d.date.line * lock.ru
-                        text: clock.date
-                        font { family: "Inter"; pixelSize: Math.max(1, parent.d.date.size * lock.ru) }
-                    }
+                Line {
+                    objectName: "date"
+                    // Gone while it crosses the ring.
+                    opacity: lock.clockHome > 0 && lock.clockHome < 1 ? Math.max(0, 3 * Math.abs(lock.clockHome - 0.45) - 0.65) : 1
+                    at: lock.between(lock.height * inside.t.date / lock.k.height, inside.centre + inside.r.date.line * lock.ru, lock.clockHome)
+                    factor: lock.between(Math.min(inside.t.dateSize / inside.r.date.size, inside.t.fit * lock.ru / Math.max(1, implicitWidth)),
+                        Math.min(1, 0.94 * inside.r.fit * lock.ru / Math.max(1, implicitWidth)), lock.clockHome)
+                    text: clock.date
+                    color: lock.g.muted
+                    font { family: "Inter"; pixelSize: Math.max(1, inside.r.date.size * lock.ru) }
                 }
             }
         }
@@ -535,13 +492,13 @@ Item {
         EmberRing {
             id: seconds
             objectName: "ring"
-            readonly property real at: lock.ring && config.alwaysShowClock ? lock.clockHome : 0
+            readonly property real at: config.alwaysShowClock ? lock.clockHome : 0
             readonly property var p: lock.k.picture
             readonly property var r: lock.k.ring
             x: lock.width / 2
             y: lock.between(column.y + avatar.y + avatar.height / 2, lock.height * r.y / lock.k.height, at)
             // Fainter where the time passes through it.
-            opacity: lock.ring && lock.clockIdle ? 1 - 2.4 * at * (1 - at) : lock.shown
+            opacity: lock.clockIdle ? 1 - 2.4 * at * (1 - at) : lock.shown * column.opacity
             visible: opacity > 0
             radius: lock.between(p.radius * login.u, r.radius * lock.ru, at)
             minorLength: lock.between(p.minor * login.u, r.minor * lock.ru, at)
@@ -721,7 +678,7 @@ Item {
                 anchors.centerIn: parent
                 visible: core.count === 0
                 size: 28
-                name: "tt-lock"
+                name: "tt-lockscreen"
             }
         }
         component Glyph: Kirigami.Icon {
@@ -816,8 +773,7 @@ Item {
         visible: opacity > 0
 
         /// Where the clock above it ends, and where the halves in the corners begin.
-        readonly property real clockBottom: lock.ring ? lock.height * lock.k.top.date / lock.k.height + lock.k.top.below * lock.ru
-            : lock.height * lock.g.centerY + (lock.g.scale * Geometry.dial.radius + 24) * lock.unit
+        readonly property real clockBottom: lock.height * lock.k.top.date / lock.k.height + lock.k.top.below * lock.ru
         readonly property real footerTop: lock.height - (lock.k.band.up + lock.k.band.height / 2 + 10) * lock.ru
         /// How much higher than on the login screen the picture is, for its ring;
         /// and how far that ring is above the column.
@@ -833,6 +789,9 @@ Item {
             objectName: "column"
             width: Math.min(600 * login.u, lock.width - 40 * lock.unit)
             height: login.needs * login.u
+            // Under the lock pie, which has the picture. The field is still there.
+            opacity: pie.open ? 0 : 1
+            Behavior on opacity { enabled: !lock.still; NumberAnimation { duration: Geometry.ms.goes } }
             x: (lock.width - width) / 2
             y: {
                 const at = Math.max(login.clockBottom + login.over, Math.min(lock.height * lock.g.top, login.footerTop - height));
@@ -851,7 +810,7 @@ Item {
                 opacity: lock.leaving ? 0.6 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: i18ndc("tick-tock-shell", "@action:button opens the lock screen's pie: sleep, restart and more", "More actions")
+                Accessible.name: i18ndc("tick-tock-shell", "@action:button opens the lock screen's pie: sleep, switch user and more", "More actions")
                 Accessible.onPressAction: pie.ask()
                 Keys.onPressed: event => {
                     if ([Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Menu].includes(event.key)) {
@@ -1171,40 +1130,24 @@ Item {
         case "hibernate":
             root.suspendToDiskSupported ? root.suspendToDisk() : session.hibernate();
             break;
-        // Pulled past the rim: that was the question. Plasma's own would be
-        // behind the lock screen, where nobody can answer it.
-        case "restart":
-            session.requestReboot(SessionManagement.Skip);
-            break;
-        case "shutdown":
-            session.requestShutdown(SessionManagement.Skip);
-            break;
         }
     }
-    /// The lock pie's slices, clockwise from 12. What the system does not allow
-    /// leaves its place empty, so the others keep theirs; Hibernate, which few
-    /// systems have, gets one only where there is something in it.
+    /// The lock pie's slices, clockwise from 12: what Plasma's lock screen offers,
+    /// where it offers it, and the two for the keyboard. No restart, shut down or
+    /// log out (the maintainer, 2026-12-20). Six places, so that each slice is
+    /// always in the same one; what there is nothing for leaves its place empty,
+    /// and 4 o'clock is empty.
     function slices() {
         const plasma = (context, words) => plain(i18ndc("plasma_shell_org.kde.plasma.desktop", context, words));
-        const slice = (id, label, icon, allowed, pull) => {
-            if (!allowed)
-                return { id: id, gap: true };
-            const item = { id: id, label: label, icon: icon, action: { type: id } };
-            if (pull)
-                item.control = { type: "pull" };
-            return item;
-        };
-        const all = [
+        const slice = (id, label, icon, allowed) => allowed ? { id: id, label: label, icon: icon, action: { type: id } } : { id: id, gap: true };
+        return [
             slice("user", plasma("@action:button", "Switch &User"), "tt-friends", session.canSwitchUser),
             slice("keyboard", plasma("Button to show/hide virtual keyboard", "Virtual Keyboard"), "tt-keyboard", onScreen.on),
-            slice("restart", i18ndc("tick-tock-shell", "@action:button", "Restart"), "system-reboot", session.canReboot, true),
-            slice("shutdown", i18ndc("tick-tock-shell", "@action:button", "Shut down"), "system-shutdown", session.canShutdown, true),
-            slice("sleep", plasma("@action:button", "Slee&p"), "system-suspend", root.suspendToRamSupported || session.canSuspend)
+            slice("empty", "", "", false),
+            slice("hibernate", plasma("@action:button", "&Hibernate"), "system-suspend-hibernate", root.suspendToDiskSupported || session.canHibernate),
+            slice("sleep", plasma("@action:button", "Slee&p"), "system-suspend", root.suspendToRamSupported || session.canSuspend),
+            slice("layout", plasma("Button to change keyboard layout", "Switch layout"), "tt-web", layouts.hasMultipleKeyboardLayouts)
         ];
-        if (root.suspendToDiskSupported || session.canHibernate)
-            all.push(slice("hibernate", plasma("@action:button", "&Hibernate"), "system-suspend-hibernate", true));
-        all.push(slice("layout", plasma("Button to change keyboard layout", "Switch layout"), "tt-web", layouts.hasMultipleKeyboardLayouts));
-        return all;
     }
 
     // ---- the lock pie. Nothing of it, nor of the pie engine, is loaded before
@@ -1254,7 +1197,7 @@ Item {
             target: pie.item
             function onUsed() { lock.wake(); }
             function onChosen(what) { lock.act(what); }
-            function onShutDown() {
+            function onGone() {
                 if (lock.uiVisible)
                     lock.focusInput();
             }

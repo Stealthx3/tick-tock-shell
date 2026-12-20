@@ -56,7 +56,8 @@ fail() {
 }
 
 run "$STAGE" org.ticktock.ember.desktop
-grep -q 'lockscreen/ember/\|did not load' "$home/greeter.log" && fail "Ember's lock screen has an error"
+# (Plasma's audio module is not on every computer.)
+grep -v '"org.kde.plasma.private.volume" is not installed' "$home/greeter.log" | grep -q 'lockscreen/ember/\|did not load' && fail "Ember's lock screen has an error"
 echo "ok: Ember's lock screen"
 
 run "$STAGE" org.kde.breeze.desktop
