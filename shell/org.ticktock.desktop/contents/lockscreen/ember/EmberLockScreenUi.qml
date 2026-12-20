@@ -374,7 +374,9 @@ Item {
         id: login
         objectName: "login"
         anchors.fill: parent
-        opacity: lock.shown
+        // Drawn once under the black at the start: else its first picture comes
+        // in the middle of the dial's way up, which stops for it.
+        opacity: cover.visible ? 0.01 : lock.shown
         // The field keeps the focus while it is not shown: that is how the first
         // key is not lost, here as in Plasma's.
         visible: opacity > 0
@@ -740,13 +742,19 @@ Item {
         ScriptAction { script: lock.home = 1 }
         NumberAnimation { target: face; property: "opacity"; to: 1; duration: Geometry.ms.login }
     }
-    // From black, as the login screen comes. It takes no input.
+    // From black, as the login screen comes. Keys arrive under it; a press here
+    // must not reach a button nobody sees yet.
     Rectangle {
+        id: cover
         objectName: "cover"
         anchors.fill: parent
         color: "black"
         visible: opacity > 0
         NumberAnimation on opacity { from: 1; to: 0; duration: Geometry.ms.fromBlack }
+        MouseArea {
+            anchors.fill: parent
+            onPressed: lock.wake()
+        }
     }
 
     Component.onCompleted: {
