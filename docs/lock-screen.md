@@ -20,6 +20,8 @@ There is nothing to choose or to install: it goes with the global theme. The des
 - **Reduced motion:** Ember Still, and Ember where animations are off in Plasma or in Tick-Tock, fade instead of moving.
 - **At rest it draws** once a second, when a tick lights, and no more.
 
+Everything is as large as on the login screen: a share of the screen's height, or the display's own scale where it has one (`Geometry.unitFor` in tick-tock-themes; one line, `unit`, in `ember/EmberLockScreenUi.qml`). Only the clock at rest is always the same share of the screen: its ring is 56 % of the height across, less where the screen is narrower than 32:27.
+
 Sizes, places and times are PLACEHOLDERS until the artbook has a lock screen.
 
 ## The lock pie

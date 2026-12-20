@@ -57,7 +57,7 @@ Item {
     readonly property var g: Geometry.login
     readonly property bool still: theme.item?.still === true || Kirigami.Units.longDuration <= 1
     /// How large everything is, in one place: the login screen's own rule.
-    readonly property real unit: Geometry.radiusFor(Math.round(height * Screen.devicePixelRatio)) / Screen.devicePixelRatio / Geometry.dial.radius
+    readonly property real unit: Geometry.unitFor(height, Screen.devicePixelRatio)
     /// The same for all that is not the login itself (Geometry.lock), smaller
     /// where that would not fit.
     readonly property var k: Geometry.lock
@@ -813,7 +813,8 @@ Item {
                 source: lock.picture
                 focused: activeFocus
                 border.color: lock.wrong ? lock.k.wrong : (focused ? lock.g.text : lock.g.accent)
-                opacity: lock.leaving ? 0.6 : 1
+                // Not dimmed when the password was right: The Timepiece goes on with it
+                // as it is here (EmberHandover.qml).
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: i18ndc("tick-tock-shell", "@action:button opens the lock screen's pie: sleep, switch user and more", "More actions")

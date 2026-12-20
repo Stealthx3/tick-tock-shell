@@ -601,6 +601,15 @@ private Q_SLOTS:
         QCOMPARE(g.rect("password"), QRectF(740, 660, 440, 68));
         QCOMPARE(g.item("ring")->position(), QPointF(960, 460));
         QCOMPARE(g.item("ring")->property("radius").toReal(), 100.0);
+        // Without a scale of its own a larger screen has all of it as much larger.
+        Greeter large;
+        QVERIFY(large.show({3440, 1440}));
+        QVERIFY(large.atClock());
+        QVERIFY(qAbs(large.item("ring")->property("radius").toReal() - 302.0 * 1440 / 1080) < 0.01);
+        large.key(Qt::Key_Shift);
+        QVERIFY(large.atLogin());
+        const QRectF field = large.rect("password");
+        QVERIFY(qAbs(field.x() - (1720 - 220 * 4 / 3.0)) < 0.01 && qAbs(field.y() - 880) < 0.01 && qAbs(field.width() - 440 * 4 / 3.0) < 0.01);
     }
 
     void nothingOverlaps_data()
@@ -868,6 +877,7 @@ private Q_SLOTS:
         timepiece.count = 3;
         Greeter g;
         QVERIFY(g.show() && g.atClock() && g.complete());
+        g.engine.collectGarbage(); // the answer is not among it
         QTRY_COMPARE(g.item("count")->property("text").toString(), u"3"_s);
         QVERIFY(g.item("count")->isVisible() && !g.item("lockGlyph")->isVisible());
         g.key(Qt::Key_Shift);
