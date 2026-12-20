@@ -25,9 +25,9 @@ play() {
         mark flip-off; fake move $(at 0 "$half") sleep 60 click left sleep 600; unmark
         fake move $(at 180 "$half") sleep 500
         want pull-notch glass-click=1
-        mark pull-notch; fake move $(at 180 "$half") sleep 60 down left sleep 100 $(out "$half" $((R + 150)) 5) sleep 200 $(out $((R + 150)) $((R + 20)) 5) sleep 200 up left sleep 600; unmark
+        mark pull-notch; fake move $(at 180 "$half") sleep 60 down left sleep 100 $(out "$half" $((R + 190)) 5) sleep 200 $(out $((R + 190)) $((R + 20)) 5) sleep 200 up left sleep 600; unmark
         want pull-done glass-click=1 soft-chime=1
-        mark pull-done; fake move $(at 180 "$half") sleep 60 down left sleep 100 $(out "$half" $((R + 150)) 5) sleep 300 up left sleep 1900; unmark
+        mark pull-done; fake move $(at 180 "$half") sleep 60 down left sleep 100 $(out "$half" $((R + 190)) 5) sleep 300 up left sleep 1900; unmark
         fake move $((${cx%.*} - 300)) "${cy%.*}" sleep 200 click right sleep 900
         set -- $(grep "TT summoned\|TT ready" "$log" | tail -n 1)
         cx=$((${cx%.*} - 300)); cy=${cy%.*}
