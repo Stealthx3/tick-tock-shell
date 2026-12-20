@@ -72,17 +72,20 @@ endif()
 # and Plasma's where Ember's does not load or is not the global theme.
 if(TICKTOCK_BUILD_HOST)
     find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick Test)
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS DBus)
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS I18n)
     add_executable(ticktock_lock_screen_test lock_screen_test.cpp)
     set_source_files_properties(qml/FallbackLockScreen.qml PROPERTIES QT_RESOURCE_ALIAS LockScreen.qml)
     qt_add_resources(ticktock_lock_screen_test lock_screen_fallback PREFIX /fallbacktheme FILES qml/FallbackLockScreen.qml)
-    target_link_libraries(ticktock_lock_screen_test PRIVATE Qt6::Quick Qt6::Test KF6::I18nQml)
+    target_link_libraries(ticktock_lock_screen_test PRIVATE Qt6::DBus Qt6::Quick Qt6::Test KF6::I18nQml)
     target_compile_definitions(ticktock_lock_screen_test PRIVATE
         QML_IMPORT_DIR="${CMAKE_BINARY_DIR}/bin"
         LOCK_SCREEN="${TICKTOCK_STAGE_DIR}/plasma/shells/${TICKTOCK_SHELL_PACKAGE}/contents/lockscreen")
-    add_test(NAME tick-tock-shell.host.lock-screen COMMAND ticktock_lock_screen_test)
+    # On a session bus of its own, with a stand-in for The Timepiece; the system
+    # bus is cut off in main(), so nothing here can reach a real logind.
+    add_test(NAME tick-tock-shell.host.lock-screen COMMAND dbus-run-session -- $<TARGET_FILE:ticktock_lock_screen_test>)
     set_tests_properties(tick-tock-shell.host.lock-screen PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 180)
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_DIRS=${TICKTOCK_STAGE_DIR}:/usr/local/share:/usr/share" TIMEOUT 300)
 endif()
 
 # ---- the session script ----------------------------------------------------------

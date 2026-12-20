@@ -11,6 +11,7 @@
 // recorded for System Settings.
 
 import QtQuick
+import QtQuick.Shapes
 import org.ticktock.controls
 import org.ticktock.input
 import org.ticktock.pieengine
@@ -32,10 +33,15 @@ Item {
 
     /// `slices` round `at`, where a length of the login's is `unit`.
     function show(slices, at, unit) {
+        // Without the input rows nothing could be chosen in it.
+        if (input.lastError !== "") {
+            console.warn("The lock pie takes no input:", input.lastError);
+            return;
+        }
         stage.scale = Geometry.lock.pie.scale * unit;
         hub.unit = unit;
         hub.at = at;
-        const menu = { format: "org.ticktock.menu", version: 2, menu: { id: "lock", label: "", items: slices } };
+        const menu = { format: "org.ticktock.menu", version: 2, menu: { id: "lock", label: i18ndc("tick-tock-shell", "@info", "Locked"), items: slices } };
         if (!controller.summonJson(JSON.stringify(menu), at.x / stage.scale, at.y / stage.scale, PieController.NodeChain, false, false, "", "pie")) {
             console.warn("The lock pie did not open:", controller.lastError);
             return;
@@ -90,7 +96,7 @@ Item {
         ControlLayer {
             anchors.fill: parent
             host: controls
-            motionScale: layer.still ? 0 : AnimationSpeed.motionScale
+            motionScale: view.speed.controls
         }
         PieInputArea {
             id: input
@@ -116,6 +122,44 @@ Item {
             enabled: controller.open
             acceptedButtons: Qt.NoButton
             onWheel: wheel => wheel.accepted = true
+        }
+    }
+
+    // Where a pull has to go, outside the rim of the slices that need one.
+    Repeater {
+        model: name.level === null || !controller.open ? [] : name.level.slices.filter(one => one.control === "pull" && one.enabled)
+        Shape {
+            id: notch
+            required property var modelData
+            readonly property real r: name.level.radius * 1.129 * stage.scale + 14 * hub.unit
+            readonly property real half: Math.min(18, (modelData.to - modelData.from) / 2 - 8)
+            function at(angle, radius) {
+                return Qt.point(hub.at.x + Math.sin(angle * Math.PI / 180) * radius, hub.at.y - Math.cos(angle * Math.PI / 180) * radius);
+            }
+            objectName: "pieNotch"
+            visible: !controller.held
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: Geometry.login.accent
+                strokeWidth: Math.max(1, 2 * hub.unit)
+                fillColor: "transparent"
+                startX: notch.at(notch.modelData.center - notch.half, notch.r - 10 * hub.unit).x
+                startY: notch.at(notch.modelData.center - notch.half, notch.r - 10 * hub.unit).y
+                PathLine {
+                    x: notch.at(notch.modelData.center - notch.half, notch.r).x
+                    y: notch.at(notch.modelData.center - notch.half, notch.r).y
+                }
+                PathArc {
+                    x: notch.at(notch.modelData.center + notch.half, notch.r).x
+                    y: notch.at(notch.modelData.center + notch.half, notch.r).y
+                    radiusX: notch.r
+                    radiusY: notch.r
+                }
+                PathLine {
+                    x: notch.at(notch.modelData.center + notch.half, notch.r - 10 * hub.unit).x
+                    y: notch.at(notch.modelData.center + notch.half, notch.r - 10 * hub.unit).y
+                }
+            }
         }
     }
 

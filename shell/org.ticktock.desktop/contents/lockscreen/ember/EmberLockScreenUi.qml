@@ -496,6 +496,8 @@ Item {
                     }
                     Line {
                         objectName: "date"
+                        // Gone while it crosses the ring.
+                        opacity: lock.clockHome > 0 && lock.clockHome < 1 ? Math.max(0, 3 * Math.abs(lock.clockHome - 0.45) - 0.65) : 1
                         at: lock.between(lock.height * inside.t.date / lock.k.height, inside.centre + inside.r.date.line * lock.ru, lock.clockHome)
                         factor: lock.between(Math.min(inside.t.dateSize / inside.r.date.size, inside.t.fit * lock.ru / Math.max(1, implicitWidth)),
                             Math.min(1, 0.94 * inside.r.fit * lock.ru / Math.max(1, implicitWidth)), lock.clockHome)
@@ -538,7 +540,8 @@ Item {
             readonly property var r: lock.k.ring
             x: lock.width / 2
             y: lock.between(column.y + avatar.y + avatar.height / 2, lock.height * r.y / lock.k.height, at)
-            opacity: lock.ring && lock.clockIdle ? 1 : lock.shown
+            // Fainter where the time passes through it.
+            opacity: lock.ring && lock.clockIdle ? 1 - 2.4 * at * (1 - at) : lock.shown
             visible: opacity > 0
             radius: lock.between(p.radius * login.u, r.radius * lock.ru, at)
             minorLength: lock.between(p.minor * login.u, r.minor * lock.ru, at)
@@ -927,6 +930,7 @@ Item {
                 // Its room is kept free, so nothing moves when a message comes.
                 y: login.belowField * login.u
                 width: parent.width
+                spacing: 4 * login.u
                 Item {
                     width: parent.width
                     height: lock.k.chip * login.u

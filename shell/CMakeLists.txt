@@ -26,4 +26,9 @@ add_custom_target(ticktock_stage_shell_package ALL
         "${TICKTOCK_STAGE_DIR}/plasma/shells/${TICKTOCK_SHELL_PACKAGE}"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${_lock_parts}"
         "${TICKTOCK_STAGE_DIR}/plasma/shells/${TICKTOCK_SHELL_PACKAGE}/contents/lockscreen/ember"
+    # The input rows, without which the lock pie does not open; installed they
+    # are tick-tock-input's.
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${TICKTOCK_STAGE_DIR}/tick-tock/input"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ticktockinput_SOURCE_DIR}/data/desktop-release1.json"
+        "${TICKTOCK_STAGE_DIR}/tick-tock/input/desktop-release1.json"
     COMMENT "Staging the shell package in ${TICKTOCK_STAGE_DIR}")
