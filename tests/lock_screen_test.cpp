@@ -18,6 +18,8 @@
 #include <QJSValue>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcess>
+#include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlPropertyMap>
@@ -34,6 +36,8 @@
 #include <QtMath>
 
 #include <memory>
+
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -923,6 +927,22 @@ private Q_SLOTS:
         }
     }
 
+    // The greeter ends with _exit() in the same moment: the call is out by then.
+    void theHandoverIsNotLost()
+    {
+        Service timepiece(u"org.ticktock.Timepiece"_s);
+        QVERIFY(timepiece.owned);
+        for (int i = 1; i <= 20; ++i) {
+            QProcess greeter;
+            greeter.setProcessChannelMode(QProcess::ForwardedChannels);
+            greeter.start(QCoreApplication::applicationFilePath(), {u"--last-call"_s});
+            QTRY_COMPARE_WITH_TIMEOUT(greeter.state(), QProcess::NotRunning, 10000);
+            QCOMPARE(greeter.exitCode(), 0);
+            QTRY_COMPARE(timepiece.handovers.size(), i);
+        }
+        QCOMPARE(timepiece.handovers.constLast(), u"{\"v\":1}"_s);
+    }
+
     // Absent, hanging or there: the lock ends as soon.
     void nobodyWaitsForTheTimepiece_data()
     {
@@ -1135,8 +1155,23 @@ private Q_SLOTS:
     }
 };
 
+// What the greeter does in its last moment, for theHandoverIsNotLost().
+static int lastCall(int argc, char **argv)
+{
+    QGuiApplication app(argc, argv);
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral(QML_IMPORT_DIR));
+    QQmlComponent component(&engine, QUrl::fromLocalFile(QStringLiteral(LOCK_SCREEN "/ember/EmberHandover.qml")));
+    QObject *handover = component.create();
+    if (!handover || !QMetaObject::invokeMethod(handover, "send", Q_ARG(QVariant, QVariantMap({{u"v"_s, 1}}))))
+        _exit(1);
+    _exit(0);
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 2 && qstrcmp(argv[1], "--last-call") == 0)
+        return lastCall(argc, argv);
     // Two screens, where the platform is the offscreen one.
     QTemporaryFile screens;
     if (qgetenv("QT_QPA_PLATFORM") == "offscreen" && screens.open()) {

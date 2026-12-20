@@ -56,10 +56,16 @@ Item {
 
     readonly property var g: Geometry.login
     readonly property bool still: theme.item?.still === true || Kirigami.Units.longDuration <= 1
+    /// How large everything is, in one place: the login screen's own rule.
     readonly property real unit: Geometry.radiusFor(Math.round(height * Screen.devicePixelRatio)) / Screen.devicePixelRatio / Geometry.dial.radius
-    /// The same for all that is not the login itself (Geometry.lock).
+    /// The same for all that is not the login itself (Geometry.lock), smaller
+    /// where that would not fit.
     readonly property var k: Geometry.lock
-    readonly property real ru: Math.min(height / k.height, width / k.width)
+    readonly property real ru: Math.min(unit, fits)
+    readonly property real fits: Math.min(height / k.height, width / k.width)
+    /// The clock at rest is always the same part of the screen: nothing on the
+    /// login screen is in its place.
+    readonly property real cu: fits
     /// Plasma's settings: the clock while nobody is there, or only with the prompt.
     readonly property bool clockIdle: config.alwaysShowClock && !config.hideClockWhenIdle
 
@@ -435,9 +441,9 @@ Item {
                 readonly property real centre: lock.height * r.y / lock.k.height
                 // The digits are in the middle, AM or PM hangs on their right:
                 // so from the middle the right side is the wider one.
-                readonly property real wide: digits.implicitWidth + (after.visible ? 2 * (after.implicitWidth + 12 * lock.ru) : 0)
-                readonly property real large: Math.min(1, (after.visible ? r.fitSuffix : r.fit) * lock.ru / Math.max(1, wide))
-                readonly property real small: Math.min(t.size / r.time.size, t.fit * lock.ru / Math.max(1, wide))
+                readonly property real wide: digits.implicitWidth + (after.visible ? 2 * (after.implicitWidth + 12 * lock.cu) : 0)
+                readonly property real large: Math.min(1, (after.visible ? r.fitSuffix : r.fit) * lock.cu / Math.max(1, wide))
+                readonly property real small: Math.min(t.size * lock.ru / (r.time.size * lock.cu), t.fit * lock.ru / Math.max(1, wide))
                 readonly property real factor: lock.between(small, large, lock.clockHome)
                 opacity: lock.clockIdle ? 1 : lock.shown
                 Item {
@@ -446,7 +452,7 @@ Item {
                     height: 1
                     x: (lock.width - width) / 2
                     y: lock.between(lock.height * inside.t.date / lock.k.height - (inside.t.date - inside.t.time) * lock.ru,
-                        inside.centre + (inside.r.time.middle + inside.r.time.size * inside.r.time.capital / 2 * inside.large) * lock.ru, lock.clockHome)
+                        inside.centre + (inside.r.time.middle + inside.r.time.size * inside.r.time.capital / 2 * inside.large) * lock.cu, lock.clockHome)
                     scale: inside.factor
                     transformOrigin: Item.Top
                     component Figures: Text {
@@ -459,7 +465,7 @@ Item {
                         id: digits
                         objectName: "time"
                         text: clock.split ? clock.digits : clock.time
-                        font { family: "Inter"; weight: Font.ExtraLight; pixelSize: Math.max(1, inside.r.time.size * lock.ru) }
+                        font { family: "Inter"; weight: Font.ExtraLight; pixelSize: Math.max(1, inside.r.time.size * lock.cu) }
                         Accessible.role: Accessible.StaticText
                         Accessible.name: clock.time
                     }
@@ -467,10 +473,10 @@ Item {
                         id: after
                         objectName: "suffix"
                         visible: clock.split
-                        x: digits.implicitWidth + 12 * lock.ru
+                        x: digits.implicitWidth + 12 * lock.cu
                         text: clock.suffix
                         color: lock.g.muted
-                        font { family: "Inter"; pixelSize: Math.max(1, inside.r.time.size * inside.r.time.suffix * lock.ru) }
+                        font { family: "Inter"; pixelSize: Math.max(1, inside.r.time.size * inside.r.time.suffix * lock.cu) }
                         Accessible.ignored: true
                     }
                 }
@@ -478,12 +484,12 @@ Item {
                     objectName: "date"
                     // Gone while it crosses the ring.
                     opacity: lock.clockHome > 0 && lock.clockHome < 1 ? Math.max(0, 3 * Math.abs(lock.clockHome - 0.45) - 0.65) : 1
-                    at: lock.between(lock.height * inside.t.date / lock.k.height, inside.centre + inside.r.date.line * lock.ru, lock.clockHome)
-                    factor: lock.between(Math.min(inside.t.dateSize / inside.r.date.size, inside.t.fit * lock.ru / Math.max(1, implicitWidth)),
-                        Math.min(1, 0.94 * inside.r.fit * lock.ru / Math.max(1, implicitWidth)), lock.clockHome)
+                    at: lock.between(lock.height * inside.t.date / lock.k.height, inside.centre + inside.r.date.line * lock.cu, lock.clockHome)
+                    factor: lock.between(Math.min(inside.t.dateSize * lock.ru / (inside.r.date.size * lock.cu), inside.t.fit * lock.ru / Math.max(1, implicitWidth)),
+                        Math.min(1, 0.94 * inside.r.fit * lock.cu / Math.max(1, implicitWidth)), lock.clockHome)
                     text: clock.date
                     color: lock.g.muted
-                    font { family: "Inter"; pixelSize: Math.max(1, inside.r.date.size * lock.ru) }
+                    font { family: "Inter"; pixelSize: Math.max(1, inside.r.date.size * lock.cu) }
                 }
             }
         }
@@ -500,11 +506,11 @@ Item {
             // Fainter where the time passes through it.
             opacity: lock.clockIdle ? 1 - 2.4 * at * (1 - at) : lock.shown * column.opacity
             visible: opacity > 0
-            radius: lock.between(p.radius * login.u, r.radius * lock.ru, at)
-            minorLength: lock.between(p.minor * login.u, r.minor * lock.ru, at)
-            majorLength: lock.between(p.major * login.u, r.major * lock.ru, at)
-            minorWidth: lock.between(p.minorWidth * login.u, r.minorWidth * lock.ru, at)
-            majorWidth: lock.between(p.majorWidth * login.u, r.majorWidth * lock.ru, at)
+            radius: lock.between(p.radius * login.u, r.radius * lock.cu, at)
+            minorLength: lock.between(p.minor * login.u, r.minor * lock.cu, at)
+            majorLength: lock.between(p.major * login.u, r.major * lock.cu, at)
+            minorWidth: lock.between(p.minorWidth * login.u, r.minorWidth * lock.cu, at)
+            majorWidth: lock.between(p.majorWidth * login.u, r.majorWidth * lock.cu, at)
             time: clock.minutes
             marks: at
             /// The password on its way goes round it once and again.
