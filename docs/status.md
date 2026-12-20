@@ -191,9 +191,13 @@ The maintainer asked for a lock screen for the default theme and decided its loo
 
 - **Done:** `contents/lockscreen/ember/`, shown with the global themes Ember and Ember Still only; the login screen's parts come from tick-tock-themes at build time; `LockScreen.qml` goes on to the next lock screen where one does not load.
 - **With The Timepiece:** the greeter reads `RecallCount` and sends `UnlockFrom` (`docs/lock-screen.md`, "The handover"). The arrival after it is tick-tock-timepiece's; without it The Timepiece is simply there.
+- **Size:** `Geometry.unitFor` from tick-tock-themes (the login screen's rule); the resting clock is a share of the screen's height.
+- **The handover is sent with tick-tock-themes' `LastCall`:** up to Plasma 6.7 the greeter ends with `_exit()` at once, and an asynchronous call (Qt's or Plasma's D-Bus module) is still queued then and lost (2 of 6 in the greeter before). With it 4 of 4 in the greeter and 20 of 20 in `theHandoverIsNotLost`; the greeter ends about 100 ms after Enter either way.
+- **Read with tick-tock-themes' `BusProperty`:** Plasma's D-Bus module drops answers whose reply object is collected first (`theCount` failed intermittently on Ubuntu and always on Debian).
 - **Media controls** are on in this package's `config.xml`, as in Plasma's, and now in the settings page's own default too.
 - **Fixed with it:** on Plasma 6.8 this package's lock screen (6.6's) does not load, and kscreenlocker 6.8.4's built-in one, which showed instead, did not take the right password (tested in a container with `--testing`). Now the installed Plasma's own shows there.
 - **Merge order:** tick-tock-themes' `feat/ember-lockscreen`, then its pin here, then this. Until the pin moves, the configure step stops with a message that says so.
 - **Tests:** `host.lock-screen` (Plasma 6.3, 6.6 and 6.8), `e2e.lock-screen` (the greeter itself). By hand in the greeter, with a made-up person and PAM: a wrong and the right password, the states, the lock pie against stand-ins for logind and the session services, a broken file.
-- **Open:** not seen on real hardware, nor in a session that is locked for real; a fingerprint reader and a smartcard only with stand-ins; buttons for 6.8's other ways to unlock.
+- **Open:** not seen on real hardware (the Dell was off: nothing of it on a GPU), nor in a session that is locked for real; a fingerprint reader and a smartcard only with stand-ins; buttons for 6.8's other ways to unlock.
+- **Seen, not changed:** tick-tock-table calls Plasma's D-Bus module with `interface:`, which it does not know (it is `iface`): those calls go out without an interface, which Qt services forgive and others do not; and its replies can be collected before they come, as above.
 - **Open, not from this change:** on Plasma 6.7, this package's copy of Plasma's lock screen has no Sleep and Hibernate, as the greeter no longer offers them that way. The installed Plasma's own has.
