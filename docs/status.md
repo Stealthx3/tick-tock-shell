@@ -184,3 +184,14 @@ For tick-tock-themes#174 and #176 (merged), once `version-pins.txt` includes the
 
 - Change 6 of the file pie proposal, approved by the maintainer: `session/xdg/dolphinrc` sets Dolphin's own `[ContextMenu] ShowCopyMoveMenu=true` in Tick-Tock sessions only, so that Organize in the file pie leads with Move To in Dolphin as on the desktop. It is a default: what someone chooses in Dolphin (Configure Dolphin, Context Menu) wins, and `~/.config/dolphinrc` is not written.
 - Test: `tests/session/test-session-dolphin.sh`.
+
+## Ember's lock screen (2026-12-20, branch `feat/ember-lockscreen`)
+
+The maintainer asked for a lock screen for the default theme. `docs/lock-screen.md` describes it. **The look waits for the maintainer**, and so does what is behind the dial (`backdrop`, one switch).
+
+- **Done:** `contents/lockscreen/ember/`, shown with the global themes Ember and Ember Still only; the login screen's parts come from tick-tock-themes at build time; `LockScreen.qml` goes on to the next lock screen where one does not load.
+- **Fixed with it:** on Plasma 6.8 this package's lock screen (6.6's) does not load, and kscreenlocker 6.8.4's built-in one, which showed instead, did not take the right password (tested in a container with `--testing`). Now the installed Plasma's own shows there.
+- **Merge order:** tick-tock-themes' `feat/ember-lockscreen`, then its pin here, then this. Until the pin moves, the configure step stops with a message that says so.
+- **Tests:** `host.lock-screen` (Plasma 6.3, 6.6 and 6.8), `e2e.lock-screen` (the greeter itself). By hand in the greeter, with a made-up person and PAM: a wrong and the right password, no password, two screens, the on-screen keyboard, the volume display, a broken file.
+- **Open:** not seen on real hardware, nor in a session that is locked for real; a fingerprint reader and a smartcard only with stand-ins; buttons for 6.8's other ways to unlock.
+- **Open, not from this change:** on Plasma 6.7, this package's copy of Plasma's lock screen has no Sleep and Hibernate, as the greeter no longer offers them that way. The installed Plasma's own has.

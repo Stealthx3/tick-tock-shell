@@ -67,6 +67,24 @@ if(TICKTOCK_BUILD_RENDERER)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=rhi;QSG_RHI_BACKEND=null")
 endif()
 
+# ---- the lock screen ---------------------------------------------------------------
+# The staged shell package's, with stand-ins for kscreenlocker's greeter: Ember's,
+# and Plasma's where Ember's does not load or is not the global theme.
+if(TICKTOCK_BUILD_HOST)
+    find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Quick Test)
+    find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS I18n)
+    add_executable(ticktock_lock_screen_test lock_screen_test.cpp)
+    set_source_files_properties(qml/FallbackLockScreen.qml PROPERTIES QT_RESOURCE_ALIAS LockScreen.qml)
+    qt_add_resources(ticktock_lock_screen_test lock_screen_fallback PREFIX /fallbacktheme FILES qml/FallbackLockScreen.qml)
+    target_link_libraries(ticktock_lock_screen_test PRIVATE Qt6::Quick Qt6::Test KF6::I18nQml)
+    target_compile_definitions(ticktock_lock_screen_test PRIVATE
+        QML_IMPORT_DIR="${CMAKE_BINARY_DIR}/bin"
+        LOCK_SCREEN="${TICKTOCK_STAGE_DIR}/plasma/shells/${TICKTOCK_SHELL_PACKAGE}/contents/lockscreen")
+    add_test(NAME tick-tock-shell.host.lock-screen COMMAND ticktock_lock_screen_test)
+    set_tests_properties(tick-tock-shell.host.lock-screen PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 180)
+endif()
+
 # ---- the session script ----------------------------------------------------------
 if(TICKTOCK_BUILD_HOST)
     add_test(NAME tick-tock-shell.session.version-check
@@ -110,6 +128,14 @@ if(TICKTOCK_BUILD_HOST)
                     "${CMAKE_SOURCE_DIR}/session/systemd/plasma-plasmashell.conf")
         set_tests_properties(tick-tock-shell.e2e.crash-recovery PROPERTIES
             LABELS e2e TIMEOUT 240 SKIP_RETURN_CODE 77)
+        add_test(NAME tick-tock-shell.e2e.lock-screen
+            COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/e2e/test-nested-lock-screen.sh"
+                    "${CMAKE_SOURCE_DIR}/scripts/nested-session.sh"
+                    "${TICKTOCK_STAGE_DIR}"
+                    "${CMAKE_BINARY_DIR}/bin"
+                    "${TICKTOCK_SHELL_PACKAGE}")
+        set_tests_properties(tick-tock-shell.e2e.lock-screen PROPERTIES
+            LABELS e2e TIMEOUT 200 SKIP_RETURN_CODE 77)
         # GTK menu bars stay in their windows (the maintainer's decision of
         # 2026-12-17): real kded appmenu, kde-gtk-config and appmenu-gtk-module.
         add_test(NAME tick-tock-shell.e2e.gtk-menubar
