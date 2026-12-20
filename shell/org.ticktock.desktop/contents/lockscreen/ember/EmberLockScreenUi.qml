@@ -12,7 +12,7 @@
 // their order; compare them when Plasma's change. Only the greeter ends the lock:
 // Qt.quit() does nothing while the authenticator has not unlocked.
 //
-// The dial, the backdrop, Avatar, LoginField and LoginPill are the login
+// The backdrop, the ring, Avatar, LoginField and LoginPill are the login
 // screen's, from tick-tock-themes (shell/CMakeLists.txt puts them here).
 // `root` is LockScreen.qml; `config`, `wallpaper` and `authenticator` are the
 // greeter's. The startup study has no lock screen: what is not the login
@@ -766,7 +766,7 @@ Item {
         objectName: "login"
         anchors.fill: parent
         // Drawn once under the black at the start: else its first picture comes
-        // in the middle of the dial's way up, which stops for it.
+        // in the middle of the clock's way up, which stops for it.
         opacity: cover.visible ? 0.01 : lock.shown
         // The field keeps the focus while it is not shown: that is how the first
         // key is not lost, here as in Plasma's.
@@ -1011,6 +1011,8 @@ Item {
                     textFormat: Text.PlainText
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: Math.max(1, 0.75 * button.b.caption * login.u)
                     color: lock.g.muted
                     font { family: "Inter"; pixelSize: Math.max(1, button.b.caption * login.u) }
                     Accessible.ignored: true

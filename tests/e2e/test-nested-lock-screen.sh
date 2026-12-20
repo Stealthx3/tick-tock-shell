@@ -5,7 +5,8 @@
 # End-to-end check of the lock screen: kscreenlocker's own greeter, with
 # --testing (it locks nothing), loads the staged shell package in a headless
 # nested KWin. With Ember it must be Ember's, with no error in any of its files;
-# with a broken file of Ember's, and with Breeze, it must be one of Plasma's,
+# also with every part broken that it can do without;
+# with a broken file it needs, and with Breeze, it must be one of Plasma's,
 # not the greeter's last resort. What the lock screen does is tested in
 # lock_screen_test.cpp; unlocking for real needs a password, by hand
 # (docs/lock-screen.md).
@@ -66,7 +67,16 @@ echo "ok: Plasma's lock screen with another global theme"
 
 mkdir "$home/share"
 cp -R "$STAGE/plasma" "$home/share/"
-echo nonsense >>"$home/share/plasma/shells/$SHELL_ID/contents/lockscreen/ember/LoginField.qml"
+ember="$home/share/plasma/shells/$SHELL_ID/contents/lockscreen/ember"
+for part in "$ember"/Ember*.qml; do
+    case "$part" in */EmberLockScreenUi.qml) ;; *) echo nonsense >"$part" ;; esac
+done
+run "$home/share" org.ticktock.ember.desktop
+grep -q 'did not load' "$home/greeter.log" && fail "Ember's lock screen needs a part that it should do without"
+grep -q 'EmberCount.qml' "$home/greeter.log" || fail "the broken parts were not even tried"
+echo "ok: Ember's lock screen with all its extra parts broken"
+
+echo nonsense >>"$ember/LoginField.qml"
 run "$home/share" org.ticktock.ember.desktop
 grep -q 'did not load: ember/EmberLockScreenUi.qml' "$home/greeter.log" || fail "a broken file went unnoticed"
 grep -q 'did not load: file:///usr/share' "$home/greeter.log" && fail "nor did Plasma's load"

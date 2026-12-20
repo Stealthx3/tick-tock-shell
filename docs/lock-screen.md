@@ -1,32 +1,69 @@
 # The lock screen
 
-With the global theme Tick-Tock Ember, or Ember Still, the lock screen of a Tick-Tock session is Ember's. While nobody is there, Ember's dial is a clock, with the time and the date below it. A key, a click, a touch or the pointer takes the dial to its place on the login screen, and the picture, the name and the password come in below, as there. With any other global theme it is Plasma's own lock screen, and a plain Plasma session always has that.
+With the global theme Tick-Tock Ember, or Ember Still, the lock screen of a Tick-Tock session is Ember's. While nobody is there it shows the time in a ring of seconds, with the locked Timepiece below and what plays at the left. A key, a click, a touch or the pointer brings the login: the ring closes round the picture, the time goes up, the Timepiece's halves go to the corners, the music to the top left, and the name and the password come in. With any other global theme it is Plasma's own lock screen, and a plain Plasma session always has that.
 
-There is nothing to choose or to install: it goes with the global theme.
+There is nothing to choose or to install: it goes with the global theme. The design is the maintainer's plates and decisions of 2026-12-20.
 
 ## What it does
 
-- **The first key counts.** What is typed while the dial still moves, the first key included, is in the password. Only Enter, as the first key, just wakes it.
+- **The first key counts.** What is typed while everything still moves, the first key included, is in the password. Only Enter, as the first key, just wakes it.
 - **Back to the clock** with Escape, or after 10 seconds without input. What was typed is gone then. Plasma's keeps a half-typed password on the screen; here nothing is left behind for the next person.
-- **A wrong password:** the field shakes, "Unlocking failed" is under it, and for three seconds nothing can be typed, as in Plasma's. Caps Lock, PAM's own messages, and the fingerprint and smartcard hints are in the same place.
-- **The bottom row:** the keyboard layout where there are several, the on-screen keyboard where KWin has one, the battery; and Switch User, Sleep and Hibernate where the system allows them. As in Plasma's, KWin shows the on-screen keyboard for a finger, not for a mouse.
+- **The clock:** the seconds light the ring's ticks, and the hour (light) and the minute (amber) are marked on its rim. The time is in the form of the person's region, with AM or PM small beside it; the date is without the year.
+- **The locked Timepiece:** the network, the sound, the battery and the keyboard layout, each where there is one. In the middle is **how many** notifications wait, or a lock where none do. Nothing else about them is asked for or shown: no text, no sender, no app.
+- **While the password is checked** the ring fills. **A wrong one:** the ring, the picture's edge and the field are red, the field shakes, "Unlocking failed" is under it, and for three seconds nothing can be typed, as in Plasma's. Caps Lock, PAM's own messages, and the fingerprint and smartcard hints are in the same place.
+- **The buttons under the field:** Switch User, the on-screen keyboard where KWin has one, and the keyboard layout where there are several. As in Plasma's, KWin shows the on-screen keyboard for a finger, not for a mouse.
+- **The lock pie:** a click on the picture (also a right-click, a long press, or Enter, Space or Menu while it has the focus). See below.
+- **Music:** what plays, with its buttons. On unless it is turned off in System Settings. Only a cover that is a file on this computer is shown: the greeter loads nothing from the network.
 - **Several screens:** each has the clock, and the login is on the one that is used. The password is the same on all of them.
 - **Without a password** (an account that has none) a button unlocks.
-- **Settings:** System Settings, Screen Locking, Appearance. "Show clock" and "Media controls" do what they do in Plasma's. "Never" leaves the dial out.
+- **Settings:** System Settings, Screen Locking, Appearance. "Show clock" and "Media controls" do what they do in Plasma's. "Never" leaves the time out.
 - **Reduced motion:** Ember Still, and Ember where animations are off in Plasma or in Tick-Tock, fade instead of moving.
-- **At rest it draws nothing** but once a minute, when a tick lights.
+- **At rest it draws** once a second, when a tick lights, and no more.
 
-Everything that is not the login screen's is a PLACEHOLDER until the artbook has a lock screen.
+Sizes, places and times are PLACEHOLDERS until the artbook has a lock screen.
 
-## What is behind the dial
+## The lock pie
+
+It has what Plasma's lock screen offers, where that offers it, and the two for the keyboard. **No Restart, Shut down or Log out** (the maintainer, 2026-12-20), and nothing in these files can ask for them.
+
+| Place | Slice | There when |
+| --- | --- | --- |
+| 12 o'clock | Switch User | Plasma's session can switch |
+| 2 | Virtual Keyboard | KWin has one |
+| 4 | empty | never |
+| 6 | Hibernate | the greeter or Plasma's session says it can |
+| 8 | Sleep | the greeter or Plasma's session says it can |
+| 10 | Switch layout | there are several layouts |
+
+A slice that is not there leaves its place empty, so the others are always in the same direction. A letter typed over the pie shuts it and goes into the password. The pie engine is loaded when the picture is first pressed; where it or its input rows are missing, the click does nothing.
+
+## The parts that can fail
+
+The password comes first. These are files of their own, loaded one after another once the field works. One that is missing, broken or without an answer is not there, and nothing else changes: `EmberCount`, `EmberHandover`, `EmberNetwork`, `EmberBattery`, `EmberVolume`, `EmberMediaControls`, `EmberKeyboard`, `EmberLockPie`. What they ask over D-Bus they ask without waiting.
+
+**The weather** is not among them yet: neither Tick-Tock nor Plasma keeps it anywhere the greeter could read it (Plasma's weather widget fetches it into its own memory), and the greeter makes no network request. Its place is ready and takes no room: a file here that draws it, named in `weather` in `ember/EmberLockScreenUi.qml`, with `unit` and `there` as the others have them.
+
+## The handover
+
+When the right password is in, the greeter sends The Timepiece one D-Bus call, without waiting for an answer, and ends at once:
+
+`org.ticktock.Timepiece`, `/Timepiece`, `org.ticktock.Timepiece.UnlockFrom(s)`, with JSON:
+
+```json
+{"v":1,"screen":"DP-1","picture":{"x":960,"y":460,"d":160,"file":""},"left":{"x":24,"y":998,"w":160,"h":48},"right":{"x":1704,"y":998,"w":192,"h":48},"still":false}
+```
+
+Numbers are logical pixels from the top left of that screen; the picture's `x` and `y` are its middle, `file` is empty without a picture of the person's own. It comes from the screen with the login and the keyboard. Where nobody had woken the screen (a fingerprint on the clock), there is no call, as there is no picture to start from. The number of waiting notifications is The Timepiece's property `RecallCount`, read every 10 seconds while nobody is there.
+
+## What is behind it
 
 One switch, `backdrop` in `ember/EmberLockScreenUi.qml`:
 
 | `backdrop` | |
 | --- | --- |
-| `"ember"` (now) | Ember's backdrop, as on the login screen. Plasma's setting for a lock screen wallpaper does nothing. |
+| `"chosen"` (now; the maintainer, 2026-12-20) | Ember's backdrop until a wallpaper is picked in Plasma's setting for the lock screen, then that one, dimmed. |
+| `"ember"` | Ember's backdrop, as on the login screen. Plasma's setting does nothing. |
 | `"wallpaper"` | The wallpaper from Plasma's setting, dimmed. Who never set one gets Plasma's default picture. |
-| `"chosen"` | Ember's backdrop until a wallpaper is picked in that setting, then that one, dimmed. |
 
 ## There is always a place for the password
 
@@ -47,11 +84,11 @@ If a lock screen ever does not take the password: from another console (Ctrl+Alt
 
 ## Where it comes from
 
-`shell/org.ticktock.desktop/contents/lockscreen/ember/`, and the login screen's parts (the dial, the backdrop, the field, the picture, the pills) from tick-tock-themes at its pin: the build puts them in the same folder (`shell/CMakeLists.txt`). They are not in this repository.
+`shell/org.ticktock.desktop/contents/lockscreen/ember/`, and the login screen's parts (the backdrop, the ring, the field, the picture, the pill) from tick-tock-themes at its pin: the build puts them in the same folder (`shell/CMakeLists.txt`). They are not in this repository.
 
 What talks to the authenticator follows Plasma's `LockScreenUi.qml` and `MainBlock.qml`. When Plasma's change, compare them.
 
-Tests: `host.lock-screen` (stand-ins for the greeter) and `e2e.lock-screen` (the greeter itself, in a nested KWin). To see it, and to unlock it for real, without locking anything:
+Tests: `host.lock-screen` (stand-ins for the greeter, The Timepiece and the session, on a D-Bus of its own) and `e2e.lock-screen` (the greeter itself, in a nested KWin). To see it, and to unlock it for real, without locking anything:
 
 ```sh
 scripts/nested-session.sh --data build/share -- \
