@@ -280,20 +280,40 @@ struct Greeter {
         click("avatar");
         return QTest::qWaitFor([this] { return pieOpen(); }, 10000);
     }
-    /// The pie's slices as the lock screen makes them; "-" after an empty place.
-    /// The two for the keyboard are as this computer has them.
+    /// The pie's slices as the lock screen makes them, by their ids. It makes no
+    /// empty place: one would come out as "gap".
     QStringList slices() const
     {
         QVariant all;
         QMetaObject::invokeMethod(item("ember"), "slices", Q_RETURN_ARG(QVariant, all));
         QStringList out;
-        for (const QVariant &each : (all.canConvert<QJSValue>() ? all.value<QJSValue>().toVariant() : all).toList()) {
+        for (const QVariant &each : list(all)) {
             const QVariantMap slice = each.toMap();
-            const QString id = slice.value(u"id"_s).toString();
-            out << id + (slice.value(u"gap"_s).toBool() && id != u"keyboard"_s && id != u"layout"_s ? u"-"_s : QString());
+            out << (slice.value(u"gap"_s).toBool() ? u"gap"_s : slice.value(u"id"_s).toString());
         }
         return out;
     }
+    static QVariantList list(const QVariant &value) { return (value.canConvert<QJSValue>() ? value.value<QJSValue>().toVariant() : value).toList(); }
+    static QVariantMap map(const QVariant &value) { return (value.canConvert<QJSValue>() ? value.value<QJSValue>().toVariant() : value).toMap(); }
+    /// The two for the keyboard, as the buttons under the field have them, here
+    /// set by hand instead of by this computer.
+    void offer(bool keyboard, bool layout)
+    {
+        item("onScreenKeyboard")->setProperty("on", keyboard);
+        item("layout")->setProperty("on", layout);
+    }
+    /// The open pie's slices as the engine lays them out: id, and where its middle is.
+    QList<std::pair<QString, qreal>> drawn() const
+    {
+        QList<std::pair<QString, qreal>> out;
+        for (const QVariant &each : list(map(item("pieName")->property("level")).value(u"slices"_s))) {
+            const QVariantMap slice = map(each);
+            out << std::pair(slice.value(u"gap"_s).toBool() ? u"gap"_s : slice.value(u"id"_s).toString(), slice.value(u"center"_s).toReal());
+        }
+        return out;
+    }
+    /// The id of the slice that is pointed at, or "" for none.
+    QString aimed() const { return map(item("pieName")->property("slice")).value(u"id"_s).toString(); }
     bool pieOpen() const { return item("pie")->property("open").toBool(); }
     /// Where a slice is drawn: `angle` clockwise from 12, `far` from the middle.
     QPoint slice(qreal angle, qreal far = 180) const
@@ -772,6 +792,7 @@ private Q_SLOTS:
     {
         Greeter g;
         QVERIFY(g.show() && g.atClock());
+        g.offer(false, false);
         QSignalSpy sleep(g.root(), SIGNAL(suspendToRam()));
         g.root()->setProperty("suspendToRamSupported", true);
         // Nothing of it is there before the picture is pressed, at rest neither.
@@ -780,10 +801,11 @@ private Q_SLOTS:
         QVERIFY(!g.item("pie")->property("active").toBool());
         QVERIFY(g.openPie());
         QTRY_COMPARE(g.item("face")->opacity(), 0.0); // its rim would cut the time in two
-        // Sleep, at 8 o'clock.
-        g.pointAt(g.slice(240));
+        // Switch User and Sleep: Sleep at 6 o'clock.
+        g.pointAt(g.slice(180));
         QTRY_VERIFY(g.item("pieName")->isVisible());
-        QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(240));
+        QCOMPARE(g.aimed(), u"sleep"_s);
+        QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(180));
         QTRY_COMPARE(sleep.count(), 1);
         QTRY_VERIFY(!g.pieOpen());
         QVERIFY(g.session.asked.isEmpty());
@@ -809,20 +831,113 @@ private Q_SLOTS:
         QCOMPARE(g.unlocks, 1);
     }
 
-    // What Plasma's lock screen offers, where it offers it. What there is nothing
-    // for leaves its place empty, and the others keep theirs.
+    // What Plasma's lock screen offers, where it offers it, in a fixed order, and
+    // nothing else: no empty place either.
     void whatIsInThePie()
     {
         Greeter g;
         QVERIFY(g.show());
+        g.offer(false, false);
         g.session.hibernates = true;
-        QCOMPARE(g.slices(), QStringList({u"user"_s, u"keyboard"_s, u"empty-"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s}));
+        QCOMPARE(g.slices(), QStringList({u"user"_s, u"hibernate"_s, u"sleep"_s}));
+        g.offer(true, true);
+        QCOMPARE(g.slices(), QStringList({u"user"_s, u"keyboard"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s}));
         g.session.hibernates = g.session.suspends = g.session.user = false;
-        QCOMPARE(g.slices(), QStringList({u"user-"_s, u"keyboard"_s, u"empty-"_s, u"hibernate-"_s, u"sleep-"_s, u"layout"_s}));
+        QCOMPARE(g.slices(), QStringList({u"keyboard"_s, u"layout"_s}));
+        g.offer(false, false);
+        QCOMPARE(g.slices(), QStringList());
         // The greeter's own word for it, up to Plasma 6.6.
         g.root()->setProperty("suspendToRamSupported", true);
         g.root()->setProperty("suspendToDiskSupported", true);
-        QCOMPARE(g.slices(), QStringList({u"user-"_s, u"keyboard"_s, u"empty-"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s}));
+        QCOMPARE(g.slices(), QStringList({u"hibernate"_s, u"sleep"_s}));
+    }
+
+    // The slices there are share the circle evenly (the maintainer, 2026-12-20):
+    // the first at 12, the rest clockwise in the order above. Each is chosen
+    // where it is drawn.
+    void thePieIsEven_data()
+    {
+        QTest::addColumn<bool>("keyboard");
+        QTest::addColumn<bool>("hibernate");
+        QTest::addColumn<bool>("layout");
+        QTest::addColumn<QStringList>("ids");
+        QTest::newRow("3") << false << false << true << QStringList({u"user"_s, u"sleep"_s, u"layout"_s});
+        QTest::newRow("4") << true << false << true << QStringList({u"user"_s, u"keyboard"_s, u"sleep"_s, u"layout"_s});
+        QTest::newRow("4 with hibernate") << false << true << true << QStringList({u"user"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s});
+        QTest::newRow("5") << true << true << true << QStringList({u"user"_s, u"keyboard"_s, u"hibernate"_s, u"sleep"_s, u"layout"_s});
+    }
+    void thePieIsEven()
+    {
+        QFETCH(bool, keyboard);
+        QFETCH(bool, hibernate);
+        QFETCH(bool, layout);
+        QFETCH(QStringList, ids);
+        Greeter g;
+        QVERIFY(g.show());
+        g.offer(keyboard, layout);
+        g.session.hibernates = hibernate;
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        QVERIFY(g.openPie());
+        const auto drawn = g.drawn();
+        QCOMPARE(drawn.size(), ids.size());
+        const qreal width = 360.0 / ids.size();
+        for (qsizetype i = 0; i < ids.size(); ++i) {
+            QCOMPARE(drawn[i].first, ids[i]);
+            QVERIFY2(std::abs(std::remainder(drawn[i].second - i * width, 360.0)) < 0.01, qPrintable(u"%1 at %2"_s.arg(ids[i]).arg(drawn[i].second)));
+            // Where it is drawn, its middle and near both its edges.
+            for (const qreal off : {0.0, -0.4 * width, 0.4 * width}) {
+                g.pointAt(g.slice(i * width + off));
+                QTRY_COMPARE(g.aimed(), ids[i]);
+            }
+        }
+        // The ones that ask the session do what they say, from where they are.
+        for (const QString &what : {u"user"_s, u"hibernate"_s, u"sleep"_s}) {
+            const qsizetype i = ids.indexOf(what);
+            if (i < 0)
+                continue;
+            if (!g.awake())
+                g.key(Qt::Key_Shift);
+            if (!g.pieOpen())
+                QVERIFY(g.openPie());
+            g.session.asked.clear();
+            g.pointAt(g.slice(i * width));
+            QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(i * width));
+            QTRY_VERIFY(!g.pieOpen());
+            QCOMPARE(g.session.asked, QStringList({what == u"sleep"_s ? u"suspend"_s : what}));
+        }
+    }
+
+    // With one slice it is still a pie: the whole ring is that slice, wherever
+    // the pointer is round the picture, and a click there chooses it. Nothing is
+    // done by the click on the picture alone.
+    void thePieWithOneSlice()
+    {
+        Greeter g;
+        QVERIFY(g.show());
+        g.offer(false, false);
+        g.session.user = false;
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        QCOMPARE(g.slices(), QStringList({u"sleep"_s}));
+        QVERIFY(g.openPie());
+        QCOMPARE(g.session.asked, QStringList());
+        QCOMPARE(g.drawn().size(), 1);
+        QCOMPARE(g.drawn()[0].first, u"sleep"_s);
+        for (const qreal angle : {0, 90, 180, 270}) {
+            g.pointAt(g.slice(angle));
+            QTRY_COMPARE(g.aimed(), u"sleep"_s);
+        }
+        QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(270));
+        QTRY_VERIFY(!g.pieOpen());
+        QCOMPARE(g.session.asked, QStringList({u"suspend"_s}));
+        // And with none there is no pie: the click on the picture does nothing.
+        g.session.suspends = false;
+        g.key(Qt::Key_Shift);
+        g.click("avatar");
+        QTest::qWait(500);
+        QVERIFY(!g.pieOpen());
+        QCOMPARE(g.session.asked, QStringList({u"suspend"_s}));
     }
 
     // No way to restart, shut down or log out, as in Plasma's: not by any click,
@@ -832,6 +947,7 @@ private Q_SLOTS:
         Greeter g;
         g.session.hibernates = true;
         QVERIFY(g.show());
+        g.offer(false, false);
         g.key(Qt::Key_Shift);
         QVERIFY(g.atLogin());
         for (int angle = 0; angle < 360; angle += 30) {

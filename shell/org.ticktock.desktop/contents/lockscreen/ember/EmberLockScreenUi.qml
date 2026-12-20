@@ -325,9 +325,10 @@ Item {
             seen = seen || hovered;
             last = at;
         }
-        // It went to another screen: the login goes with it.
+        // It went to another screen: the login goes with it. The open lock pie
+        // takes the hover from here too, but the pointer is still on this screen.
         onHoveredChanged: {
-            if (!hovered && Qt.application.screens.length > 1 && !keyboardPanel.active)
+            if (!hovered && Qt.application.screens.length > 1 && !keyboardPanel.active && !pie.open)
                 lock.uiVisible = false;
         }
     }
@@ -1142,21 +1143,20 @@ Item {
         }
     }
     /// The lock pie's slices, clockwise from 12: what Plasma's lock screen offers,
-    /// where it offers it, and the two for the keyboard. No restart, shut down or
-    /// log out (the maintainer, 2026-12-20). Six places, so that each slice is
-    /// always in the same one; what there is nothing for leaves its place empty,
-    /// and 4 o'clock is empty.
+    /// where it offers it, and the two for the keyboard (as the buttons under the
+    /// field have them). No restart, shut down or log out (the maintainer,
+    /// 2026-12-20). Only what there is, spread evenly round the circle, as the
+    /// engine spreads any pie's items (the maintainer, 2026-12-20): the first at
+    /// 12, the rest in this order, with no empty places.
     function slices() {
         const plasma = (context, words) => plain(i18ndc("plasma_shell_org.kde.plasma.desktop", context, words));
-        const slice = (id, label, icon, allowed) => allowed ? { id: id, label: label, icon: icon, action: { type: id } } : { id: id, gap: true };
-        return [
+        const slice = (id, label, icon, allowed) => allowed ? [{ id: id, label: label, icon: icon, action: { type: id } }] : [];
+        return [].concat(
             slice("user", plasma("@action:button", "Switch &User"), "tt-friends", session.canSwitchUser),
             slice("keyboard", plasma("Button to show/hide virtual keyboard", "Virtual Keyboard"), "tt-keyboard", onScreen.on),
-            slice("empty", "", "", false),
             slice("hibernate", plasma("@action:button", "&Hibernate"), "system-suspend-hibernate", root.suspendToDiskSupported || session.canHibernate),
             slice("sleep", plasma("@action:button", "Slee&p"), "system-suspend", root.suspendToRamSupported || session.canSuspend),
-            slice("layout", plasma("Button to change keyboard layout", "Switch layout"), "tt-web", layouts.hasMultipleKeyboardLayouts)
-        ];
+            slice("layout", plasma("Button to change keyboard layout", "Switch layout"), "tt-web", layout.on));
     }
 
     // ---- the lock pie. Nothing of it, nor of the pie engine, is loaded before
@@ -1182,7 +1182,7 @@ Item {
         function show() {
             asked = false;
             const all = lock.slices();
-            if (lock.uiVisible && !lock.leaving && all.some(slice => !slice.gap))
+            if (lock.uiVisible && !lock.leaving && all.length > 0)
                 item.show(all, avatar.mapToItem(lock, avatar.width / 2, avatar.height / 2), login.u);
         }
         function shut() {

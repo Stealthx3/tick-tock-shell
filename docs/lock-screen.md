@@ -28,16 +28,19 @@ Sizes, places and times are PLACEHOLDERS until the artbook has a lock screen.
 
 It has what Plasma's lock screen offers, where that offers it, and the two for the keyboard. **No Restart, Shut down or Log out** (the maintainer, 2026-12-20), and nothing in these files can ask for them.
 
-| Place | Slice | There when |
-| --- | --- | --- |
-| 12 o'clock | Switch User | Plasma's session can switch |
-| 2 | Virtual Keyboard | KWin has one |
-| 4 | empty | never |
-| 6 | Hibernate | the greeter or Plasma's session says it can |
-| 8 | Sleep | the greeter or Plasma's session says it can |
-| 10 | Switch layout | there are several layouts |
+Only what is there is in it, and those share the circle evenly (the maintainer, 2026-12-20), as the pie engine spreads any pie's items: the first at 12 o'clock, the rest clockwise in this order, with no empty place.
 
-A slice that is not there leaves its place empty, so the others are always in the same direction. A letter typed over the pie shuts it and goes into the password. The pie engine is loaded when the picture is first pressed; where it or its input rows are missing, the click does nothing.
+| Order | Slice | There when |
+| --- | --- | --- |
+| 1 | Switch User | Plasma's session can switch |
+| 2 | Virtual Keyboard | KWin has one (as the button under the field) |
+| 3 | Hibernate | the greeter or Plasma's session says it can |
+| 4 | Sleep | the greeter or Plasma's session says it can |
+| 5 | Switch layout | there are several layouts (as the button under the field) |
+
+So with all five they are 72° apart (Switch User at 12, Sleep at about 7 o'clock); without Hibernate, four at 12, 3, 6 and 9 (Sleep at 6); with Switch User, Sleep and Switch layout only, three at 12, 4 and 8. With one, that one is the whole ring: the click on the picture still only opens the pie, and a click anywhere round it chooses that one. With none, the click on the picture does nothing.
+
+A letter typed over the pie shuts it and goes into the password. The pie engine is loaded when the picture is first pressed; where it or its input rows are missing, the click does nothing.
 
 ## The parts that can fail
 
