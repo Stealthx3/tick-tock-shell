@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2016 Kai Uwe Broulik <kde@privat.broulik.de>
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// What is playing, under the prompt: Plasma's MediaControls.qml in the shape of
-// the password field. PLACEHOLDER: the study has none. A file of its own:
+// What is playing, as a card: Plasma's MediaControls.qml in the shape of the
+// maintainer's plate, with how far it has played as ticks. A file of its own:
 // without Plasma's player module it alone fails.
 
 import QtQuick
@@ -15,12 +15,12 @@ Item {
     id: controls
 
     property real unit: 1
-    readonly property bool playing: players.count > 0
+    readonly property bool there: players.count > 0
     /// A button was pressed.
     signal used()
 
-    width: Geometry.login.field.width * unit
-    height: 76 * unit
+    width: Geometry.lock.corner.music.width * unit
+    height: Geometry.lock.corner.music.height * unit
 
     Repeater {
         id: players
@@ -30,63 +30,103 @@ Item {
             id: player
             required property var model
             readonly property bool running: model.playbackStatus === Mpris.PlaybackStatus.Playing
+            readonly property int ticks: 31
+            /// How many of them have played. The player is asked as often as
+            /// one more can have.
+            readonly property real length: model.length ?? 0
+            readonly property int played: length > 0 ? Math.max(0, Math.min(ticks, Math.ceil(ticks * (model.position ?? 0) / length))) : 0
 
             anchors.fill: parent
-            radius: height / 2
+            radius: 14 * controls.unit
             antialiasing: true
-            color: Geometry.login.field.fill
-            border.width: 2 * controls.unit
-            border.color: Geometry.login.field.edge
+            color: Geometry.lock.band.fill
+            border.width: Math.max(1, controls.unit)
+            border.color: Geometry.lock.band.edge
             enabled: model.canControl
 
-            Image {
+            Timer {
+                interval: Math.max(1000, player.length / 1000 / player.ticks)
+                repeat: true
+                triggeredOnStart: true
+                running: player.running && player.length > 0 && controls.visible
+                onTriggered: player.model.container.updatePosition()
+            }
+
+            Rectangle {
                 id: art
-                x: 30 * controls.unit
-                width: 44 * controls.unit
+                x: 14 * controls.unit
+                width: 100 * controls.unit
                 height: width
                 anchors.verticalCenter: parent.verticalCenter
-                visible: status === Image.Ready
-                asynchronous: true
-                fillMode: Image.PreserveAspectFit
-                source: player.model.artUrl
-                sourceSize.height: height * Screen.devicePixelRatio
-            }
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                x: art.visible ? art.x + art.width + 12 * controls.unit : 45 * controls.unit
-                width: buttons.x - x - 8 * controls.unit
-                Text {
-                    objectName: "track"
-                    width: parent.width
-                    text: player.model.track.length > 0 ? player.model.track
-                        : (player.model.playbackStatus > Mpris.PlaybackStatus.Stopped
-                            ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "No title")
-                            : i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "No media playing"))
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
-                    color: Geometry.login.text
-                    font { family: "Inter"; pixelSize: Math.max(1, 20 * controls.unit) }
-                }
-                Text {
-                    width: parent.width
-                    visible: text !== ""
-                    text: player.model.artist || player.model.identity
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
+                radius: 6 * controls.unit
+                color: "#ff1b232e"
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    visible: cover.status !== Image.Ready
+                    width: 40 * controls.unit
+                    height: width
+                    roundToIconSize: false
+                    source: "tt-music"
+                    isMask: true
                     color: Geometry.login.muted
-                    font { family: "Inter"; pixelSize: Math.max(1, 17 * controls.unit) }
+                }
+                Image {
+                    id: cover
+                    anchors.fill: parent
+                    visible: status === Image.Ready
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectCrop
+                    source: player.model.artUrl.toString().startsWith("file:") ? player.model.artUrl : ""
+                    sourceSize.height: height * Screen.devicePixelRatio
+                    clip: true
+                }
+            }
+            Text {
+                objectName: "track"
+                x: 132 * controls.unit
+                width: parent.width - x - 16 * controls.unit
+                y: 36 * controls.unit - baselineOffset
+                text: player.model.track.length > 0 ? player.model.track
+                    : (player.model.playbackStatus > Mpris.PlaybackStatus.Stopped
+                        ? i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "No title")
+                        : i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:status", "No media playing"))
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: Geometry.login.text
+                font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 18 * controls.unit) }
+            }
+            Text {
+                x: 132 * controls.unit
+                width: parent.width - x - 16 * controls.unit
+                y: 60 * controls.unit - baselineOffset
+                text: player.model.artist || player.model.identity
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: Geometry.login.muted
+                font { family: "Inter"; pixelSize: Math.max(1, 14.5 * controls.unit) }
+            }
+            Repeater {
+                model: player.length > 0 ? player.ticks : 0
+                Rectangle {
+                    required property int index
+                    x: (132 + 8 * index) * controls.unit
+                    y: 73 * controls.unit
+                    width: Math.max(1, 1.6 * controls.unit)
+                    height: 8 * controls.unit
+                    color: index < player.played ? Geometry.login.accent : Geometry.dial.ticks.rest
                 }
             }
             Row {
-                id: buttons
-                anchors { right: parent.right; rightMargin: 14 * controls.unit; verticalCenter: parent.verticalCenter }
+                x: (230 - 87) * controls.unit
+                y: 84 * controls.unit
                 component Button: Item {
                     id: button
                     required property string icon
                     required property string label
+                    property bool main: false
                     signal clicked()
-                    width: 44 * controls.unit
-                    height: 48 * controls.unit
+                    width: 58 * controls.unit
+                    height: 40 * controls.unit
                     opacity: enabled ? 1 : 0.4
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
@@ -101,21 +141,23 @@ Item {
                     }
                     Rectangle {
                         anchors.centerIn: parent
-                        width: 44 * controls.unit
+                        width: 34 * controls.unit
                         height: width
                         radius: width / 2
                         antialiasing: true
-                        color: mouse.pressed ? "#ff2a303b" : (mouse.containsMouse ? "#f01d222b" : "transparent")
-                        border.width: 2 * controls.unit
-                        border.color: button.activeFocus ? Geometry.login.accent : "transparent"
+                        color: button.main ? (mouse.pressed ? "#ffe09a30" : Geometry.login.accent)
+                            : (mouse.pressed ? "#ff2a303b" : (mouse.containsMouse ? "#f01d222b" : "transparent"))
+                        border.width: Math.max(1, 2 * controls.unit)
+                        border.color: button.activeFocus ? (button.main ? Geometry.login.text : Geometry.login.accent) : "transparent"
                     }
                     Kirigami.Icon {
                         anchors.centerIn: parent
-                        width: 26 * controls.unit
+                        width: 20 * controls.unit
                         height: width
+                        roundToIconSize: false
                         source: button.icon
                         isMask: true
-                        color: Geometry.login.text
+                        color: button.main ? "#0e1116" : Geometry.login.text
                     }
                     MouseArea {
                         id: mouse
@@ -127,20 +169,21 @@ Item {
                 Button {
                     visible: player.model.canGoBack || player.model.canGoNext
                     enabled: player.model.canGoPrevious
-                    icon: "media-skip-backward"
+                    icon: "tt-previous"
                     label: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Accessible only", "Previous track")
                     onClicked: player.model.container.Previous()
                 }
                 Button {
                     objectName: "playPause"
-                    icon: player.running ? "media-playback-pause" : "media-playback-start"
+                    main: true
+                    icon: player.running ? "tt-pause" : "tt-play"
                     label: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Accessible only", "Play or Pause media")
                     onClicked: player.model.container.PlayPause()
                 }
                 Button {
                     visible: player.model.canGoBack || player.model.canGoNext
                     enabled: player.model.canGoNext
-                    icon: "media-skip-forward"
+                    icon: "tt-next"
                     label: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button Accessible only", "Next track")
                     onClicked: player.model.container.Next()
                 }
