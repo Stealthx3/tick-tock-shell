@@ -101,7 +101,10 @@ or pkg-config name the build looks for.
 | `libkf6coreaddons-dev` | `kf6-kcoreaddons-devel` |
 
 The compiler (`build-essential` on Debian) is `gcc-c++`, which Fedora's
-packaging guidelines want listed.
+packaging guidelines want listed. Two more that `debian/control` gets through
+`plasma-workspace-dev`: `kf6-kitemmodels-devel` (Fedora's
+`plasma-workspace-devel` needs it without requiring it) and `plasma-workspace`
+(the session file runs its `plasma-dbus-run-session-if-needed`).
 
 ### Depends, Recommends, Suggests
 
@@ -117,6 +120,7 @@ packaging guidelines want listed.
 | `pipewire`, `wireplumber` | `pipewire`, `wireplumber` | Requires |
 | `qt6-svg-plugins` | `qt6-qtsvg` | Requires |
 | `hicolor-icon-theme` | `hicolor-icon-theme` | Requires |
+| none (Plasma brings it) | `breeze-icon-theme`: Ember's icons link into it | Requires |
 | `qml6-module-org-kde-layershell` | `layer-shell-qt` (has the QML module) | Requires |
 | `libkf6config-bin` | `kf6-kconfig` (has `kreadconfig6`, `kwriteconfig6`) | Requires |
 | `systemd` | `systemd` | Requires |
@@ -140,8 +144,10 @@ removals use `%{_libdir}` where `debian/rules` uses `usr/lib/*`. Qt's plugins
 and QML modules go to `/usr/lib64/qt6/{plugins,qml}`. The boot splash helper is
 in `/usr/libexec/tick-tock` on both.
 
-**`BUILD_SHARED_LIBS`.** Fedora's `%cmake` turns it on; the spec turns it off,
-so the components' core libraries stay static as in the `.deb`.
+**`BUILD_SHARED_LIBS`.** Fedora's `%cmake` turns it on; debhelper leaves it
+unset. The spec unsets it, so the build is the `.deb`'s: the core libraries
+are static, and Qt builds the QML modules' libraries shared, as Qt itself is
+(set to OFF, they came out as static archives in `/usr/lib64`).
 
 **The file list** is made from the installed tree, because what the components
 install changes with their pins. The package owns every file and every folder
