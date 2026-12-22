@@ -16,7 +16,7 @@ set -eu
 out="${1:?folder with the package}"
 dnf="dnf -y -q --setopt=install_weak_deps=False --setopt=retries=5"
 
-$dnf install "$out"/tick-tock-[0-9]*.x86_64.rpm >/dev/null
+$dnf install "$out"/tick-tock-[0-9]*.x86_64.rpm >/tmp/install.log 2>&1 || { tail -n 40 /tmp/install.log; exit 1; }
 rpm -q tick-tock
 rpm -V tick-tock || { echo "rpm -V: installed files differ from the package" >&2; exit 1; }
 
@@ -37,11 +37,13 @@ rpm -ql tick-tock | while read -r f; do
     esac
 done
 
+# su (util-linux) is not in the container image; Fedora desktops have it.
+$dnf install util-linux >/dev/null 2>&1
 useradd -m proof
 su proof -c "tick-tock-session --check"
 
 rpm -ql tick-tock >/tmp/files
-$dnf remove tick-tock >/dev/null
+$dnf remove tick-tock >/tmp/remove.log 2>&1 || { tail -n 40 /tmp/remove.log; exit 1; }
 left=$(while read -r f; do [ -e "$f" ] && [ ! -d "$f" ] && echo "$f"; done </tmp/files || :)
 if [ -n "$left" ]; then echo "left after removal:" >&2; echo "$left" >&2; exit 1; fi
 if ls /etc/xdg/autostart/org.ticktock.* 2>/dev/null; then echo "autostart entries left" >&2; exit 1; fi

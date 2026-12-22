@@ -48,6 +48,12 @@ BuildRequires:  kf6-kcoreaddons-devel
 BuildRequires:  libkscreen-devel
 BuildRequires:  kwin-devel
 BuildRequires:  plasma-workspace-devel
+# Not in debian/control, which gets both through plasma-workspace-dev: Fedora's
+# plasma-workspace-devel needs KF6ItemModels for LibTaskManager's CMake package
+# without requiring it, and the session file runs Plasma's
+# plasma-dbus-run-session-if-needed, which plasma-workspace has.
+BuildRequires:  kf6-kitemmodels-devel
+BuildRequires:  plasma-workspace
 BuildRequires:  libplasma-devel
 BuildRequires:  plasma-activities-stats-devel
 BuildRequires:  layer-shell-qt-devel
@@ -81,6 +87,8 @@ Requires:       wireplumber
 # The artbook icons are SVGs in hicolor (tt-*).
 Requires:       qt6-qtsvg%{?_isa}
 Requires:       hicolor-icon-theme
+# Ember's icon theme links to Breeze's icons for the names it does not draw.
+Requires:       breeze-icon-theme
 # QML modules imported at run time that no library dependency brings.
 Requires:       layer-shell-qt%{?_isa}
 # Tools tick-tock-session runs (audit SH-13): kreadconfig6/kwriteconfig6 and
@@ -107,18 +115,19 @@ Suggests:       sddm
 A shell for Plasma 6 on Wayland built around pie menus. Installs the
 "Tick-Tock" session beside Plasma's own. Plasma's panels and layout are
 not touched; the first Tick-Tock login sets a few settings both sessions
-share (the Ember theme, Meta+Tab, the title bar middle click), as
-docs/INSTALL.md at the homepage lists.
+share (the Ember theme, Meta+Tab, the title bar middle click), as the
+installation guide at the homepage lists.
 
 %prep
 %autosetup -n tick-tock-shell
 
 %build
 test -n "%{kwin_evr}" || { echo "kwin-libs is not installed: cannot pin KWin" >&2; exit 1; }
-# BUILD_SHARED_LIBS: Fedora's %%cmake turns it on; the components' core
-# libraries are static, as in the .deb.
+# BUILD_SHARED_LIBS: Fedora's %%cmake turns it on, debhelper leaves it unset.
+# Unset, as in the .deb: the core libraries are static, and Qt builds the QML
+# modules' libraries the way Qt itself is built (shared).
 %cmake -G Ninja \
-    -DBUILD_SHARED_LIBS=OFF \
+    -UBUILD_SHARED_LIBS \
     -DBUILD_TESTING=OFF \
     -DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
     -DTICKTOCK_THEMES_GTK=ON \
@@ -153,7 +162,7 @@ find %{buildroot}%{_libdir} -type d -empty -delete
 for t in ember ember-still; do
     [ -d %{buildroot}%{_datadir}/plymouth/themes/$t ] || continue
     for f in system-name.png system-name@2x.png; do
-        echo "%%ghost \"%{_datadir}/plymouth/themes/$t/$f\"" >> %{_builddir}/tick-tock.files
+        echo "%%ghost %%attr(0644,root,root) \"%{_datadir}/plymouth/themes/$t/$f\"" >> %{_builddir}/tick-tock.files
     done
 done
 
@@ -243,5 +252,5 @@ exit 0
 %doc README.md docs/INSTALL.md
 
 %changelog
-* Tue Dec 22 2026 Tick-Tock contributors <6005279+Stealthx3@users.noreply.github.com> - 0.1.0-1
+* Tue Dec 22 2026 Tick-Tock contributors <6005279+Stealthx3@users.noreply.github.com> - %{version}-%{release}
 - First Fedora 45 package, from the same pins as the Ubuntu 26.04 .deb.

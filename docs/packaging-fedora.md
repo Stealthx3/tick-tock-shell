@@ -230,7 +230,26 @@ What it means for Ember's login screen (`ticktock-ember`, tick-tock-themes):
 
 ## Results
 
-See the pull request for the first runs.
+First local run, 2026-12-22, in podman with `fedora:45` (package
+`tick-tock-0.1.0~20261219.1-1.fc45.x86_64.rpm`, built against Qt 6.12.1 and
+KWin 6.8.4):
+
+- Builds from the pins with the spec's `BuildRequires` only. Two had to be
+  added that `debian/control` gets through `plasma-workspace-dev`:
+  `kf6-kitemmodels-devel` (Fedora's `plasma-workspace-devel` needs it for
+  `LibTaskManager`'s CMake package but does not require it) and
+  `plasma-workspace` (the session file runs its
+  `plasma-dbus-run-session-if-needed`).
+- `rpmlint`: no errors and no warnings once `rpm/rpmlint.toml` filters four
+  expected findings, each with its reason there.
+- Requires carry both exact pins: `kwin-libs(x86-64) = 6.8.4-3.fc45` and
+  `qt6-qtbase(x86-64) = 6.12.1`.
+- Install check: installs into a plain `fedora:45` without weak dependencies;
+  `rpm -V` passes; every tool the session calls and the session file are
+  there; no program or plugin has an unresolved library;
+  `tick-tock-session --check` accepts Fedora's KWin and plasmashell as a
+  normal user; removal leaves none of the package's files and no autostart
+  entries.
 
 ## A CI leg on Fedora 45 (proposed, not added)
 

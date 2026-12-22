@@ -43,7 +43,7 @@ rpm -qp --requires "$out"/tick-tock-[0-9]*.x86_64.rpm | grep -E '^(kwin-libs|qt6
 [ "$(wc -l <"$out/pins.txt")" -eq 2 ] || { echo "build-rpm: the KWin or Qt pin is missing" >&2; exit 1; }
 
 # Errors fail the build; warnings are listed in the log.
-cfg=""; [ -f "$src/rpm/rpmlint.toml" ] && cfg="-r $src/rpm/rpmlint.toml"
+cfg=""; [ -f "$src/rpm/rpmlint.toml" ] && cfg="-c $src/rpm/rpmlint.toml"
 rc=0
 # shellcheck disable=SC2086
 rpmlint $cfg "$out"/tick-tock-[0-9]*.x86_64.rpm >"$out/rpmlint.txt" 2>&1 || rc=$?
