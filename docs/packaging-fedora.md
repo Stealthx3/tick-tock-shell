@@ -238,10 +238,10 @@ What it means:
   hint that dnf does not install. Switching is the person's own step:
 
   ```sh
-  sudo dnf install sddm
+  sudo dnf install sddm sddm-kcm
   sudo systemctl disable plasmalogin.service
   sudo systemctl enable sddm.service
-  # Then choose "Ember" in System Settings, Login Screen (SDDM), or set
+  # Then pick "Tick-Tock Ember" in System Settings, Login Screen (SDDM), or set
   # Current=ticktock-ember under [Theme] in /etc/sddm.conf.d/
   ```
 
