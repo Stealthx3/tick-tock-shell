@@ -106,6 +106,10 @@ Recommends:     kde-gtk-config
 Recommends:     gtk2
 Recommends:     librsvg2
 Recommends:     plasma-breeze
+# The boot splash themes (ember, ember-still) are Plymouth script themes;
+# Fedora ships that plugin apart from plymouth (Ubuntu's plymouth has it), and
+# without it plymouth-set-default-theme refuses them.
+Recommends:     plymouth-plugin-script
 # The boot splash's text; SDDM for Ember's login screen (Fedora's KDE edition
 # starts plasma-login-manager instead, which takes no themes).
 Suggests:       plymouth-plugin-label
@@ -213,8 +217,11 @@ tt_draw_system_name || :
 if [ "$1" -gt 1 ] && tt_boot_theme_is_ours; then tt_rebuild_initramfs; fi
 exit 0
 
-%transfiletriggerin -- /usr/lib/os-release
-# The system's name changed.
+%transfiletriggerin -- /usr/lib
+# The system's name changed. rpm matches a file trigger's prefix as a folder,
+# so a trigger on /usr/lib/os-release itself never runs (seen on Fedora 45):
+# take /usr/lib and look for os-release in the files rpm lists on stdin.
+grep -qx /usr/lib/os-release || exit 0
 %{tt_boot_theme_is_ours}
 %{tt_draw_system_name}
 %{tt_rebuild_initramfs}

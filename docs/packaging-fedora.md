@@ -131,6 +131,7 @@ packaging guidelines want listed. Two more that `debian/control` gets through
 | `gtk2-engines-pixbuf` | `gtk2` (has the pixmap engine) | Recommends |
 | `librsvg2-common` | `librsvg2` | Recommends |
 | `kde-style-breeze` | `plasma-breeze` | Recommends |
+| none (Ubuntu's `plymouth` has it) | `plymouth-plugin-script`: the boot themes are script themes | Recommends |
 | `plymouth-label` | `plymouth-plugin-label` | Suggests |
 | `sddm` | `sddm` | Suggests |
 | `fonts-ubuntu` | none in Fedora 45 | dropped |
@@ -166,8 +167,10 @@ still selects nothing. The rest is the `.deb`'s, in Fedora's terms:
 
 - `%post` draws the system's name into the themes with the same helper; on an
   upgrade it rebuilds the boot image if one of our themes is the chosen one.
-- `%transfiletriggerin -- /usr/lib/os-release` draws the name again when the
-  system's name changes (the `.deb`'s trigger on `/usr/lib/os-release`). The
+- `%transfiletriggerin -- /usr/lib` draws the name again when a package
+  brings `/usr/lib/os-release` (the `.deb`'s trigger on that file). rpm matches
+  a file trigger's prefix as a folder: a trigger on the file itself never ran
+  on Fedora 45, so the script looks for it in the list rpm passes on stdin. The
   `.deb`'s second trigger, on `/usr/share/plymouth/themes`, only keeps the
   alternative in step and has no Fedora counterpart.
 - `%preun` (removal only) gives the boot splash back with
@@ -281,6 +284,28 @@ KWin 6.8.4):
   `tick-tock-session --check` accepts Fedora's KWin and plasmashell as a
   normal user; removal leaves none of the package's files and no autostart
   entries.
+
+On the lab's Fedora 45 KDE guest (Plasma 6.8.4, plasma-login-manager,
+SELinux enforcing, Plymouth theme `bgrt`), 2026-12-22, with
+`tests/package/test-rpm-fedora-guest.sh`: every check passed.
+
+- Install brings `plymouth-plugin-script` (Recommends) and selects no boot
+  theme; `ember` and `ember-still` are listed and carry the drawn system name.
+- Every installed file has its default SELinux label (`restorecon -n` changes
+  nothing), and there were no AVC denials over the whole test.
+- `tick-tock-session --check` as a normal user: "Plasma 6.8.4 is supported".
+- Choosing `ember` puts it in the boot image; an upgrade then rebuilds the
+  image; bringing `/usr/lib/os-release` again redraws the name.
+- Removal gives the boot splash back (`bgrt`), rebuilds the image without
+  `ember`, and leaves no theme folder and no autostart entries.
+
+The guest run found two faults that the containers could not show, both fixed:
+
+- `ember` and `ember-still` are Plymouth script themes. Fedora ships the script
+  plugin as `plymouth-plugin-script` (Ubuntu's `plymouth` has it), and without
+  it `plymouth-set-default-theme` refuses them. The package recommends it.
+- A file trigger on `/usr/lib/os-release` never ran: rpm matches the prefix as
+  a folder. The trigger is on `/usr/lib` and looks for the file in its input.
 
 ## A CI leg on Fedora 45 (proposed, not added)
 
