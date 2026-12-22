@@ -215,24 +215,49 @@ must be rebuilt on each KWin or Qt update in Fedora.
 
 ## The login screen: plasma-login-manager, not SDDM
 
-Fedora 45 still ships SDDM 0.21.0 (with its Qt 6 greeter), but the KDE
-edition's `kde-desktop` group now installs **plasma-login-manager** 6.8.4
-instead. plasma-login-manager is KDE's own display manager (a fork of SDDM)
-with a Plasma greeter: it takes the wallpaper and look from Plasma and has its
-own System Settings page, and it reads no SDDM themes from
-`/usr/share/sddm/themes`.
+Fedora 45 still ships SDDM 0.21.0 in its `fedora` repository, but the KDE
+edition uses **plasma-login-manager** 6.8.4. A Fedora 45 install with
+`dnf group install kde-desktop-environment` (the lab's Fedora guest) has
+`display-manager.service` pointing to `plasmalogin.service`, with
+`kcm-plasmalogin` and `kde-settings-plasmalogin`, and **SDDM is not
+installed**. plasma-login-manager is KDE's own login manager (it started from
+SDDM). It has a Plasma greeter whose only setting is the wallpaper, and it
+reads no SDDM themes (tick-tock-themes `docs/login-screen.md`).
 
-What it means for Ember's login screen (`ticktock-ember`, tick-tock-themes):
+What it means:
 
-- On a stock Fedora 45 KDE install, Ember's login screen is installed but
-  never shown. The Tick-Tock session itself still appears in the session list,
-  because plasma-login-manager reads `/usr/share/wayland-sessions` like SDDM.
-- Someone who switches to SDDM (`dnf install sddm`, then
-  `systemctl enable sddm` in place of `plasmalogin`) gets Ember's login screen
-  as on Ubuntu. The package only suggests `sddm`; it does not switch.
-- For Timespace OS (Fedora base) the choice is the maintainer's: ship SDDM to
-  keep Ember's login theme, or build an Ember look for plasma-login-manager's
-  greeter, which is the login manager KDE is moving to.
+- On a stock Fedora 45 KDE install, Ember's login screen (`ticktock-ember`, an
+  SDDM theme) is installed but never shown. The Tick-Tock session still
+  appears in the login screen's session list, because plasma-login-manager
+  reads `/usr/share/wayland-sessions` like SDDM.
+- The distribution plan chose SDDM for Timespace OS (16 December 2026). Fedora
+  45 ships it, so Timespace OS can take it from Fedora for now; the plan's open
+  point on whether Fedora keeps shipping SDDM gets a first answer: yes, in the
+  repository, but not in the KDE install.
+- The package never changes anyone's login manager. It **suggests** `sddm`, a
+  hint that dnf does not install. Switching is the person's own step:
+
+  ```sh
+  sudo dnf install sddm
+  sudo systemctl disable plasmalogin.service
+  sudo systemctl enable sddm.service
+  # Then choose "Ember" in System Settings, Login Screen (SDDM), or set
+  # Current=ticktock-ember under [Theme] in /etc/sddm.conf.d/
+  ```
+
+  and back with `systemctl disable sddm.service` and
+  `systemctl enable plasmalogin.service`.
+
+**Decision for the maintainer:** how strongly the package asks for SDDM.
+
+1. `Suggests: sddm` (now): nothing extra is installed, and the steps above are
+   documented. Ember's login screen is opt-in on Fedora.
+2. `Recommends: sddm`: dnf installs SDDM with Tick-Tock by default (weak
+   dependencies are on in Fedora), but does not enable it, so the login screen
+   is still plasma-login-manager until the person switches. Installs a login
+   manager that does nothing by itself.
+3. Neither, and Timespace OS alone carries SDDM as its login manager, as its
+   plan says, while the Fedora package stays login-manager neutral.
 
 ## Results
 
