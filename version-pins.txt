@@ -6,12 +6,12 @@
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
 TickTockPieEngine      tick-tock-pie-engine     3b84c9adb2dd6aada8efacfae7d2205fcecf8093
-TickTockThemes         tick-tock-themes         bdefadd6e6fc154bbc10492505697da6d709a138
+TickTockThemes         tick-tock-themes         a67079db5a9a282e3800d0ef3546c9d92fc50962
 TickTockInput          tick-tock-input          c5d252acc86a285352dbe590125f5fcbf23eb512
 TickTockHomeSearch     tick-tock-home-search    b1417f48f73f5fa856ce2ac31869e4a8c1749f24
-TickTockControls       tick-tock-controls       c834e23db958a8fabd80e82b7abf547aafdc1f04
+TickTockControls       tick-tock-controls       30d3c3eef38dd1a700a7f022dd7c119155516f9c
 TickTockContextPies    tick-tock-context-pies   c7585d903a1f0b45076b862699d49f604f822b39
-TickTockTimepiece      tick-tock-timepiece      cf1e2012a8c20c3d2b7541b458c9d804270f48f9
+TickTockTimepiece      tick-tock-timepiece      524daf0af07e5779837102de3060011830b329f8
 TickTockNotifications  tick-tock-notifications  b36f1cce54917166169173100723ccea3638ea0a
-TickTockWindows        tick-tock-windows        df4acb93ebe5916328a30da02981a857d93a3b0d
+TickTockWindows        tick-tock-windows        11734b26acef386e0a820c8ce82dbd679559064b
 TickTockTable          tick-tock-table          4ee6980a81fdc2c2d3605545e2b4f81f93ea047a
