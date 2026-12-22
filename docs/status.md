@@ -184,3 +184,10 @@ For tick-tock-themes#174 and #176 (merged), once `version-pins.txt` includes the
 
 - Change 6 of the file pie proposal, approved by the maintainer: `session/xdg/dolphinrc` sets Dolphin's own `[ContextMenu] ShowCopyMoveMenu=true` in Tick-Tock sessions only, so that Organize in the file pie leads with Move To in Dolphin as on the desktop. It is a default: what someone chooses in Dolphin (Configure Dolphin, Context Menu) wins, and `~/.config/dolphinrc` is not written.
 - Test: `tests/session/test-session-dolphin.sh`.
+
+## The Fedora 45 package (2026-12-22, branch `feat/fedora-package`)
+
+- Asked by the maintainer: every package build also makes a Fedora 45 RPM. Findings and the mapping from `debian/` in `docs/packaging-fedora.md`.
+- **Fedora 45 ships** Plasma and KWin 6.8.4 (inside the range, as the current release), Qt 6.12.1, KDE Frameworks 6.33, PipeWire 1.6.12, WirePlumber 0.5.19, Plymouth with dracut 111, and **plasma-login-manager** as the KDE edition's login manager; SDDM 0.21 is still packaged but not installed by default, so Ember's SDDM login theme is not shown on a stock install.
+- **Built here:** `rpm/tick-tock.spec` (same checkout and pins as the `.deb`, version from `debian/changelog`, exact `kwin-libs` and `qt6-qtbase` pins), `rpm/build-rpm.sh` (fresh `fedora:45`, only the BuildRequires, `rpmlint`), `rpm/install-check.sh` (plain `fedora:45`: install, session file and binaries, `tick-tock-session --check`, remove clean), and the job `rpm` in `package.yml` (artifact `tick-tock-rpm`).
+- **Open:** a real login on Fedora 45 with SELinux enforcing (containers cannot show it); a `fedora` leg in `ci.yml` (proposed in the doc, not added); the login manager choice for Timespace OS.

@@ -7,6 +7,9 @@
 # into a plain Ubuntu 26.04, where the session's version check and the tools
 # it calls must be there. Weekly as well, because the archive's Qt and KWin
 # move under the package's exact pins.
+#
+# The Fedora 45 package from the same pins, the same way (job rpm, artifact
+# tick-tock-rpm; docs/packaging-fedora.md).
 name: Package
 
 on:
@@ -85,6 +88,35 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tick-tock-deb
+          path: out/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  rpm:
+    # The Fedora 45 package (docs/packaging-fedora.md) from the same checkout
+    # and pins: built in a fresh, fully upgraded fedora:45 with only the spec's
+    # BuildRequires, checked with rpmlint, then installed into a plain
+    # fedora:45, checked and removed.
+    name: Build, lint and install the .rpm (Fedora 45)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the package and lint it
+        run: |
+          mkdir -p out
+          docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$GITHUB_WORKSPACE/out:/out" \
+            registry.fedoraproject.org/fedora:45 sh /src/rpm/build-rpm.sh /src /out
+      - name: Install into a plain Fedora 45, check and remove
+        # CAP_SYS_NICE: kwin_wayland's file capability, as for the .deb.
+        run: |
+          docker run --rm --cap-add=SYS_NICE -v "$GITHUB_WORKSPACE:/src:ro" -v "$GITHUB_WORKSPACE/out:/out:ro" \
+            registry.fedoraproject.org/fedora:45 sh /src/rpm/install-check.sh /out
+      - name: Keep the package and its build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tick-tock-rpm
           path: out/
           if-no-files-found: ignore
           retention-days: 7
