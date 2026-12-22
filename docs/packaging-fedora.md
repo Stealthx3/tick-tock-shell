@@ -251,16 +251,50 @@ What it means:
   and back with `systemctl disable sddm.service` and
   `systemctl enable plasmalogin.service`.
 
-**Decision for the maintainer:** how strongly the package asks for SDDM.
+**Decided (the maintainer, 2026-12-22):** the package stays as it is, with
+`Suggests: sddm`. It never switches an ordinary Fedora user's login manager.
+Timespace OS development units (the lab's Fedora guest, the Steam Deck) are
+switched to SDDM by a script of their own, fully and without asking.
 
-1. `Suggests: sddm` (now): nothing extra is installed, and the steps above are
-   documented. Ember's login screen is opt-in on Fedora.
-2. `Recommends: sddm`: dnf installs SDDM with Tick-Tock by default (weak
-   dependencies are on in Fedora), but does not enable it, so the login screen
-   is still plasma-login-manager until the person switches. Installs a login
-   manager that does nothing by itself.
-3. Neither, and Timespace OS alone carries SDDM as its login manager, as its
-   plan says, while the Fedora package stays login-manager neutral.
+### Development units: `scripts/deploy-dev-unit-fedora.sh`
+
+Run inside the unit, as root, with the tick-tock RPM installed:
+
+```sh
+sudo scripts/deploy-dev-unit-fedora.sh --dev-unit
+```
+
+It refuses without `--dev-unit`, on anything but Fedora, and without the RPM.
+Never on the workstation or the Dell. It is safe to run again, and it logs
+what it installs and removes in `/var/log/tick-tock/deploy-dev-unit.log`:
+
+1. Installs SDDM with KWin's Wayland greeter and Fedora's settings for it
+   (`sddm`, `sddm-wayland-plasma`, `kde-settings-sddm`), its System Settings
+   page (`sddm-kcm`), Breeze's login screen as the fallback (`sddm-breeze`)
+   and the on-screen keyboard (`qt6-qtvirtualkeyboard`).
+2. Removes `plasma-login-manager`, `kcm-plasmalogin` and
+   `kde-settings-plasmalogin`, logging every package that goes.
+3. Makes SDDM the display manager (`display-manager.service`) and boots to
+   the graphical target.
+4. Selects Ember's login screen in `/etc/sddm.conf.d/10-tick-tock-dev-unit.conf`
+   (`TT_LOGIN_THEME=ticktock-ember-still` for the still one); a choice made
+   later in System Settings wins over it.
+5. Marks Fedora's first-run wizard done (`/etc/plasma-setup-done`) when a
+   user already exists. `plasma-setup.service` runs before the display
+   manager until then, so SDDM never shows while it waits; on the lab guest
+   it was what came up after the switch.
+6. Checks that the Tick-Tock and Plasma session files are there.
+
+On the lab's Fedora 45 guest (2026-12-22): after a reboot SDDM runs
+`sddm-greeter-qt6 --theme /usr/share/sddm/themes/ticktock-ember` on KWin, the
+login screen is Ember's, the session menu lists Plasma and Tick-Tock, the three
+plasma-login-manager packages are gone, SELinux is enforcing with no AVC
+denials, and a second run changes nothing. The guest's snapshot
+`timespace-dev` holds that state; `plasma` is unchanged.
+
+Not set yet: SDDM picks Plasma as the session when it has none remembered.
+The distribution plan wants Tick-Tock listed first and autologin on the
+handheld and living-room profiles; those belong to the Timespace OS image.
 
 ## Results
 
