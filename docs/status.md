@@ -225,3 +225,12 @@ The maintainer asked for a lock screen for the default theme and decided its loo
 - **Shipped:** `fonts-sora` is a Recommends of the `.deb` (Debian 13, Ubuntu 26.04 and 26.10). Fedora 45 has no Sora: the RPM builds tick-tock-themes with `-DTICKTOCK_THEMES_SORA=ON`, which installs Sora ExtraLight and Regular with the OFL in `/usr/share/fonts/tick-tock-sora/`, and its `License` adds `OFL-1.1`. That takes effect once the themes pin includes tick-tock-themes' `feat/lock-sora`; until then the option is unused and the RPM's lock screen falls back to Inter.
 - **Tests:** `host.lock-screen` `theTimesFace`: the face Qt really draws (Sora ExtraLight and Regular where installed), Inter without Sora, and the digits' middle on the ring's line. CI's Debian and Ubuntu legs install `fonts-sora` (the Sora path); Arch has none (the Inter path). Checked in containers: Ubuntu 26.04 with `fonts-sora`, Arch with Inter, and Arch with the bundled files installed as on Fedora (found by fontconfig for the person and for an `sddm` user).
 - **Open:** where else the font set applies is the maintainer's to decide (Figtree for text, Sora for headings, the hub's aimed name and window titles, IBM Plex Mono for fixed width).
+
+## Two exit checks deferred to release 2 (2026-12-23, branch `docs/defer-pen-daily-use`)
+
+- **Decided** (the maintainer, 2026-12-23): the pen row of 3.5 and the whole of 4.5 (daily use with no Plasma panel) are deferred, not passed. Both must pass before release 2 starts; neither holds up release 1.5. `docs/PLAN.md`, "Deferred checks".
+- **Still due before release 1.5:** the other four rows of 3.5, 5.5 and 7.4.
+- **Order** (the maintainer, 2026-12-23): the video pie and the Music pie wait until release 1.5's gesture and controller work is done, since its outcome guides the input methods that follow. `docs/PLAN.md`, "Order after release 1".
+- **On-screen keyboard and game mode** (the maintainer, 2026-12-23): Tick-Tock's own on-screen keyboard is one of the steps before release 2; switching to a game mode is built during release 2.
+- **Big-screen (10-foot) layout** (the maintainer, 2026-12-23): started midway through release 2, which ships a primitive version; fine-tuned and completed in release 3 (TV and HTPC).
+- **Themes and IceTheme** (the maintainer, 2026-12-23): the third step between releases 1 and 2 builds out the other built-in themes and the IceTheme receiver. The receiver depends on IceTheme's own Qt receiver.
