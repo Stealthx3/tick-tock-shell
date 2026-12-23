@@ -1,3 +1,20 @@
+tick-tock (0.1.0~20261223) resolute; urgency=medium
+
+  * Release build from pins round 42: the lock screen's large time is drawn
+    in Sora (ExtraLight, with AM/PM in Regular), falling back to Inter; Sora
+    is recommended on Ubuntu and Debian and bundled for Fedora.
+  * The Timepiece shows removable devices in its status band, with a pie to
+    open, mount, unmount, safely remove and eject them; Unmount, Safely
+    remove and Eject are pulls past the rim.
+  * The Battery pie gains the keyboard light, Keep awake (naming the apps
+    that block sleep), the batteries of other devices and battery health.
+  * The Network pie gains Airplane mode, Hotspot with a details slice (the
+    name, the whole password and a QR code to join), and saved VPNs.
+  * 67 more Breeze icon names now show Ember's glyphs.
+  * Tests: the window overview's key test waits for the overview to close.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Wed, 23 Dec 2026 10:00:00 +0000
+
 tick-tock (0.1.0~20261222) resolute; urgency=medium
 
   * Release build from pins rounds 39 to 41: Ember's own lock screen, shown
