@@ -184,3 +184,36 @@ For tick-tock-themes#174 and #176 (merged), once `version-pins.txt` includes the
 
 - Change 6 of the file pie proposal, approved by the maintainer: `session/xdg/dolphinrc` sets Dolphin's own `[ContextMenu] ShowCopyMoveMenu=true` in Tick-Tock sessions only, so that Organize in the file pie leads with Move To in Dolphin as on the desktop. It is a default: what someone chooses in Dolphin (Configure Dolphin, Context Menu) wins, and `~/.config/dolphinrc` is not written.
 - Test: `tests/session/test-session-dolphin.sh`.
+
+## Ember's lock screen (2026-12-20, branch `feat/ember-lockscreen`)
+
+The maintainer asked for a lock screen for the default theme and decided its look on 2026-12-20: the plates blended with the first build, the ring as the clock, Plasma's own choice of actions, Ember's backdrop until a wallpaper is picked, no weather yet. `docs/lock-screen.md` describes it.
+
+- **Done:** `contents/lockscreen/ember/`, shown with the global themes Ember and Ember Still only; the login screen's parts come from tick-tock-themes at build time; `LockScreen.qml` goes on to the next lock screen where one does not load.
+- **With The Timepiece:** the greeter reads `RecallCount` and sends `UnlockFrom` (`docs/lock-screen.md`, "The handover"). The arrival after it is tick-tock-timepiece's; without it The Timepiece is simply there.
+- **Size:** `Geometry.unitFor` from tick-tock-themes (the login screen's rule); the resting clock is a share of the screen's height.
+- **The handover is sent with tick-tock-themes' `LastCall`:** up to Plasma 6.7 the greeter ends with `_exit()` at once, and an asynchronous call (Qt's or Plasma's D-Bus module) is still queued then and lost (2 of 6 in the greeter before). With it 4 of 4 in the greeter and 20 of 20 in `theHandoverIsNotLost`; the greeter ends about 100 ms after Enter either way.
+- **Read with tick-tock-themes' `BusProperty`:** Plasma's D-Bus module drops answers whose reply object is collected first (`theCount` failed intermittently on Ubuntu and always on Debian).
+- **Media controls** are on in this package's `config.xml`, as in Plasma's, and now in the settings page's own default too.
+- **Fixed with it:** on Plasma 6.8 this package's lock screen (6.6's) does not load, and kscreenlocker 6.8.4's built-in one, which showed instead, did not take the right password (tested in a container with `--testing`). Now the installed Plasma's own shows there.
+- **Merge order:** tick-tock-themes' `feat/ember-lockscreen`, then its pin here, then this. Until the pin moves, the configure step stops with a message that says so.
+- **Tests:** `host.lock-screen` (Plasma 6.3, 6.6 and 6.8), `e2e.lock-screen` (the greeter itself). By hand in the greeter, with a made-up person and PAM: a wrong and the right password, the states, the lock pie against stand-ins for logind and the session services, a broken file.
+- **The lock pie is spread evenly** (the maintainer, 2026-12-20): only the slices that are there, the first at 12, with no empty places; before, each had a fixed place and 4 o'clock was always empty. `thePieIsEven` checks 3, 4 and 5 slices where the engine draws them, `thePieWithOneSlice` the ring with one.
+- **Fixed with it:** with several screens, opening the lock pie sent the login back to the clock until the pointer moved (seen in `host.lock-screen`, which has two): the pie takes the hover, and that read as the pointer gone to another screen.
+- **Open:** not seen on real hardware (the Dell was off: nothing of it on a GPU), nor in a session that is locked for real; a fingerprint reader and a smartcard only with stand-ins; buttons for 6.8's other ways to unlock.
+- **Seen, not changed:** tick-tock-table calls Plasma's D-Bus module with `interface:`, which it does not know (it is `iface`): those calls go out without an interface, which Qt services forgive and others do not; and its replies can be collected before they come, as above.
+- **Open, not from this change:** on Plasma 6.7, this package's copy of Plasma's lock screen has no Sleep and Hibernate, as the greeter no longer offers them that way. The installed Plasma's own has.
+
+## The Fedora 45 package (2026-12-22, branch `feat/fedora-package`)
+
+- Asked by the maintainer: every package build also makes a Fedora 45 RPM. Findings and the mapping from `debian/` in `docs/packaging-fedora.md`.
+- **Fedora 45 ships** Plasma and KWin 6.8.4 (inside the range, as the current release), Qt 6.12.1, KDE Frameworks 6.33, PipeWire 1.6.12, WirePlumber 0.5.19, Plymouth with dracut 111, and **plasma-login-manager** as the KDE edition's login manager; SDDM 0.21 is still packaged but not installed by default, so Ember's SDDM login theme is not shown on a stock install.
+- **Built here:** `rpm/tick-tock.spec` (same checkout and pins as the `.deb`, version from `debian/changelog`, exact `kwin-libs` and `qt6-qtbase` pins), `rpm/build-rpm.sh` (fresh `fedora:45`, only the BuildRequires, `rpmlint`), `rpm/install-check.sh` (plain `fedora:45`: install, session file and binaries, `tick-tock-session --check`, remove clean), and the job `rpm` in `package.yml` (artifact `tick-tock-rpm`).
+- **On the lab's Fedora 45 guest** (SELinux enforcing, real Plymouth and dracut): install, labels, session check, choosing the boot theme, upgrade, the os-release trigger and removal all pass (`tests/package/test-rpm-fedora-guest.sh`). It found two faults, fixed: `Recommends: plymouth-plugin-script` (the boot themes are script themes), and the os-release trigger is on `/usr/lib` (rpm never ran one on the file).
+- **Open:** a `fedora` leg in `ci.yml` (proposed in the doc, not added); SDDM's default session and the handheld profile's autologin are in branch `feat/dev-unit-profiles` (below).
+- **Login manager (the maintainer, 2026-12-22):** the RPM keeps `Suggests: sddm` and never switches anyone's login manager. Development units (the lab's Fedora guest, the Steam Deck) get SDDM with Ember's login screen from `scripts/deploy-dev-unit-fedora.sh --dev-unit`, which removes plasma-login-manager and logs what it changed. Checked on the guest after a reboot; snapshot `timespace-dev`.
+
+## Development units: default session and profiles (2026-12-22, branch `feat/dev-unit-profiles`)
+
+- `scripts/deploy-dev-unit-fedora.sh` makes Tick-Tock the session SDDM preselects (in SDDM's state file, since SDDM 0.21 has no default-session setting; a person's own choice stays), and takes `--profile handheld` (autologin into Tick-Tock for the unit's user) or `--profile desk` (autologin off). Checked on the lab's Fedora 45 guest: the greeter preselects Tick-Tock, handheld boots straight into the Tick-Tock session, desk takes autologin away; snapshot `timespace-dev-handheld`. Details in `docs/packaging-fedora.md`.
+- Found on the way: the lab's console hook (`scripts/lab.sh`) blocks any graphical autologin session of the lab user on VT1; the fix belongs in the lab standard's master.
