@@ -13,7 +13,7 @@ Kirigami.FormLayout {
     property bool cfg_hideClockWhenIdleDefault: false
 
     property alias cfg_showMediaControls: showMediaControls.checked
-    property bool cfg_showMediaControlsDefault: false
+    property bool cfg_showMediaControlsDefault: true // Tick-Tock: as config.xml has it
 
     twinFormLayouts: parentLayout
 
