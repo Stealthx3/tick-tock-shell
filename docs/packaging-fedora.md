@@ -261,7 +261,7 @@ switched to SDDM by a script of their own, fully and without asking.
 Run inside the unit, as root, with the tick-tock RPM installed:
 
 ```sh
-sudo scripts/deploy-dev-unit-fedora.sh --dev-unit
+sudo scripts/deploy-dev-unit-fedora.sh --dev-unit [--profile handheld|desk]
 ```
 
 It refuses without `--dev-unit`, on anything but Fedora, and without the RPM.
@@ -283,7 +283,18 @@ what it installs and removes in `/var/log/tick-tock/deploy-dev-unit.log`:
    user already exists. `plasma-setup.service` runs before the display
    manager until then, so SDDM never shows while it waits; on the lab guest
    it was what came up after the switch.
-6. Checks that the Tick-Tock and Plasma session files are there.
+6. Makes Tick-Tock the session SDDM preselects. SDDM 0.21 has no setting for
+   a default session; it preselects the one in its state file
+   (`/var/lib/sddm/state.conf`). The script writes Tick-Tock there unless a
+   person (UID 1000 and up) chose a session. Fedora's first-run wizard leaves
+   Plasma there under its own account (`plasma-setup`), which counts as no
+   one's choice. Plasma stays in the list.
+7. `--profile handheld` (the plan's handheld and living-room profiles): SDDM
+   logs the unit's user (`TT_AUTOLOGIN_USER`, or the first account with UID
+   1000 and up) straight into the Tick-Tock session, from
+   `/etc/sddm.conf.d/11-tick-tock-autologin.conf`. `--profile desk` removes
+   that file: no autologin. Without `--profile`, autologin stays as it is.
+8. Checks that the Tick-Tock and Plasma session files are there.
 
 On the lab's Fedora 45 guest (2026-12-22): after a reboot SDDM runs
 `sddm-greeter-qt6 --theme /usr/share/sddm/themes/ticktock-ember` on KWin, the
@@ -292,9 +303,21 @@ plasma-login-manager packages are gone, SELinux is enforcing with no AVC
 denials, and a second run changes nothing. The guest's snapshot
 `timespace-dev` holds that state; `plasma` is unchanged.
 
-Not set yet: SDDM picks Plasma as the session when it has none remembered.
-The distribution plan wants Tick-Tock listed first and autologin on the
-handheld and living-room profiles; those belong to the Timespace OS image.
+With the profiles, on the same guest from `timespace-dev` (2026-12-22): the
+greeter preselects "Session: Tick-Tock" with Plasma still listed;
+`--profile handheld` then `desk` adds and removes the autologin file, each
+logged, and runs that change nothing log nothing; with `--profile handheld`
+the guest boots straight into the Tick-Tock session (`sddm-autologin`,
+plasmashell with `PLASMA_DEFAULT_SHELL=org.ticktock.desktop`, no greeter), with
+no AVC denials. Snapshot `timespace-dev-handheld`.
+
+**Lab guests:** the lab's console hook (`/etc/profile.d/zz-lab-console.sh`
+from `scripts/lab.sh`) runs `tail -F` in every login shell of the lab user on
+tty1. SDDM starts the autologin session on VT1 through a login shell, so the
+hook stopped the session before it began (a black screen, any session). It
+needs `[ "${XDG_SESSION_TYPE:-tty}" = tty ]` in its condition; the guest's
+`timespace-dev-handheld` has that edit, and the lab standard's master gets the
+fix.
 
 ## Results
 
