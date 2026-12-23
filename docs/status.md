@@ -232,3 +232,4 @@ The maintainer asked for a lock screen for the default theme and decided its loo
 - **Still due before release 1.5:** the other four rows of 3.5, 5.5 and 7.4.
 - **Order** (the maintainer, 2026-12-23): the video pie and the Music pie wait until release 1.5's gesture and controller work is done, since its outcome guides the input methods that follow. `docs/PLAN.md`, "Order after release 1".
 - **On-screen keyboard and game mode** (the maintainer, 2026-12-23): Tick-Tock's own on-screen keyboard is one of the steps before release 2; switching to a game mode is built during release 2.
+- **Big-screen (10-foot) layout** (the maintainer, 2026-12-23): started midway through release 2, which ships a primitive version; fine-tuned and completed in release 3 (TV and HTPC).

@@ -93,3 +93,6 @@ Decided by the maintainer, 2026-12-23, unless a row says otherwise:
      starting as a fork of Plasma Keyboard. It must work in the login screen, the lock screen and the session.
 3. **Release 2:** PC handhelds, once the deferred checks above have passed. Switching to a game mode is
    built during release 2: a session the shell launches, not gamescope running full time (decided 2026-12-18).
+   Midway through release 2, work starts on the big-screen (10-foot) layout. Release 2 ships a primitive
+   version of it beside the desktop layout.
+4. **Release 3:** TV and HTPC. The big-screen layout is fine-tuned and completed here.
