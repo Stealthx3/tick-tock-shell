@@ -95,7 +95,9 @@ Decided by the maintainer, 2026-12-23, unless a row says otherwise:
    - The themes designed so far besides Ember: Petal, Automotive, Zephyr, Frutiger, Field of flowers, AMOLED
      and Skydome. Built-in themes change look and sound only, never layout or behavior.
    - The IceTheme receiver, as one more theme source in `tick-tock-themes` (`docs/theme-format.md` there, "Theme
-     sources"). It depends on IceTheme's own compiled-pack format and Qt receiver.
+     sources"). It depends on IceTheme's own compiled-pack format and Qt receiver, which the maintainer expects
+     to be ready by the time the themes are built.
+   - The maintainer expects this step to take the longest of the three.
 4. **Release 2:** PC handhelds, once the deferred checks above have passed. Switching to a game mode is
    built during release 2: a session the shell launches, not gamescope running full time (decided 2026-12-18).
    Midway through release 2, work starts on the big-screen (10-foot) layout. Release 2 ships a primitive
