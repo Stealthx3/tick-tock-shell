@@ -230,3 +230,4 @@ The maintainer asked for a lock screen for the default theme and decided its loo
 
 - **Decided** (the maintainer, 2026-12-23): the pen row of 3.5 and the whole of 4.5 (daily use with no Plasma panel) are deferred, not passed. Both must pass before release 2 starts; neither holds up release 1.5. `docs/PLAN.md`, "Deferred checks".
 - **Still due before release 1.5:** the other four rows of 3.5, 5.5 and 7.4.
+- **Order** (the maintainer, 2026-12-23): the video pie and the Music pie wait until release 1.5's gesture and controller work is done, since its outcome guides the input methods that follow. `docs/PLAN.md`, "Order after release 1".

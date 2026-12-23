@@ -79,3 +79,13 @@ Their boxes above stay open until then.
 
 Nothing else is deferred: the mouse, touchpad, keyboard and touch screen rows of 3.5, and 5.5 and 7.4,
 are still due before release 1.5 starts.
+
+## Order after release 1
+
+Decided by the maintainer, 2026-12-23:
+
+1. **Release 1.5:** the gesture vocabulary and game controllers. It comes first because how it turns
+   out will guide the input methods that follow.
+2. **The video pie and the Music pie** (`docs/design/r1-development-plan.md`, section 5.10), after release
+   1.5. Their order between themselves is not decided.
+3. **Release 2:** PC handhelds, once the deferred checks above have passed.
