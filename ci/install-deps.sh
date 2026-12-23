@@ -39,9 +39,11 @@ ubuntu|debian)
     # As for Arch: the GTK theme's build tools, its follower's frameworks, and
     # GTK, libadwaita, Xvfb and the SVG image loader (the theme's check marks)
     # for its tests; Breeze's Qt style and qqc2-desktop-style for the Qt
-    # style's.
+    # style's. fonts-sora: the lock screen's clock is in Sora where it is
+    # installed (host.lock-screen checks that here, and Inter, its fallback,
+    # on Arch, which has no Sora).
     base="build-essential ca-certificates git cmake ninja-build extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-shadertools-dev qt6-svg-plugins libkf6runner-dev libkf6service-dev libkf6kio-dev libkf6config-dev libkf6i18n-dev libkf6colorscheme-dev libkf6crash-dev libkf6dbusaddons-dev libkf6coreaddons-dev sassc python3-cairo locales reuse"
-    plasma="libgtk-3-dev libgtk-4-dev libadwaita-1-dev xvfb xauth librsvg2-common kde-style-breeze qml6-module-org-kde-desktop qml6-module-org-kde-kirigami kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev libpipewire-0.3-dev libkf6solid-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 gir1.2-gtk-4.0 appmenu-gtk3-module kde-config-gtk-style"
+    plasma="fonts-sora libgtk-3-dev libgtk-4-dev libadwaita-1-dev xvfb xauth librsvg2-common kde-style-breeze qml6-module-org-kde-desktop qml6-module-org-kde-kirigami kwin-wayland kwin-dev plasma-workspace plasma-workspace-dev plasma-desktop libplasma-dev liblayershellqtinterface-dev libwayland-dev libwayland-bin qt6-base-private-dev libxkbcommon-dev libkf6statusnotifieritem-dev libkscreen-dev libkscreen-bin qt6-multimedia-dev libvulkan-dev libwireplumber-0.5-dev libpipewire-0.3-dev libkf6solid-dev pipewire wireplumber libplasmaactivitiesstats-dev libnotify-bin plasma-wayland-protocols libkf6package-dev libkf6kcmutils-dev qt6-wayland qdbus-qt6 dbus-x11 xwayland mesa-utils libgl1-mesa-dri at-spi2-core python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 gir1.2-gtk-4.0 appmenu-gtk3-module kde-config-gtk-style"
     # Ubuntu ships Plasma's session file (wayland-sessions/plasma.desktop) apart.
     [ "$distro" = ubuntu ] && plasma="$plasma plasma-session-wayland"
     pkgs="$base"; [ "$profile" = plasma ] && pkgs="$base $plasma"

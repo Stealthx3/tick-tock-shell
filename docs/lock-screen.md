@@ -8,7 +8,7 @@ There is nothing to choose or to install: it goes with the global theme. The des
 
 - **The first key counts.** What is typed while everything still moves, the first key included, is in the password. Only Enter, as the first key, just wakes it.
 - **Back to the clock** with Escape, or after 10 seconds without input. What was typed is gone then. Plasma's keeps a half-typed password on the screen; here nothing is left behind for the next person.
-- **The clock:** the seconds light the ring's ticks, and the hour (light) and the minute (amber) are marked on its rim. The time is in the form of the person's region, with AM or PM small beside it; the date is without the year.
+- **The clock:** the seconds light the ring's ticks, and the hour (light) and the minute (amber) are marked on its rim. The time is in the form of the person's region, with AM or PM small beside it; the date is without the year. The time and its AM or PM are in Sora, Ember's display face (the maintainer, 2026-12-22: Ember's font set of 2026-12-16), ExtraLight and Regular, where Sora is installed, and in Inter where it is not. All other text here is Inter.
 - **The locked Timepiece:** the network, the sound, the battery and the keyboard layout, each where there is one. In the middle is **how many** notifications wait, or a lock where none do. Nothing else about them is asked for or shown: no text, no sender, no app.
 - **While the password is checked** the ring fills. **A wrong one:** the ring, the picture's edge and the field are red, the field shakes, "Unlocking failed" is under it, and for three seconds nothing can be typed, as in Plasma's. Caps Lock, PAM's own messages, and the fingerprint and smartcard hints are in the same place.
 - **The buttons under the field:** Switch User, the on-screen keyboard where KWin has one, and the keyboard layout where there are several. As in Plasma's, KWin shows the on-screen keyboard for a finger, not for a mouse.
@@ -86,6 +86,12 @@ Where `LockScreen.qml` itself does not load, the greeter goes to its built-in on
 - **The lock ends in the greeter only.** `Qt.quit()` does nothing while the authenticator has not unlocked, so no mistake in these files can open the session.
 
 If a lock screen ever does not take the password: from another console (Ctrl+Alt+F3), log in and run `loginctl unlock-session` with the session's number from `loginctl`.
+
+## Sora
+
+The packages bring it: `fonts-sora` is a Recommends of the `.deb` (Debian 13, Ubuntu 26.04 and 26.10); Fedora 45 has no Sora, so the RPM has the two faces itself, from tick-tock-themes (`fonts/sora/`, `-DTICKTOCK_THEMES_SORA=ON`), in `/usr/share/fonts/tick-tock-sora/`. Both are where fontconfig finds them for every user, so the greeter, which runs as the person, has them, and so would SDDM's.
+
+The faces are picked by their style names (`ExtraLight`, `Regular`), not their weights: `fonts-sora`'s files carry wrong weights, and Qt, asked for `Font.ExtraLight`, draws ExtraBold (tick-tock-themes, `docs/fonts.md`). Without Sora, `fontFamilies` in `ember/EmberLockScreenUi.qml` has no "Sora", and the time is Inter ExtraLight, as before. Sora's figures are as high as Inter's (0.73 of the size), so the time stays in the middle of the ring; Sora is wider, so a wide time is made a little smaller to fit it.
 
 ## Where it comes from
 
