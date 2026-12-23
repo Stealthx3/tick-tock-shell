@@ -1,3 +1,23 @@
+tick-tock (0.1.0~20261222) resolute; urgency=medium
+
+  * Release build from pins rounds 39 to 41: Ember's own lock screen, shown
+    with the global themes Ember and Ember Still: a clock in a ring of
+    seconds, the count of waiting notifications and nothing else of them,
+    the band splitting into the corners at the password, a lock pie on the
+    picture with Sleep, Hibernate, Switch user, keyboard and layout, and the
+    picture turning into The Timepiece's clock after unlocking, with no
+    black frame between; Plasma's lock screen takes over if a part of it
+    cannot load.
+  * Ember's login screen, splash and boot splash are sized by the display's
+    scale, or by the screen's height where none is set; a destructive slice
+    snaps later and harder and sounds as it slides; an open tray app's pie
+    follows changes to its menu; the system volume and mute recover by
+    themselves after audio devices come and go; a playing window is still
+    found on Plasma 6.9; a right-click on an unselected file in the Table
+    card is for that file alone.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Tue, 22 Dec 2026 23:30:00 +0000
+
 tick-tock (0.1.0~20261219.1) resolute; urgency=medium
 
   * Release build from pins rounds 37 and 38: long menus open as a pie of
