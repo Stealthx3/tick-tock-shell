@@ -53,6 +53,11 @@ Item {
     property int idleAfter: 10000
     /// Loaded to its end (LockScreen.qml).
     property bool ready: false
+    /// The fonts on this computer. The large time is in Sora, Ember's display
+    /// face (the maintainer, 2026-12-22), where it is installed, and in Inter
+    /// where it is not.
+    property var fontFamilies: Qt.fontFamilies()
+    readonly property bool sora: fontFamilies.indexOf("Sora") >= 0
 
     readonly property var g: Geometry.login
     readonly property bool still: theme.item?.still === true || Kirigami.Units.longDuration <= 1
@@ -466,7 +471,12 @@ Item {
                         id: digits
                         objectName: "time"
                         text: clock.split ? clock.digits : clock.time
-                        font { family: "Inter"; weight: Font.ExtraLight; pixelSize: Math.max(1, inside.r.time.size * lock.cu) }
+                        // Sora by its style name: the distributions' files carry
+                        // wrong weights, and Font.ExtraLight would draw ExtraBold
+                        // (tick-tock-themes, docs/fonts.md). Its figures are as
+                        // high as Inter's (0.73 of the size), so they stay in the
+                        // middle of the ring.
+                        font { family: lock.sora ? "Sora" : "Inter"; styleName: lock.sora ? "ExtraLight" : ""; weight: Font.ExtraLight; pixelSize: Math.max(1, inside.r.time.size * lock.cu) }
                         Accessible.role: Accessible.StaticText
                         Accessible.name: clock.time
                     }
@@ -477,7 +487,7 @@ Item {
                         x: digits.implicitWidth + 12 * lock.cu
                         text: clock.suffix
                         color: lock.g.muted
-                        font { family: "Inter"; pixelSize: Math.max(1, inside.r.time.size * inside.r.time.suffix * lock.cu) }
+                        font { family: digits.font.family; styleName: lock.sora ? "Regular" : ""; pixelSize: Math.max(1, inside.r.time.size * inside.r.time.suffix * lock.cu) }
                         Accessible.ignored: true
                     }
                 }

@@ -14,6 +14,9 @@
 #include <QDir>
 #include <QFile>
 #include <QElapsedTimer>
+#include <QFont>
+#include <QFontDatabase>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QJSValue>
 #include <QJsonDocument>
@@ -1254,6 +1257,57 @@ private Q_SLOTS:
         QCOMPARE(g.typed(), u"secret"_s);
         g.key(Qt::Key_Return);
         QCOMPARE(g.unlocks, 1);
+    }
+
+    // The large time and its AM or PM are in Sora where it is installed, picked
+    // by its style name; in Inter where it is not. Either way the digits'
+    // middle is where it was with Inter, in the ring's middle.
+    void theTimesFace()
+    {
+        QLocale::setDefault(QLocale(u"en_US"_s)); // with AM or PM
+        const auto back = qScopeGuard([] { QLocale::setDefault(QLocale::system()); });
+        Greeter g;
+        QVERIFY(g.show());
+        QVERIFY(g.atClock());
+        QQuickItem *ember = g.item("ember"), *time = g.item("time"), *suffix = g.item("suffix");
+        QVERIFY(suffix->isVisible());
+        const auto font = [](QQuickItem *item) { return item->property("font").value<QFont>(); };
+        const auto drawn = [](QQuickItem *item) { return Greeter::map(item->property("fontInfo")); };
+        const QStringList families = QFontDatabase::families();
+        const auto check = [&](bool sora) {
+            if (sora) {
+                QCOMPARE(font(time).family(), u"Sora"_s);
+                QCOMPARE(font(time).styleName(), u"ExtraLight"_s);
+                QCOMPARE(drawn(time).value(u"family"_s).toString(), u"Sora"_s);
+                QCOMPARE(drawn(time).value(u"styleName"_s).toString(), u"ExtraLight"_s);
+                QCOMPARE(drawn(suffix).value(u"family"_s).toString(), u"Sora"_s);
+                QCOMPARE(drawn(suffix).value(u"styleName"_s).toString(), u"Regular"_s);
+            } else {
+                QCOMPARE(font(time).family(), u"Inter"_s);
+                QCOMPARE(font(time).styleName(), QString());
+                QCOMPARE(font(time).weight(), QFont::ExtraLight);
+                QCOMPARE(font(suffix).family(), u"Inter"_s);
+                if (families.contains(u"Inter"_s))
+                    QCOMPARE(drawn(time).value(u"family"_s).toString(), u"Inter"_s);
+            }
+            // The figures' ink, middle on the line the clock had with Inter.
+            const QRectF ink = QFontMetricsF(font(time)).tightBoundingRect(time->property("text").toString());
+            QQuickItem *both = time->parentItem();
+            const qreal middle = both->mapToScene(QPointF(0, 0)).y() + ink.center().y() * both->scale();
+            const qreal expected = g.item("ring")->y() - 29; // Geometry.lock.ring.time.middle, at 1080
+            QVERIFY2(qAbs(middle - expected) < 2, qPrintable(u"%1 for %2"_s.arg(middle).arg(expected)));
+            QVERIFY(qAbs(g.rect("time").center().x() - 960) < 1);
+        };
+        const bool installed = families.contains(u"Sora"_s);
+        qInfo("Sora is %s here", installed ? "installed" : "not installed");
+        QCOMPARE(ember->property("sora").toBool(), installed);
+        check(installed);
+        if (QTest::currentTestFailed())
+            return;
+        // Without Sora: Inter.
+        ember->setProperty("fontFamilies", QStringList{u"Inter"_s, u"Noto Sans"_s});
+        QVERIFY(!ember->property("sora").toBool());
+        check(false);
     }
 
     // Long dates without the year, as people write them.

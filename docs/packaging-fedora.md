@@ -126,6 +126,7 @@ packaging guidelines want listed. Two more that `debian/control` gets through
 | `systemd` | `systemd` | Requires |
 | `kdialog` | `kdialog` | Recommends |
 | `fonts-inter` | `rsms-inter-fonts` | Recommends |
+| `fonts-sora` | none in Fedora 45: the package has Sora ExtraLight and Regular itself (`-DTICKTOCK_THEMES_SORA=ON`, tick-tock-themes `fonts/sora/`), in `/usr/share/fonts/tick-tock-sora/`, so `License` adds `OFL-1.1` | in the package |
 | `qml6-module-qtquick-virtualkeyboard` | `qt6-qtvirtualkeyboard` | Recommends |
 | `kde-config-gtk-style` | `kde-gtk-config` | Recommends |
 | `gtk2-engines-pixbuf` | `gtk2` (has the pixmap engine) | Recommends |

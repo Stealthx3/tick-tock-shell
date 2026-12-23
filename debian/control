@@ -37,7 +37,8 @@ Depends: ${shlibs:Depends}, ${misc:Depends}, ${kwin:Depends},
 # Ember's GTK theme through it; gtk2-engines-pixbuf: the theme's GTK 2 part;
 # librsvg2-common: GTK loads the theme's SVG check marks with it.
 # kde-style-breeze: Ember's Qt style (TickTockEmber) draws over Breeze's.
-Recommends: kdialog, fonts-inter, qml6-module-qtquick-virtualkeyboard,
+# fonts-inter and fonts-sora: Ember's fonts; the lock screen's clock is Sora.
+Recommends: kdialog, fonts-inter, fonts-sora, qml6-module-qtquick-virtualkeyboard,
  kde-config-gtk-style, gtk2-engines-pixbuf, librsvg2-common, kde-style-breeze
 Suggests: plymouth-label, sddm, fonts-ubuntu
 Description: pie menu shell for Plasma 6 on Wayland

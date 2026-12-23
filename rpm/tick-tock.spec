@@ -15,7 +15,7 @@ Name:           tick-tock
 Version:        %{ttversion}
 Release:        1%{?dist}
 Summary:        Pie menu shell for Plasma 6 on Wayland
-License:        GPL-2.0-or-later AND LGPL-2.0-or-later
+License:        GPL-2.0-or-later AND LGPL-2.0-or-later AND OFL-1.1
 URL:            https://github.com/Stealthx3/tick-tock-shell
 Source0:        tick-tock-shell.tar.gz
 
@@ -95,6 +95,9 @@ Requires:       layer-shell-qt%{?_isa}
 # systemctl --user.
 Requires:       kf6-kconfig
 Requires:       systemd
+# Sora, the lock screen clock's face (OFL-1.1), is not in Fedora 45: the
+# package has the two faces it uses from tick-tock-themes, in
+# /usr/share/fonts/tick-tock-sora/ (TICKTOCK_THEMES_SORA, docs/packaging-fedora.md).
 # The window that says why the session refused to start; Ember's font; the
 # on-screen keyboard; the GTK theme follower (kde-gtk-config), the theme's
 # GTK 2 part (gtk2's pixbuf engine) and its SVG check marks (librsvg2);
@@ -135,7 +138,8 @@ test -n "%{kwin_evr}" || { echo "kwin-libs is not installed: cannot pin KWin" >&
     -DBUILD_TESTING=OFF \
     -DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
     -DTICKTOCK_THEMES_GTK=ON \
-    -DTICKTOCK_THEMES_QT_STYLE=ON
+    -DTICKTOCK_THEMES_QT_STYLE=ON \
+    -DTICKTOCK_THEMES_SORA=ON
 %cmake_build
 
 %install
