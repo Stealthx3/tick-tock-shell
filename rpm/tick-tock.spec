@@ -61,6 +61,8 @@ BuildRequires:  wayland-devel
 BuildRequires:  libxkbcommon-devel
 BuildRequires:  vulkan-loader-devel
 BuildRequires:  wireplumber-devel
+# The Timepiece's removable devices glyph (Solid, as Plasma's Disks & Devices).
+BuildRequires:  kf6-solid-devel
 BuildRequires:  pipewire-devel
 BuildRequires:  plasma-wayland-protocols-devel
 # Ember for GTK apps (tick-tock-themes, docs/gtk-theme.md).
