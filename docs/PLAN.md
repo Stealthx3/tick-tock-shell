@@ -86,13 +86,18 @@ Decided by the maintainer, 2026-12-23, unless a row says otherwise:
 
 1. **Release 1.5:** the gesture vocabulary and game controllers. It comes first because how it turns
    out will guide the input methods that follow.
-2. **Before release 2**, in an order not yet decided:
+2. **The video pie, the Music pie and the on-screen keyboard**, in an order not yet decided:
    - The video pie and the Music pie (`docs/design/r1-development-plan.md`, section 5.10), after release 1.5.
    - Tick-Tock's own on-screen keyboard, because release 2 targets the Steam Deck. Approved 2026-12-19
      (Timespace OS feature wishlist): a touch layout and a controller-first radial layout in the shell's themes,
      starting as a fork of Plasma Keyboard. It must work in the login screen, the lock screen and the session.
-3. **Release 2:** PC handhelds, once the deferred checks above have passed. Switching to a game mode is
+3. **The other built-in themes, and the IceTheme receiver:**
+   - The themes designed so far besides Ember: Petal, Automotive, Zephyr, Frutiger, Field of flowers, AMOLED
+     and Skydome. Built-in themes change look and sound only, never layout or behavior.
+   - The IceTheme receiver, as one more theme source in `tick-tock-themes` (`docs/theme-format.md` there, "Theme
+     sources"). It depends on IceTheme's own compiled-pack format and Qt receiver.
+4. **Release 2:** PC handhelds, once the deferred checks above have passed. Switching to a game mode is
    built during release 2: a session the shell launches, not gamescope running full time (decided 2026-12-18).
    Midway through release 2, work starts on the big-screen (10-foot) layout. Release 2 ships a primitive
    version of it beside the desktop layout.
-4. **Release 3:** TV and HTPC. The big-screen layout is fine-tuned and completed here.
+5. **Release 3:** TV and HTPC. The big-screen layout is fine-tuned and completed here.

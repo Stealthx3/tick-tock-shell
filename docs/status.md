@@ -233,3 +233,4 @@ The maintainer asked for a lock screen for the default theme and decided its loo
 - **Order** (the maintainer, 2026-12-23): the video pie and the Music pie wait until release 1.5's gesture and controller work is done, since its outcome guides the input methods that follow. `docs/PLAN.md`, "Order after release 1".
 - **On-screen keyboard and game mode** (the maintainer, 2026-12-23): Tick-Tock's own on-screen keyboard is one of the steps before release 2; switching to a game mode is built during release 2.
 - **Big-screen (10-foot) layout** (the maintainer, 2026-12-23): started midway through release 2, which ships a primitive version; fine-tuned and completed in release 3 (TV and HTPC).
+- **Themes and IceTheme** (the maintainer, 2026-12-23): the third step between releases 1 and 2 builds out the other built-in themes and the IceTheme receiver. The receiver depends on IceTheme's own Qt receiver.
