@@ -162,14 +162,14 @@ Tick-Tock grows one form factor at a time, on the same pie engine. Every release
 
 | Release | What it adds | First hardware |
 |---|---|---|
-| **Release 1** (release candidate now) | The desktop and laptop shell on KDE Plasma 6 (Wayland): the home pie and search, controls inside the pie, context pies, the Timepiece, notifications, the window overview, the Table and widgets, and themes. Mouse, touchpad, keyboard, pen and touch screen. Shipped as a `.deb` for Ubuntu 26.04. | A Linux desktop and a 2016 laptop as the low-end floor |
+| **Release 1** (release candidate now) | The desktop and laptop shell on KDE Plasma 6 (Wayland): the home pie and search, controls inside the pie, context pies, the Timepiece, notifications, the window overview, the Table and widgets, and themes. Mouse, touchpad, keyboard, pen and touch screen. Shipped as a `.deb` for Ubuntu 26.04 and an RPM for Fedora 45. | A Linux desktop and a 2016 laptop as the low-end floor |
 | **Release 1.5** | Gestures and game controllers on the desktop: shared hold timings, a gesture vocabulary in the input layer, and SDL3 controllers working alongside KWin. | The same machines, plus a desktop controller |
 | **Release 2** | PC handhelds: a 10-foot-friendly layout driven by the controls and the touch screen. | Steam Deck |
 | **Release 3** | The living room: TV and remote, with a game mode. | A home theater PC |
 | **Release 4** | Tablets. | A Linux tablet |
 | **Later** | Phones, watches and XR, on thin hosts around the same portable core. | |
 
-Alongside the releases, **Tick-Tock OS** is planned: an Ubuntu 26.04 LTS based distribution with Tick-Tock as its default session, starting after the first package release.
+Alongside the releases, **Timespace OS** is planned: a distribution with Tick-Tock as its default session, based on Fedora, with a long-term-support edition on Ubuntu to follow.
 
 ## Architecture
 
