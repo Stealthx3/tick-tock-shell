@@ -36,14 +36,14 @@ project edits this file.
 - [x] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
 - [x] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
 - [x] **3.4** The dial and flip slices
-- [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
+- [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home (pen row deferred, not passed: see Deferred checks)
 
 ## Phase 4 — Shell surfaces (M4)
 - [x] **4.1** The Timepiece: clock button, bands and the status pie
 - [x] **4.2** Dodge, bead, sliver and behind fullscreen
 - [x] **4.3** Notifications: bead and pill, countdown, recall and history
 - [x] **4.4** The Table: empty layout, Table pie and Plasma widgets
-- [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
+- [ ] **4.5** Exit check: a day-to-day session with no Plasma panel (deferred, not passed: see Deferred checks)
 
 ## Phase 5 — Windows and context (M5)
 - [x] **5.1** Window overview, Alt+Tab deck, window pie and edge tiling
@@ -65,3 +65,17 @@ project edits this file.
 - [ ] **7.4** Packaging (distribution package or home-directory install, never Flatpak)
 - [x] **7.5** Artbook plate comparison
 - [x] **7.6** Exit check: the done-when checks of all ten release 1 components pass (automated rows pass in every component; hand checks are on the maintainer's Dell test sheet 9)
+
+## Deferred checks
+
+Decided by the maintainer, 2026-12-23. Two exit checks are deferred, not passed. They no longer hold
+up release 1.5 (gestures and game controllers), and **release 2 does not start until both pass**.
+Their boxes above stay open until then.
+
+| Check | Deferred part | Why | Needed before release 2 starts |
+|---|---|---|---|
+| 3.5 | The pen row on real hardware | No pen tablet to test with | A pen alone summons, aims, selects, goes back and goes home |
+| 4.5 | The whole check | Daily use on the workstation and the Steam Deck has only just started | The maintainer confirms day-to-day use with no Plasma panel |
+
+Nothing else is deferred: the mouse, touchpad, keyboard and touch screen rows of 3.5, and 5.5 and 7.4,
+are still due before release 1.5 starts.
