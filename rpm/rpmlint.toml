@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# rpmlint findings that are expected for this package, each with its reason.
+# rpm/build-rpm.sh fails on any error rpmlint still reports.
+Filters = [
+    # LICENSES/ holds the verbatim SPDX texts (REUSE); they carry the old FSF
+    # address, and a license text is not ours to change.
+    'incorrect-fsf-address /usr/share/licenses/tick-tock/',
+    # Ember's icon theme links to Breeze's icons (breeze-icon-theme, a Requires)
+    # for the names it does not draw.
+    'dangling-relative-symlink /usr/share/icons/org\.ticktock\.ember/',
+    # The KCMs' desktop files start systemsettings, which Plasma brings.
+    'desktopfile-without-binary /usr/share/applications/kcm_ticktock_',
+    # The programs have no manual pages upstream; the .deb has none either.
+    'no-manual-page-for-binary',
+]
