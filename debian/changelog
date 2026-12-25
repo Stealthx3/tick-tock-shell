@@ -1,3 +1,22 @@
+tick-tock (0.1.0~20261224) resolute; urgency=medium
+
+  * Release build from pins round 43: Tick-Tock's own clipboard history,
+    20 copies kept in memory only and never a password marked secret,
+    opened with Meta+V as a reel; picking an entry pastes it into the app,
+    and Clear all is a pull past the rim.
+  * The Timepiece's clock pie gains a Calendar: a month with today, holidays
+    and events where Plasma has them; Size now sits inside Move.
+  * The Timepiece shows the keyboard layout while more than one is set,
+    amber glyphs while an app uses the camera or captures the screen, the
+    on-screen keyboard, a display list on holding Brightness, printing and
+    Vaults, and an accessibility ring (screen reader, zoom, invert colors,
+    sticky keys).
+  * Apps > Tools starts with Capture (Spectacle's own actions).
+  * Tests: the tray rules test starts kded6 first, as a session does; the
+    KRunner probe warms up before its first answer.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Thu, 24 Dec 2026 23:30:00 +0000
+
 tick-tock (0.1.0~20261223) resolute; urgency=medium
 
   * Release build from pins round 42: the lock screen's large time is drawn
