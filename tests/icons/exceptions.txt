@@ -8,11 +8,9 @@
 #
 # Settings pages: KDE's own button icons, as on every other settings page.
 document-replace	a settings page's button
-edit-clear-history	a settings page's button
 edit-reset	a settings page's button
 go-down	a settings page's button
 go-up	a settings page's button
-preferences-desktop	the category in System Settings, beside KDE's own
 preferences-desktop-effects	a settings page's button, the icon of the page it opens
 preferences-desktop-icons	a settings page's button
 #
