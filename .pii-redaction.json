@@ -10,6 +10,7 @@
     "51 Franklin Street",
     "getty@tty1.service",
     "serial-getty@ttyS0.service",
+    "app-org.ticktock.Notifications@autostart.service",
     "apol@kde.org",
     "bshah@kde.org",
     "jbb@kaidan.im",
