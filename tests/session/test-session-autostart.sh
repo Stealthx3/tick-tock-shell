@@ -36,31 +36,42 @@ for entry in "$SRC"/session/xdg/autostart/*.desktop; do
     fi
 done
 
-# The notification server is started again after an abnormal end (exit 255
-# when Qt's Wayland connection breaks): a drop-in for the unit the generator
-# makes from its entry, under that unit's name, with a limit.
-entry="$SRC/session/xdg/autostart/org.ticktock.Notifications.desktop"
-dropin="$SRC/session/systemd/notifications-restart.conf"
-unit="app-$(basename "$entry" .desktop)@autostart.service.d"
-OUT=$(grep -n "notifications-restart.conf" -A2 "$SRC/session/CMakeLists.txt")
-tt_check "notifications: the restart drop-in is installed for $unit" grep -q "/$unit\"" "$SRC/session/CMakeLists.txt"
+# Every autostart component is started again after an abnormal end (exit 255
+# when Qt's Wayland connection breaks, a crash KCrash no longer restarts): a
+# drop-in for the unit the generator makes from each entry, under that unit's
+# name, with a limit.
+dropin="$SRC/session/systemd/autostart-restart.conf"
 setting() { sed -n "s/^$1=//p" "$dropin" | tail -n 1; }
 OUT="Restart=$(setting Restart) RestartPreventExitStatus=$(setting RestartPreventExitStatus) StartLimitBurst=$(setting StartLimitBurst) StartLimitIntervalSec=$(setting StartLimitIntervalSec)"
-tt_check "notifications: restarted on failure" test "$(setting Restart)" = on-failure
-tt_check "notifications: not when it says it cannot run (exit 1)" test "$(setting RestartPreventExitStatus)" = 1
-tt_check "notifications: three starts a minute at most" test "$(setting StartLimitBurst)" = 3 -a "$(setting StartLimitIntervalSec)" = 60
-tt_check "notifications: the limit is in [Unit]" sh -c "sed -n '/^\[Unit\]/,/^\[/p' '$dropin' | grep -q '^StartLimitBurst='"
+tt_check "restart drop-in: restarted on failure" test "$(setting Restart)" = on-failure
+tt_check "restart drop-in: not when a component says it cannot run (exit 1)" test "$(setting RestartPreventExitStatus)" = 1
+tt_check "restart drop-in: three starts a minute at most" test "$(setting StartLimitBurst)" = 3 -a "$(setting StartLimitIntervalSec)" = 60
+tt_check "restart drop-in: the limit is in [Unit]" sh -c "sed -n '/^\[Unit\]/,/^\[/p' '$dropin' | grep -q '^StartLimitBurst='"
+OUT=$(grep -n "TICKTOCK_RESTARTED_AUTOSTART\|autostart-restart.conf\|@autostart.service.d" "$SRC/session/CMakeLists.txt")
+tt_check "restart drop-in: installed under each generated unit's name" grep -q 'DESTINATION "${KDE_INSTALL_SYSTEMDUSERUNITDIR}/app-${_entry}@autostart.service.d"' "$SRC/session/CMakeLists.txt"
+restarted=$(sed -n 's/^set(TICKTOCK_RESTARTED_AUTOSTART \(.*\))$/ \1 /p' "$SRC/session/CMakeLists.txt")
+count=0
+for entry in "$SRC"/session/xdg/autostart/*.desktop; do
+    id=$(basename "$entry" .desktop)
+    count=$((count + 1))
+    OUT="restarted entries:$restarted"
+    tt_check "$id: has the restart drop-in" sh -c "case '$restarted' in *' $id '*) exit 0 ;; esac; exit 1"
+done
+OUT="$count entries"
+tt_check "restart drop-in: all five components or more" test "$count" -ge 5
 if command -v systemd-analyze >/dev/null 2>&1; then
-    # The drop-in on a unit as the generator writes it (ExitType=cgroup and
-    # all): systemd reads both without a complaint.
-    d=$(mktemp -d)
-    mkdir -p "$d/$unit" "$d/runtime"
-    cp "$dropin" "$d/$unit/50-tick-tock-restart.conf"
-    printf '[Unit]\nDescription=t\n[Service]\nType=exec\nExitType=cgroup\nExecStart=/bin/true\nRestart=no\n' \
-        >"$d/app-org.ticktock.Notifications@autostart.service"
-    OUT=$(XDG_RUNTIME_DIR="$d/runtime" SYSTEMD_UNIT_PATH="$d:" systemd-analyze --user --no-pager verify "$d/app-org.ticktock.Notifications@autostart.service" 2>&1)
-    tt_check "notifications: systemd reads the drop-in" test -z "$OUT"
-    rm -rf "$d"
+    # The drop-in on each unit as the generator writes it (ExitType=cgroup
+    # and all): systemd reads both without a complaint.
+    for entry in "$SRC"/session/xdg/autostart/*.desktop; do
+        unit="app-$(basename "$entry" .desktop)@autostart.service"
+        d=$(mktemp -d)
+        mkdir -p "$d/$unit.d" "$d/runtime"
+        cp "$dropin" "$d/$unit.d/50-tick-tock-restart.conf"
+        printf '[Unit]\nDescription=t\n[Service]\nType=exec\nExitType=cgroup\nExecStart=/bin/true\nRestart=no\n' >"$d/$unit"
+        OUT=$(XDG_RUNTIME_DIR="$d/runtime" SYSTEMD_UNIT_PATH="$d:" systemd-analyze --user --no-pager verify "$d/$unit" 2>&1)
+        tt_check "$unit: systemd reads the drop-in" test -z "$OUT"
+        rm -rf "$d"
+    done
 fi
 
 tt_done

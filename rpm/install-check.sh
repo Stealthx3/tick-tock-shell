@@ -29,6 +29,16 @@ for f in /usr/share/wayland-sessions/tick-tock.desktop /usr/share/tick-tock/supp
     [ -e "$f" ] || { echo "missing after install: $f" >&2; exit 1; }
 done
 grep -q '^Exec=.*tick-tock-session' /usr/share/wayland-sessions/tick-tock.desktop
+# Each autostart component's restart drop-in, in a folder the package owns.
+for u in app-org.ticktock.Notifications@autostart.service \
+        app-org.ticktock.Home@autostart.service \
+        app-org.ticktock.Timepiece@autostart.service \
+        app-org.ticktock.Windows@autostart.service \
+        app-org.ticktock.ContextPies@autostart.service; do
+    d=/usr/lib/systemd/user/$u.d
+    [ -f "$d/50-tick-tock-restart.conf" ] || { echo "missing after install: $d/50-tick-tock-restart.conf" >&2; exit 1; }
+    rpm -qf "$d" >/dev/null || { echo "not the package's: $d" >&2; exit 1; }
+done
 # Every library the package's programs and plugins need is there.
 rpm -ql tick-tock | while read -r f; do
     [ -f "$f" ] && [ ! -L "$f" ] || continue
@@ -47,4 +57,5 @@ $dnf remove tick-tock >/tmp/remove.log 2>&1 || { tail -n 40 /tmp/remove.log; exi
 left=$(while read -r f; do [ -e "$f" ] && [ ! -d "$f" ] && echo "$f"; done </tmp/files || :)
 if [ -n "$left" ]; then echo "left after removal:" >&2; echo "$left" >&2; exit 1; fi
 if ls /etc/xdg/autostart/org.ticktock.* 2>/dev/null; then echo "autostart entries left" >&2; exit 1; fi
+if ls -d /usr/lib/systemd/user/app-org.ticktock.* 2>/dev/null; then echo "restart drop-ins left" >&2; exit 1; fi
 echo "install check: passed"
