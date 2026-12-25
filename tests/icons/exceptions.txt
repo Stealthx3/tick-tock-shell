@@ -20,3 +20,5 @@ preferences-desktop-icons	a settings page's button
 emblem-music-symbolic	the media source's stand-in for a player without an icon, as Plasma's
 view-grid	the overlay package's icon, in widget lists only
 drive-partition	the removable devices pie, for a partition; Ember draws it on icon sheet 2, Breeze until then
+printer	the Timepiece's status band, for printing; Ember draws tt-printer on sheet 2
+plasmavault	the Timepiece's status band, for vaults; Ember draws tt-vault on sheet 2
