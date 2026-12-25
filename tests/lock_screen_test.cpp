@@ -1291,7 +1291,13 @@ private Q_SLOTS:
                     QCOMPARE(drawn(time).value(u"family"_s).toString(), u"Inter"_s);
             }
             // The figures' ink, middle on the line the clock had with Inter.
-            const QRectF ink = QFontMetricsF(font(time)).tightBoundingRect(time->property("text").toString());
+            // Measured on 1 and 7, which stand on the baseline and end at the
+            // cap height in both faces, not on the time shown: the round
+            // figures reach past those lines, Sora's unevenly (2 by 1.9 % of
+            // the size above and not at all below, 3 and 5 only below), so the
+            // ink of "2:12" sits 3.5 px higher than that of "1:56" while the
+            // baseline, and so the figures' middle, stays where it is.
+            const QRectF ink = QFontMetricsF(font(time)).tightBoundingRect(u"17"_s);
             QQuickItem *both = time->parentItem();
             const qreal middle = both->mapToScene(QPointF(0, 0)).y() + ink.center().y() * both->scale();
             const qreal expected = g.item("ring")->y() - 29; // Geometry.lock.ring.time.middle, at 1080
