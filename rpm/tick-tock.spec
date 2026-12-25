@@ -99,15 +99,18 @@ Requires:       layer-shell-qt%{?_isa}
 # systemctl --user.
 Requires:       kf6-kconfig
 Requires:       systemd
-# Sora, the lock screen clock's face (OFL-1.1), is not in Fedora 45: the
-# package has the two faces it uses from tick-tock-themes, in
-# /usr/share/fonts/tick-tock-sora/ (TICKTOCK_THEMES_SORA, docs/packaging-fedora.md).
+# Sora, Ember's display face, and Figtree, its text face (both OFL-1.1), are
+# not in Fedora 45: the package has the faces Ember uses from tick-tock-themes,
+# in /usr/share/fonts/tick-tock-sora/ and tick-tock-figtree/
+# (TICKTOCK_THEMES_SORA, TICKTOCK_THEMES_FIGTREE, docs/packaging-fedora.md).
+# IBM Plex Mono, its fixed-width face, is Fedora's.
 # The window that says why the session refused to start; Ember's font; the
 # on-screen keyboard; the GTK theme follower (kde-gtk-config), the theme's
 # GTK 2 part (gtk2's pixbuf engine) and its SVG check marks (librsvg2);
 # Breeze's Qt style, which Ember's (TickTockEmber) draws over.
 Recommends:     kdialog
 Recommends:     rsms-inter-fonts
+Recommends:     ibm-plex-mono-fonts
 Recommends:     qt6-qtvirtualkeyboard
 Recommends:     kde-gtk-config
 Recommends:     gtk2
