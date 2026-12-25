@@ -16,6 +16,8 @@ Build-Depends: debhelper-compat (= 13), git, ca-certificates, cmake, ninja-build
  libxkbcommon-dev, libvulkan-dev, libwireplumber-0.5-dev, libpipewire-0.3-dev,
 # The Timepiece's removable devices glyph (Solid, as Plasma's Disks & Devices).
  libkf6solid-dev,
+# The clipboard history in tick-tock-home (KSystemClipboard, as Klipper).
+ libkf6guiaddons-dev,
  plasma-wayland-protocols,
 # Ember for GTK apps (tick-tock-themes, docs/gtk-theme.md): its GTK theme is
 # built as Breeze GTK builds, and its follower is a kded module.
