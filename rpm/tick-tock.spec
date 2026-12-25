@@ -160,13 +160,14 @@ rm %{buildroot}%{_datadir}/tick-tock/input/controller-release2-draft.json
 find %{buildroot}%{_libdir} -type d -empty -delete
 # What the components install changes with their pins, so the file list is
 # made from the tree: every file and link, and every folder that is ours
-# (a Tick-Tock or Ember name in its path). Folders of others stay theirs.
+# (a Tick-Tock or Ember name in its path, including the restart drop-ins'
+# app-org.ticktock.*@autostart.service.d). Folders of others stay theirs.
 # Files in /etc are configuration, as dpkg treats them.
 (
     cd %{buildroot}
     find . \( -type f -o -type l \) | sed 's|^\.||'
     find . -mindepth 1 -type d | sed 's|^\.||' \
-        | grep -Ei '/(tick-?tock[^/]*|org\.ticktock[^/]*|ticktock[^/]*|ember[^/]*)(/|$)' \
+        | grep -Ei '/(tick-?tock[^/]*|(app-)?org\.ticktock[^/]*|ticktock[^/]*|ember[^/]*)(/|$)' \
         | sed 's|^|%%dir |'
 ) | sed -E 's|^(%%dir )?(.*)$|\1"\2"|' \
   | sed -E 's|^"/etc/|%%config(noreplace) "/etc/|' | sort -u > %{_builddir}/tick-tock.files
