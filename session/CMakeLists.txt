@@ -52,6 +52,12 @@ install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
 install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
 install(FILES systemd/plasma-plasmashell.conf systemd/plasma-gmenudbusmenuproxy.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
+# The notification server is started again after it ends abnormally: a drop-in
+# for the unit systemd's xdg-autostart generator makes from its entry
+# (systemd/notifications-restart.conf).
+install(FILES systemd/notifications-restart.conf
+    DESTINATION "${KDE_INSTALL_SYSTEMDUSERUNITDIR}/app-org.ticktock.Notifications@autostart.service.d"
+    RENAME 50-tick-tock-restart.conf)
 # GTK menu bars in their windows (the maintainer's decision of 2026-12-17).
 install(PROGRAMS tick-tock-gtk-menubar DESTINATION "${KDE_INSTALL_BINDIR}")
 # Every Plasma login sources plasma-workspace/env/*.sh: in one that is not
