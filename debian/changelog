@@ -7,8 +7,11 @@ tick-tock (0.1.0~20261225) resolute; urgency=medium
   * Context pies: the first search in a pie keeps every key typed, and a
     pie opened over a dialog such as Choose Application takes keys and
     clicks.
+  * Notifications: a pie opened right after closing one keeps the keyboard
+    on a busy machine.
   * Tests: the lock screen's time is measured on fixed digits; the tray
-    rules test gives kded6 the session's variables, as KF 6.24 needs.
+    rules test gives kded6 the session's variables, as KF 6.24 needs; the
+    clipboard test copies on one input connection.
 
  -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Fri, 25 Dec 2026 11:00:00 +0000
 
