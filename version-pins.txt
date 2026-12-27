@@ -5,13 +5,13 @@
 # Only the integration project (tick-tock-shell) moves these pins, after the
 # change has merged in its project and the combined build passes (plan section 4).
 # Format: <CMake package> <repository on github.com/Stealthx3> <commit>
-TickTockPieEngine      tick-tock-pie-engine     5440656aaff23982cdfedc80d0ecb97249beeb8b
-TickTockThemes         tick-tock-themes         e1e0870d751cf088338efc4ebaf72608a44dc042
-TickTockInput          tick-tock-input          407d54a2de1797812aff0dc78fe5e04670bfab05
-TickTockHomeSearch     tick-tock-home-search    71c42f1558821ac1dbfcc0166ff897a3ca0f758c
-TickTockControls       tick-tock-controls       8cc334e2dc30b9fe100d2c0654c1c3d9683aa68b
-TickTockContextPies    tick-tock-context-pies   40f1508171788d50ea9db1dca935a3cd1a5c30ee
-TickTockTimepiece      tick-tock-timepiece      e60798211c0911006af79b5ca893a7d9e1be7eb4
-TickTockNotifications  tick-tock-notifications  f38a83ebe9573ab7dac612925d1b81c3381086f6
-TickTockWindows        tick-tock-windows        2069f234533d53db522443252605c955f4d70cce
-TickTockTable          tick-tock-table          8ed935a1aa8017ef8fc9c2000812ffef0f73e30d
+TickTockPieEngine      tick-tock-pie-engine     1c8ecc5cbf72ae00e2a7352c57e5533ccefdef1b
+TickTockThemes         tick-tock-themes         c810d77db20743bc18d4f7cb590e2923b43b2fad
+TickTockInput          tick-tock-input          091c0c583f7ae11a942a253b0d81615220f959e9
+TickTockHomeSearch     tick-tock-home-search    76725bd173c08744c034dc19f0fc005c38e956f3
+TickTockControls       tick-tock-controls       5d063d529343f3c2c755cd86cc0197f7bbcd87f2
+TickTockContextPies    tick-tock-context-pies   63f7f80ffdd123fcb2b848941da8b08806447d7e
+TickTockTimepiece      tick-tock-timepiece      774f3449dacfe3e10d06921eb50523bd3924dc67
+TickTockNotifications  tick-tock-notifications  42b8ffa18afaa41c3f9e97cb16cb38cd9de9d0b8
+TickTockWindows        tick-tock-windows        254449d0a510fd3d16cfacbada917446f206963c
+TickTockTable          tick-tock-table          bebd28ee7ba61791e3e5de4423979e25144b8491
