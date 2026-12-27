@@ -93,7 +93,7 @@ Item {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Geometry.login.text
-                font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 18 * controls.unit) }
+                font { family: Qt.fontFamilies().indexOf("Figtree") >= 0 ? "Figtree" : "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 18 * controls.unit) }
             }
             Text {
                 x: 132 * controls.unit
@@ -103,7 +103,7 @@ Item {
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Geometry.login.muted
-                font { family: "Inter"; pixelSize: Math.max(1, 14.5 * controls.unit) }
+                font { family: Qt.fontFamilies().indexOf("Figtree") >= 0 ? "Figtree" : "Inter"; pixelSize: Math.max(1, 14.5 * controls.unit) }
             }
             Repeater {
                 model: player.length > 0 ? player.ticks : 0

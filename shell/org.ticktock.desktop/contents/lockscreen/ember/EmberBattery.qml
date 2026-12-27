@@ -62,7 +62,7 @@ Row {
         text: (battery.pluggedIn ? "\u26a1\ufe0e " : "") + i18nd("plasma_lookandfeel_org.kde.lookandfeel", "%1%", battery.percent)
         textFormat: Text.PlainText
         color: battery.low ? Geometry.login.accent : Geometry.login.muted
-        font { family: "Inter"; weight: Font.Medium; pixelSize: Math.max(1, 16 * battery.unit) }
+        font { family: Qt.fontFamilies().indexOf("Figtree") >= 0 ? "Figtree" : "Inter"; weight: Font.Medium; pixelSize: Math.max(1, 16 * battery.unit) }
         Accessible.ignored: true
     }
 }

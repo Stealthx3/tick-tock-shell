@@ -242,3 +242,15 @@ The maintainer decided on 2026-12-25 that the four other autostart components ge
 - **Exit status 1 means the same in all four** (read at the pinned commits): it is their only deliberate failure, for the surface not loading (Home, Timepiece) or the D-Bus object or name not taken within 10 s (Home, Windows, Context pies). A deliberate quit is 0 or SIGTERM, SIGINT or SIGHUP, which systemd counts as clean: Home and Timepiece turn those signals into a normal quit, Windows and Context pies end by them. No component uses another code for a deliberate exit. Timepiece does not exit when `org.ticktock.Timepiece` is taken; it runs on without the name.
 - **Packages:** the `.deb` takes the files as installed; `scripts/package-proof.sh` checks all five. The RPM's file list now owns the five drop-in folders (`app-org.ticktock.*`, which the folder pattern missed, so the notification server's folder was left after removal); `rpm/install-check.sh` checks the drop-ins after installing and that none are left after removal.
 - **Tests:** `session.autostart`: every entry in `session/xdg/autostart` has a drop-in, its settings, and `systemd-analyze verify` reads it on each unit as the generator writes it. Checked in an Ubuntu 26.04 container (systemd 259): the generator names the five units as above; with a user manager, the real entries and `tick-tock-autostart`, a component ending by SIGSEGV or exit 255 is started three times and then stays failed, exit 1 is not restarted, and SIGTERM leaves it stopped.
+
+## Ember's font set beyond the lock screen's time (2026-12-26, branch `feat/font-plates`)
+
+- **Decided** (the maintainer, 2026-12-26, from pictures; planning folder Font-plates-2026-12-25): Figtree for text, Sora for names and titles, IBM Plex Mono for shortcuts and fixed width. The table is in tick-tock-themes `docs/fonts.md`.
+- **Lock screen:** all its text but the time is in Figtree where installed, else Inter (`textFamily` in `ember/EmberLockScreenUi.qml`; also the battery and the music card). The time stays Sora ExtraLight. The lock pie's aimed name is in Sora SemiBold, by style name.
+- **Widget errors:** the error text is in Plasma's fixed-width font (`Kirigami.Theme.fixedWidthFont`), not fontconfig's "monospace".
+- **Packages:**
+  - The `.deb` recommends `fonts-ibm-plex`, the RPM `ibm-plex-mono-fonts`.
+  - Figtree comes with tick-tock-themes (`TICKTOCK_THEMES_FIGTREE`, on), since no supported distribution packages it.
+  - The RPM's bundled Sora faces are now four.
+- **Needs:** tick-tock-themes, tick-tock-timepiece, tick-tock-windows and tick-tock-home-search at their font-plates merges, in the pins.
+

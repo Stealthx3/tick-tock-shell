@@ -55,9 +55,11 @@ Item {
     property bool ready: false
     /// The fonts on this computer. The large time is in Sora, Ember's display
     /// face (the maintainer, 2026-12-22), where it is installed, and in Inter
-    /// where it is not.
+    /// where it is not. All other text is in Figtree, Ember's text face
+    /// (artbook 5.20 pp. 33-34), where it is installed, else Inter.
     property var fontFamilies: Qt.fontFamilies()
     readonly property bool sora: fontFamilies.indexOf("Sora") >= 0
+    readonly property string textFamily: fontFamilies.indexOf("Figtree") >= 0 ? "Figtree" : "Inter"
 
     readonly property var g: Geometry.login
     readonly property bool still: theme.item?.still === true || Kirigami.Units.longDuration <= 1
@@ -500,7 +502,7 @@ Item {
                         Math.min(1, 0.94 * inside.r.fit * lock.cu / Math.max(1, implicitWidth)), lock.clockHome)
                     text: clock.date
                     color: lock.g.muted
-                    font { family: "Inter"; pixelSize: Math.max(1, inside.r.date.size * lock.cu) }
+                    font { family: lock.textFamily; pixelSize: Math.max(1, inside.r.date.size * lock.cu) }
                 }
             }
         }
@@ -569,7 +571,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 color: lock.g.muted
-                font { family: "Inter"; pixelSize: Math.max(1, lock.k.hint.size * lock.ru); letterSpacing: 0.5 * lock.ru }
+                font { family: lock.textFamily; pixelSize: Math.max(1, lock.k.hint.size * lock.ru); letterSpacing: 0.5 * lock.ru }
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
             }
@@ -647,7 +649,7 @@ Item {
                     text: layouts.layoutNames.shortName.toUpperCase()
                     textFormat: Text.PlainText
                     color: lock.g.text
-                    font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 13 * lock.ru) }
+                    font { family: lock.textFamily; weight: Font.DemiBold; pixelSize: Math.max(1, 13 * lock.ru) }
                 }
             }
         }
@@ -686,7 +688,7 @@ Item {
                     text: core.count > 99 ? "99+" : core.count
                     textFormat: Text.PlainText
                     color: "#0e1116"
-                    font { family: "Inter"; weight: Font.Bold; pixelSize: Math.max(1, core.c.size * lock.ru) }
+                    font { family: lock.textFamily; weight: Font.Bold; pixelSize: Math.max(1, core.c.size * lock.ru) }
                     Accessible.ignored: true
                 }
             }
@@ -855,7 +857,7 @@ Item {
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: Math.max(1, 20 * login.u)
                 color: lock.g.text
-                font { family: "Inter"; weight: Font.Bold; pixelSize: Math.max(1, lock.g.name.size * login.u) }
+                font { family: lock.textFamily; weight: Font.Bold; pixelSize: Math.max(1, lock.g.name.size * login.u) }
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
             }
@@ -930,7 +932,7 @@ Item {
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: lock.g.text
-                            font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 15 * login.u) }
+                            font { family: lock.textFamily; weight: Font.DemiBold; pixelSize: Math.max(1, 15 * login.u) }
                             Accessible.role: Accessible.AlertMessage
                             Accessible.name: text
                         }
@@ -952,7 +954,7 @@ Item {
                     fontSizeMode: Text.Fit
                     minimumPixelSize: Math.max(1, 13 * login.u)
                     color: lock.wrong ? lock.k.wrong : (lock.leaving ? lock.g.accent : (root.notification ? lock.g.text : lock.g.muted))
-                    font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 18 * login.u) }
+                    font { family: lock.textFamily; weight: Font.DemiBold; pixelSize: Math.max(1, 18 * login.u) }
                     Accessible.role: Accessible.AlertMessage
                     Accessible.name: text
                     NumberAnimation on opacity { id: repeated; running: false; from: 0.2; to: 1; duration: 300 }
@@ -1018,7 +1020,7 @@ Item {
                         text: button.letters
                         textFormat: Text.PlainText
                         color: lock.g.text
-                        font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, 15 * login.u) }
+                        font { family: lock.textFamily; weight: Font.DemiBold; pixelSize: Math.max(1, 15 * login.u) }
                         Accessible.ignored: true
                     }
                 }
@@ -1032,7 +1034,7 @@ Item {
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: Math.max(1, 0.75 * button.b.caption * login.u)
                     color: lock.g.muted
-                    font { family: "Inter"; pixelSize: Math.max(1, button.b.caption * login.u) }
+                    font { family: lock.textFamily; pixelSize: Math.max(1, button.b.caption * login.u) }
                     Accessible.ignored: true
                 }
                 MouseArea {
@@ -1089,7 +1091,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             color: lock.g.muted
-            font { family: "Inter"; pixelSize: Math.max(1, 17 * login.u) }
+            font { family: lock.textFamily; pixelSize: Math.max(1, 17 * login.u) }
             Accessible.role: Accessible.StaticText
             Accessible.name: text
             Connections {
