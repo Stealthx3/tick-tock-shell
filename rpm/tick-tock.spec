@@ -42,6 +42,7 @@ BuildRequires:  kf6-kcolorscheme-devel
 BuildRequires:  kf6-kcrash-devel
 BuildRequires:  kf6-kpackage-devel
 BuildRequires:  kf6-kcmutils-devel
+BuildRequires:  kf6-kglobalaccel-devel
 BuildRequires:  kf6-kstatusnotifieritem-devel
 BuildRequires:  kf6-kdbusaddons-devel
 BuildRequires:  kf6-kcoreaddons-devel

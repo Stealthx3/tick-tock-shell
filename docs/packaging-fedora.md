@@ -76,6 +76,7 @@ or pkg-config name the build looks for.
 | `libkf6service-dev` | `kf6-kservice-devel` |
 | `libkf6kio-dev` | `kf6-kio-devel` |
 | `libkf6windowsystem-dev` | `kf6-kwindowsystem-devel` |
+| `libkf6globalaccel-dev` | `kf6-kglobalaccel-devel` |
 | `libkf6config-dev` | `kf6-kconfig-devel` |
 | `libkf6i18n-dev` | `kf6-ki18n-devel` |
 | `libkf6colorscheme-dev` | `kf6-kcolorscheme-devel` |

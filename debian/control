@@ -18,6 +18,8 @@ Build-Depends: debhelper-compat (= 13), git, ca-certificates, cmake, ninja-build
  libkf6solid-dev,
 # The clipboard history in tick-tock-home (KSystemClipboard, as Klipper).
  libkf6guiaddons-dev,
+# The Table's key summon follows Plasma's binding of its shortcut (KGlobalAccel).
+ libkf6globalaccel-dev,
  plasma-wayland-protocols,
 # Ember for GTK apps (tick-tock-themes, docs/gtk-theme.md): its GTK theme is
 # built as Breeze GTK builds, and its follower is a kded module.
