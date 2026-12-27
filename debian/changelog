@@ -1,6 +1,6 @@
 tick-tock (0.1.0~20261227) resolute; urgency=medium
 
-  * Release build from pins round 46: Tick-Tock's settings move into
+  * Release build from pins round 47: Tick-Tock's settings move into
     System Settings, each page beside Plasma's own (Look, Pies,
     Notifications, Sounds, The Timepiece, The Table, Input), shown only
     in the Tick-Tock session; values Plasma already has, such as the
@@ -15,6 +15,8 @@ tick-tock (0.1.0~20261227) resolute; urgency=medium
     mouse; nothing shows while the screens are off.
   * A pie moved to fit on the screen aims at nothing until the pointer
     moves.
+  * Context pies: a click on the pie right after leaving its search is
+    no longer lost while the search fades out.
   * Four more services start again if they end abnormally (at most
     three times a minute).
   * Tests: the whole shell builds on Debian 13 again; settings tests
