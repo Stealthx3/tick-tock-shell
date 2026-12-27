@@ -52,12 +52,16 @@ install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
 install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
 install(FILES systemd/plasma-plasmashell.conf systemd/plasma-gmenudbusmenuproxy.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
-# The notification server is started again after it ends abnormally: a drop-in
-# for the unit systemd's xdg-autostart generator makes from its entry
-# (systemd/notifications-restart.conf).
-install(FILES systemd/notifications-restart.conf
-    DESTINATION "${KDE_INSTALL_SYSTEMDUSERUNITDIR}/app-org.ticktock.Notifications@autostart.service.d"
-    RENAME 50-tick-tock-restart.conf)
+# Every autostart component is started again after it ends abnormally: a
+# drop-in for each unit systemd's xdg-autostart generator makes from an entry
+# in xdg/autostart (systemd/autostart-restart.conf). The unit is
+# app-<entry's file name without .desktop>@autostart.service.
+set(TICKTOCK_RESTARTED_AUTOSTART org.ticktock.Notifications org.ticktock.Home org.ticktock.Timepiece org.ticktock.Windows org.ticktock.ContextPies)
+foreach(_entry IN LISTS TICKTOCK_RESTARTED_AUTOSTART)
+    install(FILES systemd/autostart-restart.conf
+        DESTINATION "${KDE_INSTALL_SYSTEMDUSERUNITDIR}/app-${_entry}@autostart.service.d"
+        RENAME 50-tick-tock-restart.conf)
+endforeach()
 # GTK menu bars in their windows (the maintainer's decision of 2026-12-17).
 install(PROGRAMS tick-tock-gtk-menubar DESTINATION "${KDE_INSTALL_BINDIR}")
 # Every Plasma login sources plasma-workspace/env/*.sh: in one that is not

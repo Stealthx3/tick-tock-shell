@@ -38,6 +38,16 @@ if [ "${1:-}" = --inside ]; then
         /usr/share/config.kcfg/ /usr/share/plasma/shells/org.ticktock.desktop/; do
         grep -q "^$f" /tmp/installed; check $? "installed: $f"
     done
+    # Each autostart component is started again after an abnormal end: its
+    # restart drop-in for the unit systemd's xdg-autostart generator makes.
+    for u in app-org.ticktock.Notifications@autostart.service \
+            app-org.ticktock.Home@autostart.service \
+            app-org.ticktock.Timepiece@autostart.service \
+            app-org.ticktock.Windows@autostart.service \
+            app-org.ticktock.ContextPies@autostart.service; do
+        grep -qx "/usr/lib/systemd/user/$u.d/50-tick-tock-restart.conf" /tmp/installed
+        check $? "installed: the restart drop-in for $u"
+    done
     # Feedback sounds play through Tick-Tock's own PipeWire stream (themes#135).
     grep -q '/plugins/ticktock/ticktock_sound_pipewire\.so$' /tmp/installed
     check $? "installed: the PipeWire sound plugin"
