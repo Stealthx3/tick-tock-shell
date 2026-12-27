@@ -1,3 +1,31 @@
+tick-tock (0.1.0~20261227) resolute; urgency=medium
+
+  * Release build from pins round 47: Tick-Tock's settings move into
+    System Settings, each page beside Plasma's own (Look, Pies,
+    Notifications, Sounds, The Timepiece, The Table, Input), shown only
+    in the Tick-Tock session; values Plasma already has, such as the
+    animation speed, the popup timeout and Meta+Space, are Plasma's.
+  * New fonts: Figtree for text (Inter where Figtree is missing), Sora
+    for names and the clock, IBM Plex Mono for shortcuts and code; the
+    package recommends fonts-ibm-plex.
+  * Ember draws icon sheets 1 and 2.
+  * The A-Z reel's ring turns with the reel as one piece, its letters
+    drawn smooth.
+  * Notifications: Clear all and Do not disturb light up under the
+    mouse; nothing shows while the screens are off.
+  * A pie moved to fit on the screen aims at nothing until the pointer
+    moves.
+  * Context pies: a click on the pie right after leaving its search is
+    no longer lost while the search fades out.
+  * Four more services start again if they end abnormally (at most
+    three times a minute).
+  * Tests: the whole shell builds on Debian 13 again; settings tests
+    write Plasma's keys; text on the clock plates is measured by its
+    outline.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Sun, 27 Dec 2026 12:00:00 +0000
+
+
 tick-tock (0.1.0~20261225) resolute; urgency=medium
 
   * Release build from pins round 44: the notification server lives
