@@ -16,7 +16,7 @@ Rules the maintainer already agreed win over the standard:
 Finish release 1's open exit checks (`docs/PLAN.md`), then the steps between release 1 and release 2.
 
 ## Thread map
-**Proposed, not approved.** No thread is on the board until the owner approves this map (standard §3, step 3). Then create each one with `node scripts/maestro.mjs new`.
+**Approved by the maintainer, 30 December 2026.** The maestro creates each thread with `node scripts/maestro.mjs new` and writes its brief before launching it.
 
 | Thread | Owns | Starts when | Model, effort |
 |---|---|---|---|
@@ -34,10 +34,11 @@ The menu format (`tick-tock-pie-engine/docs/menu-model.md`), the matrix data (`t
 Component pull requests first, then the pins (`scripts/pins-refresh.py`), then the full CI here.
 
 ## Open questions
-- The maintainer's yes to the thread map above.
+None.
 
 ## Log
 - 2026-12-30 — set up the maestro/thread format
+- 2026-12-30 — the maintainer approved the thread map
 
 ## Handoff
-See `docs/USAGE-PLAN.md`. Next: ask the maintainer about the thread map.
+See `docs/USAGE-PLAN.md`. Next: check the map against the open sessions, then write the first briefs.
