@@ -218,7 +218,7 @@ PlasmoidItem {
                                 implicitWidth: 0
                                 wrapMode: TextEdit.Wrap
                                 text: textArea.text
-                                font.family: "monospace"
+                                font.family: Kirigami.Theme.fixedWidthFont.family // Plasma's fixed-width font (Ember: IBM Plex Mono)
                                 readOnly: true
                                 selectByMouse: true
                                 background: null
@@ -253,7 +253,7 @@ PlasmoidItem {
                     root.errorInformation.errors.join("\n\n")
                     // This is just to suppress warnings. Users should never see this.
                     : "No error information."
-                font.family: "monospace"
+                font.family: Kirigami.Theme.fixedWidthFont.family // Plasma's fixed-width font (Ember: IBM Plex Mono)
                 readOnly: true
                 selectByMouse: true
             }

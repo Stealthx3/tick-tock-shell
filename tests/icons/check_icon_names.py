@@ -6,7 +6,9 @@
   check_icon_names.py <tick-tock-themes> <component source>...
 
 Reads each component's src/ for icon names: tt- names anywhere, the icon of a
-menu item or slice (JSON, QML, C++), and Icon= in desktop files. Each must be
+menu item or slice (JSON, QML, C++), each value of a QML or JS lookup table of
+icons (`({ camera: "tt-camera", printer: "printer" })[id]`), and Icon= in
+desktop files. Each must be
 
 - a tt- glyph of tick-tock-themes,
 - a freedesktop name Ember has a glyph for (its icons/freedesktop.txt), or
@@ -36,6 +38,10 @@ PATTERNS = {
 PATTERNS[".js"] = PATTERNS[".qml"]
 PATTERNS[".h"] = PATTERNS[".cpp"]
 TT = re.compile(r'"(tt-[a-z0-9]+(?:-[a-z0-9]+)*)"')
+# A lookup table of icons in QML or JS, `({ camera: "tt-camera", printer: "printer" })[id]`:
+# with one tt- glyph in it, each of its values is an icon name, one word or more.
+ICON_MAP = re.compile(r'\(\{([^{}]*"tt-[^{}]*)\}\)\s*\[')
+MAP_VALUE = re.compile(r'\b[A-Za-z_][A-Za-z0-9_]*\s*:\s*"([a-z][a-z0-9]*(?:-[a-z0-9]+)*)"')
 COMMENT = re.compile(r"^\s*(//|\*|/\*|#)")
 
 
@@ -65,6 +71,9 @@ def asked(root):
                 found = set(TT.findall(line))
                 for pattern in PATTERNS[suffix]:
                     found.update(re.findall(pattern, line))
+                if suffix in (".qml", ".js"):
+                    for table in ICON_MAP.findall(line):
+                        found.update(MAP_VALUE.findall(table))
                 for name in sorted(found):
                     yield name, os.path.relpath(path, os.path.dirname(root)), number
 

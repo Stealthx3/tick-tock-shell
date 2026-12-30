@@ -42,6 +42,7 @@ BuildRequires:  kf6-kcolorscheme-devel
 BuildRequires:  kf6-kcrash-devel
 BuildRequires:  kf6-kpackage-devel
 BuildRequires:  kf6-kcmutils-devel
+BuildRequires:  kf6-kglobalaccel-devel
 BuildRequires:  kf6-kstatusnotifieritem-devel
 BuildRequires:  kf6-kdbusaddons-devel
 BuildRequires:  kf6-kcoreaddons-devel
@@ -63,6 +64,8 @@ BuildRequires:  vulkan-loader-devel
 BuildRequires:  wireplumber-devel
 # The Timepiece's removable devices glyph (Solid, as Plasma's Disks & Devices).
 BuildRequires:  kf6-solid-devel
+# The clipboard history in tick-tock-home (KSystemClipboard, as Klipper).
+BuildRequires:  kf6-kguiaddons-devel
 BuildRequires:  pipewire-devel
 BuildRequires:  plasma-wayland-protocols-devel
 # Ember for GTK apps (tick-tock-themes, docs/gtk-theme.md).
@@ -97,15 +100,18 @@ Requires:       layer-shell-qt%{?_isa}
 # systemctl --user.
 Requires:       kf6-kconfig
 Requires:       systemd
-# Sora, the lock screen clock's face (OFL-1.1), is not in Fedora 45: the
-# package has the two faces it uses from tick-tock-themes, in
-# /usr/share/fonts/tick-tock-sora/ (TICKTOCK_THEMES_SORA, docs/packaging-fedora.md).
+# Sora, Ember's display face, and Figtree, its text face (both OFL-1.1), are
+# not in Fedora 45: the package has the faces Ember uses from tick-tock-themes,
+# in /usr/share/fonts/tick-tock-sora/ and tick-tock-figtree/
+# (TICKTOCK_THEMES_SORA, TICKTOCK_THEMES_FIGTREE, docs/packaging-fedora.md).
+# IBM Plex Mono, its fixed-width face, is Fedora's.
 # The window that says why the session refused to start; Ember's font; the
 # on-screen keyboard; the GTK theme follower (kde-gtk-config), the theme's
 # GTK 2 part (gtk2's pixbuf engine) and its SVG check marks (librsvg2);
 # Breeze's Qt style, which Ember's (TickTockEmber) draws over.
 Recommends:     kdialog
 Recommends:     rsms-inter-fonts
+Recommends:     ibm-plex-mono-fonts
 Recommends:     qt6-qtvirtualkeyboard
 Recommends:     kde-gtk-config
 Recommends:     gtk2
@@ -158,13 +164,14 @@ rm %{buildroot}%{_datadir}/tick-tock/input/controller-release2-draft.json
 find %{buildroot}%{_libdir} -type d -empty -delete
 # What the components install changes with their pins, so the file list is
 # made from the tree: every file and link, and every folder that is ours
-# (a Tick-Tock or Ember name in its path). Folders of others stay theirs.
+# (a Tick-Tock or Ember name in its path, including the restart drop-ins'
+# app-org.ticktock.*@autostart.service.d). Folders of others stay theirs.
 # Files in /etc are configuration, as dpkg treats them.
 (
     cd %{buildroot}
     find . \( -type f -o -type l \) | sed 's|^\.||'
     find . -mindepth 1 -type d | sed 's|^\.||' \
-        | grep -Ei '/(tick-?tock[^/]*|org\.ticktock[^/]*|ticktock[^/]*|ember[^/]*)(/|$)' \
+        | grep -Ei '/(tick-?tock[^/]*|(app-)?org\.ticktock[^/]*|ticktock[^/]*|ember[^/]*)(/|$)' \
         | sed 's|^|%%dir |'
 ) | sed -E 's|^(%%dir )?(.*)$|\1"\2"|' \
   | sed -E 's|^"/etc/|%%config(noreplace) "/etc/|' | sort -u > %{_builddir}/tick-tock.files

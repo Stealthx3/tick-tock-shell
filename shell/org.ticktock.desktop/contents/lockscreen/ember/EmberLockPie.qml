@@ -17,6 +17,7 @@ import "dial/Geometry.js" as Geometry
 
 Item {
     id: layer
+    readonly property bool sora: Qt.fontFamilies().indexOf("Sora") >= 0
 
     property string picture
     property bool still: false
@@ -155,7 +156,10 @@ Item {
             text: name.slice === null ? "" : name.slice.label
             textFormat: Text.PlainText
             color: Geometry.login.text
-            font { family: "Inter"; weight: Font.DemiBold; pixelSize: Math.max(1, Geometry.lock.pie.name.size * hub.unit) }
+            // The aimed slice's name in Sora SemiBold, as every hub's (artbook
+            // 5.20 p. 33), where installed; by its style name, since
+            // fonts-sora's weights are wrong (tick-tock-themes docs/fonts.md).
+            font { family: layer.sora ? "Sora" : "Inter"; styleName: layer.sora ? "SemiBold" : ""; weight: Font.DemiBold; pixelSize: Math.max(1, Geometry.lock.pie.name.size * hub.unit) }
             Accessible.ignored: true
         }
     }
