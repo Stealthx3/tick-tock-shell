@@ -1,6 +1,7 @@
 # Tick-Tock gesture vocabulary
 
-**DRAFT, 23 December 2026. Not approved: no code follows this document until the maintainer approves it.**
+**Approved by the maintainer on 30 December 2026, with all six answers below as proposed (drafted 23 December 2026).
+No code follows it until release 1.5 starts.**
 
 This is the first part of release 1.5. It names the gestures every device shares and gives each timing one home.
 Devices still differ in how a gesture is made; the matrix still decides what it does. Nothing here changes which
@@ -9,9 +10,9 @@ gesture opens, aims, selects or goes back in the approved device and input matri
 It builds on artbook rules 1.8 to 1.12, 1.15, 2.17, 2.18 and 5.7, the device and input matrix (revision 95) and
 `tick-tock-input`'s matrix data (format 15).
 
-## Decisions needed
+## Decisions (approved 30 December 2026)
 
-| # | Question | Proposed answer |
+| # | Question | Answer |
 |---|---|---|
 | 1 | Are the gestures below the full set? | Yes, with no double tap: recognising one would delay every single tap |
 | 2 | One press and hold for every pointer, pen and finger? | Yes: 500 ms within 12 px |
@@ -57,9 +58,10 @@ It builds on artbook rules 1.8 to 1.12, 1.15, 2.17, 2.18 and 5.7, the device and
 
 ## Timings and distances
 
-Values marked *guess* have no source in the design documents and need the maintainer's eye or a real device.
+Values marked *guess* have no source in the design documents. The approved answers settle the hold times; the other
+*guess* values stay placeholders until a real device checks them.
 
-| Name | Proposed | Today |
+| Name | Value | Today |
 |---|---|---|
 | Press and hold | 500 ms, 12 px (*guess*) | The same in the matrix, context pies' title bar and the Table's widgets; notifications write 500 ms themselves |
 | Hold to move The Timepiece | 600 ms | 600 ms (plate p. 92) |
@@ -89,7 +91,7 @@ The matrix already sets these; this gives them gesture names.
 Open: letting the stick spring back to center must neither choose nor lose the aimed slice before A is pressed. The
 design documents do not say how long the aim lasts; the proposal is until another slice is aimed or the pie closes.
 
-## After approval
+## Next, when release 1.5 starts
 
 - The gestures become matrix format 16 or later. The December 4 evaluation says format 10, but the project has since
   reached 15.
