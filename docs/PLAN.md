@@ -36,14 +36,14 @@ project edits this file.
 - [x] **3.2** Home pie with its eight slices and the Power actions and Favorites rings
 - [x] **3.3** Search overlay on KRunner, with Ctrl, Alt and Meta quick-selects
 - [x] **3.4** The dial and flip slices
-- [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home
+- [ ] **3.5** Exit check: all five input rows summon, aim, select, go back and go home (pen row deferred, not passed: see Deferred checks)
 
 ## Phase 4 — Shell surfaces (M4)
 - [x] **4.1** The Timepiece: clock button, bands and the status pie
 - [x] **4.2** Dodge, bead, sliver and behind fullscreen
 - [x] **4.3** Notifications: bead and pill, countdown, recall and history
 - [x] **4.4** The Table: empty layout, Table pie and Plasma widgets
-- [ ] **4.5** Exit check: a day-to-day session with no Plasma panel
+- [ ] **4.5** Exit check: a day-to-day session with no Plasma panel (deferred, not passed: see Deferred checks)
 
 ## Phase 5 — Windows and context (M5)
 - [x] **5.1** Window overview, Alt+Tab deck, window pie and edge tiling
@@ -65,3 +65,41 @@ project edits this file.
 - [ ] **7.4** Packaging (distribution package or home-directory install, never Flatpak)
 - [x] **7.5** Artbook plate comparison
 - [x] **7.6** Exit check: the done-when checks of all ten release 1 components pass (automated rows pass in every component; hand checks are on the maintainer's Dell test sheet 9)
+
+## Deferred checks
+
+Decided by the maintainer, 2026-12-23. Two exit checks are deferred, not passed. They no longer hold
+up release 1.5 (gestures and game controllers), and **release 2 does not start until both pass**.
+Their boxes above stay open until then.
+
+| Check | Deferred part | Why | Needed before release 2 starts |
+|---|---|---|---|
+| 3.5 | The pen row on real hardware | No pen tablet to test with | A pen alone summons, aims, selects, goes back and goes home |
+| 4.5 | The whole check | Daily use on the workstation and the Steam Deck has only just started | The maintainer confirms day-to-day use with no Plasma panel |
+
+Nothing else is deferred: the mouse, touchpad, keyboard and touch screen rows of 3.5, and 5.5 and 7.4,
+are still due before release 1.5 starts.
+
+## Order after release 1
+
+Decided by the maintainer, 2026-12-23, unless a row says otherwise:
+
+1. **Release 1.5:** the gesture vocabulary and game controllers. It comes first because how it turns
+   out will guide the input methods that follow.
+2. **The video pie, the Music pie and the on-screen keyboard**, in an order not yet decided:
+   - The video pie and the Music pie (`docs/design/r1-development-plan.md`, section 5.10), after release 1.5.
+   - Tick-Tock's own on-screen keyboard, because release 2 targets the Steam Deck. Approved 2026-12-19
+     (Timespace OS feature wishlist): a touch layout and a controller-first radial layout in the shell's themes,
+     starting as a fork of Plasma Keyboard. It must work in the login screen, the lock screen and the session.
+3. **The other built-in themes, and the IceTheme receiver:**
+   - The themes designed so far besides Ember: Petal, Automotive, Zephyr, Frutiger, Field of flowers, AMOLED
+     and Skydome. Built-in themes change look and sound only, never layout or behavior.
+   - The IceTheme receiver, as one more theme source in `tick-tock-themes` (`docs/theme-format.md` there, "Theme
+     sources"). It depends on IceTheme's own compiled-pack format and Qt receiver, which the maintainer expects
+     to be ready by the time the themes are built.
+   - The maintainer expects this step to take the longest of the three.
+4. **Release 2:** PC handhelds, once the deferred checks above have passed. Switching to a game mode is
+   built during release 2: a session the shell launches, not gamescope running full time (decided 2026-12-18).
+   Midway through release 2, work starts on the big-screen (10-foot) layout. Release 2 ships a primitive
+   version of it beside the desktop layout.
+5. **Release 3:** TV and HTPC. The big-screen layout is fine-tuned and completed here.

@@ -254,3 +254,12 @@ The maintainer decided on 2026-12-25 that the four other autostart components ge
   - The RPM's bundled Sora faces are now four.
 - **Needs:** tick-tock-themes, tick-tock-timepiece, tick-tock-windows and tick-tock-home-search at their font-plates merges, in the pins.
 
+## Two exit checks deferred to release 2 (2026-12-23, branch `docs/defer-pen-daily-use`)
+
+- **Decided** (the maintainer, 2026-12-23): the pen row of 3.5 and the whole of 4.5 (daily use with no Plasma panel) are deferred, not passed. Both must pass before release 2 starts; neither holds up release 1.5. `docs/PLAN.md`, "Deferred checks".
+- **Still due before release 1.5:** the other four rows of 3.5, 5.5 and 7.4.
+- **Order** (the maintainer, 2026-12-23): the video pie and the Music pie wait until release 1.5's gesture and controller work is done, since its outcome guides the input methods that follow. `docs/PLAN.md`, "Order after release 1".
+- **On-screen keyboard and game mode** (the maintainer, 2026-12-23): Tick-Tock's own on-screen keyboard is one of the steps before release 2; switching to a game mode is built during release 2.
+- **Big-screen (10-foot) layout** (the maintainer, 2026-12-23): started midway through release 2, which ships a primitive version; fine-tuned and completed in release 3 (TV and HTPC).
+- **Themes and IceTheme** (the maintainer, 2026-12-23): the third step between releases 1 and 2 builds out the other built-in themes and the IceTheme receiver. The receiver depends on IceTheme's own Qt receiver.
+
