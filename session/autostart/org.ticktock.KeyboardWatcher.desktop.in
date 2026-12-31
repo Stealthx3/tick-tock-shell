@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Tick-Tock contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# tick-tock-input's keyboard watcher, for the Tick-Tock session only: with no
+# real keyboard connected, KWin shows the on-screen keyboard for every text
+# field (the maintainer, 2026-12-31). It lives in the library executables
+# folder, which differs between distributions, so the build writes its path.
+# As an autostart unit it starts after KWin and, at logout, stops before it,
+# so it can give KWin back the user's own setting.
+[Desktop Entry]
+Type=Application
+Name=Tick-Tock keyboard watcher
+Exec=tick-tock-autostart @TICKTOCK_KEYBOARD_WATCHER@
+# systemd's autostart generator checks only Exec's first word; TryExec skips the
+# entry when the component is not installed (audit SH-08).
+TryExec=@TICKTOCK_KEYBOARD_WATCHER@
+NoDisplay=true
+X-KDE-autostart-phase=1

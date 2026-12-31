@@ -8,7 +8,11 @@
 # outlive a login, and startplasma imports its environment into the new
 # session, so a plain Plasma login would otherwise start Tick-Tock's programs
 # (TICKTOCK_SESSION, tick-tock-autostart), its shell (PLASMA_DEFAULT_SHELL)
-# and its Qt platform theme. Only Tick-Tock's own values are taken out.
+# and its Qt platform theme. Only Tick-Tock's own values are taken out. It
+# also removes the KWin drop-in such a session left in the user manager's
+# runtime folder, which would show the on-screen keyboard for a mouse there,
+# and has tick-tock-input's keyboard watcher put back the on-screen keyboard
+# setting it changed in kwinrc.
 # tick-tock-session sets TICKTOCK_SESSION=1 before Plasma starts, so in a
 # Tick-Tock login this does nothing.
 if [ "${TICKTOCK_SESSION:-}" != 1 ] && command -v systemctl >/dev/null 2>&1; then
@@ -19,5 +23,18 @@ if [ "${TICKTOCK_SESSION:-}" != 1 ] && command -v systemctl >/dev/null 2>&1; the
     printf '%s\n' "$_tt_env" | grep -qx 'QT_QPA_PLATFORMTHEME=ticktock' && _tt_vars="$_tt_vars QT_QPA_PLATFORMTHEME"
     # shellcheck disable=SC2086
     [ -n "$_tt_vars" ] && systemctl --user unset-environment $_tt_vars 2>/dev/null
-    unset _tt_env _tt_vars
+    # KWin 6.6's on-screen keyboard drop-in (KWIN_IM_SHOW_ALWAYS), which the
+    # session installs for its own login only: KWin has not started yet.
+    _tt_kwin="${XDG_RUNTIME_DIR:-/nonexistent}/systemd/user/plasma-kwin_wayland.service.d/50-tick-tock.conf"
+    if [ -e "$_tt_kwin" ]; then
+        rm -f "$_tt_kwin" && systemctl --user daemon-reload 2>/dev/null
+    fi
+    # And the on-screen keyboard setting tick-tock-input's watcher changed in
+    # KWin's kwinrc, which it gives back at the end of the session. After a
+    # crash it is given back here, before KWin reads it.
+    _tt_watcher="@TICKTOCK_KEYBOARD_WATCHER@"
+    if [ -e "${XDG_STATE_HOME:-$HOME/.local/state}/tick-tock/keyboard-autoshow.json" ] && [ -x "$_tt_watcher" ]; then
+        "$_tt_watcher" --restore >/dev/null 2>&1
+    fi
+    unset _tt_env _tt_vars _tt_kwin _tt_watcher
 fi

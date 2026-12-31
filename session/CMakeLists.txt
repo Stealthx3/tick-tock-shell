@@ -5,6 +5,11 @@ set(TICKTOCK_XDG_DIR "${KDE_INSTALL_FULL_DATADIR}/tick-tock/xdg")
 set(TICKTOCK_SUPPORTED_PLASMA_FILE "${KDE_INSTALL_FULL_DATADIR}/tick-tock/supported-plasma.conf")
 set(TICKTOCK_PLASMASHELL_DROPIN "${KDE_INSTALL_FULL_DATADIR}/tick-tock/systemd/plasma-plasmashell.conf")
 set(TICKTOCK_GMENU_DROPIN "${KDE_INSTALL_FULL_DATADIR}/tick-tock/systemd/plasma-gmenudbusmenuproxy.conf")
+set(TICKTOCK_KWIN_DROPIN "${KDE_INSTALL_FULL_DATADIR}/tick-tock/systemd/plasma-kwin_wayland.conf")
+# tick-tock-input's keyboard watcher (its docs/onscreen-keyboard.md): in the
+# library executables folder, /usr/libexec on Fedora and
+# /usr/lib/<triplet>/libexec with KDE's defaults on Debian and Ubuntu.
+set(TICKTOCK_KEYBOARD_WATCHER "${KDE_INSTALL_FULL_LIBEXECDIR}/tick-tock/keyboard-watcher")
 set(TICKTOCK_GTK_MENUBAR "${KDE_INSTALL_FULL_BINDIR}/tick-tock-gtk-menubar")
 
 # Plasma's own session runs startplasma-wayland through this helper, which starts
@@ -51,12 +56,12 @@ configure_file(tick-tock.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.deskt
 install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/tick-tock-session" DESTINATION "${KDE_INSTALL_BINDIR}")
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tick-tock.desktop" DESTINATION "${KDE_INSTALL_DATADIR}/wayland-sessions")
 install(FILES supported-plasma.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock")
-install(FILES systemd/plasma-plasmashell.conf systemd/plasma-gmenudbusmenuproxy.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
+install(FILES systemd/plasma-plasmashell.conf systemd/plasma-gmenudbusmenuproxy.conf systemd/plasma-kwin_wayland.conf DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/systemd")
 # Every autostart component is started again after it ends abnormally: a
 # drop-in for each unit systemd's xdg-autostart generator makes from an entry
 # in xdg/autostart (systemd/autostart-restart.conf). The unit is
 # app-<entry's file name without .desktop>@autostart.service.
-set(TICKTOCK_RESTARTED_AUTOSTART org.ticktock.Notifications org.ticktock.Home org.ticktock.Timepiece org.ticktock.Windows org.ticktock.ContextPies)
+set(TICKTOCK_RESTARTED_AUTOSTART org.ticktock.Notifications org.ticktock.Home org.ticktock.Timepiece org.ticktock.Windows org.ticktock.ContextPies org.ticktock.KeyboardWatcher)
 foreach(_entry IN LISTS TICKTOCK_RESTARTED_AUTOSTART)
     install(FILES systemd/autostart-restart.conf
         DESTINATION "${KDE_INSTALL_SYSTEMDUSERUNITDIR}/app-${_entry}@autostart.service.d"
@@ -76,4 +81,7 @@ install(DIRECTORY xdg/ DESTINATION "${KDE_INSTALL_DATADIR}/tick-tock/xdg" PATTER
 # Exec through tick-tock-autostart, which runs them only in the Tick-Tock
 # session (TICKTOCK_SESSION=1, set by tick-tock-session).
 install(DIRECTORY xdg/autostart/ DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")
+# Entries whose program is not on PATH, with its path written by the build.
+configure_file(autostart/org.ticktock.KeyboardWatcher.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/org.ticktock.KeyboardWatcher.desktop" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.ticktock.KeyboardWatcher.desktop" DESTINATION "${KDE_INSTALL_AUTOSTARTDIR}")
 install(PROGRAMS tick-tock-autostart DESTINATION "${KDE_INSTALL_BINDIR}")

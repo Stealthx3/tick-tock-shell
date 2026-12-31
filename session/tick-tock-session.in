@@ -27,6 +27,7 @@
 #   TICKTOCK_NO_DIALOG          1 = no message window on refusal
 #   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
 #   TICKTOCK_GMENU_DROPIN       another drop-in keeping Plasma's GTK menu proxy off
+#   TICKTOCK_KWIN_DROPIN        another drop-in for KWin's on-screen keyboard
 #   TICKTOCK_GTK_MENUBAR        another tick-tock-gtk-menubar
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
 #   TICKTOCK_BUILT_WITH         another record of the build's Qt and KWin
@@ -431,6 +432,17 @@ pid_file="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/tick-tock/session.pid}"
 [ -n "$pid_file" ] && mkdir -p "${pid_file%/*}" && echo $$ >"$pid_file"
 sh "$GTK_MENUBAR" in-window || log "warning: could not keep GTK menu bars in their windows"
 
+# 6c. The on-screen keyboard for every text field that gets the focus, not
+# only one touched with a finger (the maintainer, 2026-12-31). KWin 6.6 reads
+# KWIN_IM_SHOW_ALWAYS once at its start; the drop-in gives it to KWin alone,
+# for this login. KWin 6.7 and later have a visibility mode in its place and
+# ignore the variable, so they get no drop-in. Whether the keyboard is on at
+# all, with or without a real keyboard, is tick-tock-input's to decide.
+kwin_dir=""
+if [ "$(series_of "${KWIN_VERSION:-}" 2>/dev/null)" = 6.6 ]; then
+    kwin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-kwin_wayland.service.d}"
+fi
+
 # 7. At the end of the session, also when the login manager stops it with a
 # signal (audit SH-04): remove the drop-in, and clear what this login handed
 # the user manager, which can outlive the session (UserStopDelaySec, linger).
@@ -442,6 +454,7 @@ cleanup() {
     trap - EXIT
     if [ -n "$dropin_dir" ]; then
         rm -f "$dropin_dir/50-tick-tock.conf" "$gmenu_dir/50-tick-tock.conf" "$pid_file"
+        [ -n "$kwin_dir" ] && rm -f "$kwin_dir/50-tick-tock.conf"
         systemctl --user daemon-reload 2>/dev/null
     fi
     sh "$GTK_MENUBAR" restore
@@ -475,6 +488,14 @@ if [ -n "$gmenu_dir" ] && mkdir -p "$gmenu_dir" \
     :
 else
     log "warning: could not keep Plasma's GTK menu proxy off; GTK 3 apps may lose their menu bars"
+fi
+if [ -n "$kwin_dir" ]; then
+    if mkdir -p "$kwin_dir" \
+        && cp "${TICKTOCK_KWIN_DROPIN:-@TICKTOCK_KWIN_DROPIN@}" "$kwin_dir/50-tick-tock.conf"; then
+        :
+    else
+        log "warning: could not install KWin's on-screen keyboard drop-in; it shows only for a finger"
+    fi
 fi
 systemctl --user daemon-reload 2>/dev/null
 
