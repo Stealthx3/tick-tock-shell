@@ -814,7 +814,13 @@ Item {
             x: (lock.width - width) / 2
             y: {
                 const at = Math.max(login.clockBottom + login.over, Math.min(lock.height * lock.g.top, login.footerTop - height));
-                return keyboardPanel.active ? Math.min(at, lock.height - keyboardPanel.item.height - (lock.g.field.y + lock.g.field.height + 60) * login.u) : at;
+                if (!keyboardPanel.active)
+                    return at;
+                // Over the on-screen keyboard: the field, and the buttons under
+                // it too where there is room, so the keyboard's own button can
+                // take it away again (the maintainer, 2026-12-31).
+                const top = lock.height - keyboardPanel.item.height;
+                return Math.min(at, Math.max(0, top - height - 24 * login.u), top - (lock.g.field.y + lock.g.field.height + 60) * login.u);
             }
 
             Avatar {

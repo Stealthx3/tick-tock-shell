@@ -8,6 +8,7 @@
 #include <KLocalizedQmlContext>
 
 #include <QDBusConnection>
+#include <QDBusError>
 #include <QDBusMessage>
 #include <QDBusVariant>
 #include <QDBusVirtualObject>
@@ -21,6 +22,7 @@
 #include <QJSValue>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMutex>
 #include <QProcess>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -36,6 +38,7 @@
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QTest>
+#include <QThread>
 #include <QtMath>
 
 #include <memory>
@@ -184,6 +187,99 @@ public:
 
 private:
     QString m_name;
+};
+
+// KWin's on-screen keyboard on the test's own bus (org.kde.KWin
+// /VirtualKeyboard), as both KWin 6.6 (with `enabled`) and 6.7 and later
+// (without it) offer it. It writes down what it is asked; forceActivate shows
+// the keyboard and setting `active` to false hides it, as KWin does.
+// Plasma's module reads its properties with calls that wait, so it answers from
+// a thread of its own: in this one it could not answer while the call waits.
+class KWinKeyboard : public QDBusVirtualObject
+{
+    Q_OBJECT
+public:
+    QVariantMap properties{{u"available"_s, true}, {u"active"_s, false}, {u"visible"_s, false}, {u"activeClientSupportsTextInput"_s, true}};
+    QDBusConnection bus;
+    explicit KWinKeyboard(bool hasEnabled)
+        : bus(QDBusConnection::connectToBus(QDBusConnection::SessionBus, u"kwin"_s))
+    {
+        if (hasEnabled)
+            properties.insert(u"enabled"_s, false);
+        moveToThread(&m_thread);
+        m_thread.start();
+        bus.registerVirtualObject(u"/VirtualKeyboard"_s, this);
+        owned = bus.registerService(u"org.kde.KWin"_s);
+    }
+    ~KWinKeyboard() override
+    {
+        bus.unregisterService(u"org.kde.KWin"_s);
+        bus.unregisterObject(u"/VirtualKeyboard"_s);
+        m_thread.quit();
+        m_thread.wait();
+        QDBusConnection::disconnectFromBus(u"kwin"_s);
+    }
+    bool owned = false;
+    /// What it was asked so far, as "name=value" for a property set and the
+    /// name for a call.
+    QStringList calls() const
+    {
+        QMutexLocker lock(&m_mutex);
+        return m_calls;
+    }
+    void forget()
+    {
+        QMutexLocker lock(&m_mutex);
+        m_calls.clear();
+    }
+    void note(const QString &what)
+    {
+        QMutexLocker lock(&m_mutex);
+        m_calls << what;
+    }
+    QString introspect(const QString &) const override { return {}; }
+    void set(const QString &name, const QVariant &value)
+    {
+        properties.insert(name, value);
+        bus.send(QDBusMessage::createSignal(u"/VirtualKeyboard"_s, u"org.kde.kwin.VirtualKeyboard"_s, name + u"Changed"_s));
+    }
+    bool handleMessage(const QDBusMessage &message, const QDBusConnection &connection) override
+    {
+        const QVariantList args = message.arguments();
+        const QString member = message.member();
+        if (member == u"Get"_s && args.size() == 2) {
+            const QString name = args.at(1).toString();
+            if (!properties.contains(name))
+                return connection.send(message.createErrorReply(QDBusError::UnknownProperty, name));
+            return connection.send(message.createReply(QVariant::fromValue(QDBusVariant(properties.value(name)))));
+        }
+        if (member == u"GetAll"_s)
+            return connection.send(message.createReply(QVariant::fromValue(properties)));
+        if (member == u"Set"_s && args.size() == 3) {
+            const QString name = args.at(1).toString();
+            const QVariant value = args.at(2).value<QDBusVariant>().variant();
+            note(name + u'=' + value.toString());
+            if (!properties.contains(name))
+                return connection.send(message.createErrorReply(QDBusError::UnknownProperty, name));
+            set(name, value);
+            if (name == u"active"_s && !value.toBool())
+                set(u"visible"_s, false);
+            return connection.send(message.createReply());
+        }
+        if (member == u"willShowOnActive"_s)
+            return connection.send(message.createReply(false));
+        note(member);
+        if (member == u"forceActivate"_s) {
+            set(u"active"_s, true);
+            set(u"visible"_s, true);
+        }
+        return connection.send(message.createReply());
+    }
+
+private:
+    QThread m_thread;
+    mutable QMutex m_mutex;
+    QStringList m_calls;
 };
 
 static QStringList s_warnings;
@@ -1097,6 +1193,59 @@ private Q_SLOTS:
         g.key(Qt::Key_Return);
         QCOMPARE(g.unlocks, 1);
         QVERIFY2(took.elapsed() < 200, qPrintable(QString::number(took.elapsed())));
+    }
+
+    // The on-screen keyboard's button: one press brings KWin's keyboard up into
+    // the password field, whatever pressed (a mouse, a controller's pointer, a
+    // key, not only a finger), the next one takes it away. KWin 6.6 is told to
+    // run it first where it is off; 6.7 and later have no such switch. The
+    // stand-in is the KWin of the Plasma installed here: Plasma's module has
+    // `enabled` up to 6.6 only.
+    void theKeyboardButton()
+    {
+        QQmlEngine probe;
+        QQmlComponent plasma(&probe);
+        plasma.setData("import QtQml\nimport org.kde.plasma.workspace.keyboardlayout as K\n"
+                       "QtObject { property bool hasEnabled: K.KWinVirtualKeyboard.enabled !== undefined }\n", QUrl());
+        std::unique_ptr<QObject> asked(plasma.create());
+        QVERIFY2(asked, qPrintable(plasma.errorString()));
+        const bool hasEnabled = asked->property("hasEnabled").toBool();
+        qInfo() << "Plasma's keyboard module has enabled:" << hasEnabled;
+        KWinKeyboard kwin(hasEnabled);
+        QVERIFY(kwin.owned);
+        Greeter g;
+        QVERIFY(g.show());
+        QVERIFY(g.complete());
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        QTRY_VERIFY(g.item("onScreenKeyboard")->isVisible());
+        QQuickItem *password = g.item("password");
+        const auto typesThere = [&] {
+            QQuickItem *focus = g.views[0]->activeFocusItem();
+            return focus && (focus == password || password->isAncestorOf(focus));
+        };
+        const QStringList up = hasEnabled ? QStringList{u"enabled=true"_s, u"forceActivate"_s} : QStringList{u"forceActivate"_s};
+        // A mouse.
+        g.click("onScreenKeyboard");
+        QTRY_COMPARE(kwin.calls(), up);
+        QVERIFY(typesThere());
+        QTRY_VERIFY(g.item("ember")->property("uiVisible").toBool());
+        // Up: the next press takes it away.
+        QTest::qWait(100);
+        g.click("onScreenKeyboard");
+        QTRY_COMPARE(kwin.calls(), up + QStringList{u"active=false"_s});
+        // A key on the button, after Tab to it; KWin 6.6's switch is on by now.
+        kwin.forget();
+        g.item("onScreenKeyboard")->forceActiveFocus(Qt::TabFocusReason);
+        g.key(Qt::Key_Space);
+        QTRY_COMPARE(kwin.calls(), QStringList{u"forceActivate"_s});
+        QVERIFY(typesThere());
+        // Return on it: away again.
+        QTest::qWait(100);
+        kwin.forget();
+        g.item("onScreenKeyboard")->forceActiveFocus(Qt::TabFocusReason);
+        g.key(Qt::Key_Return);
+        QTRY_COMPARE(kwin.calls(), QStringList{u"active=false"_s});
     }
 
     // One switch for what is behind it all.
