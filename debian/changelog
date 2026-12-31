@@ -1,3 +1,22 @@
+tick-tock (0.1.0~20261231) resolute; urgency=medium
+
+  * Release build from pins round 51: with no keyboard connected, Plasma
+    Keyboard comes up by itself when a text field is selected, in the
+    session, on the lock screen and on the login screen. A choice of
+    "Never" made in System Settings is kept.
+  * The lock and login screens have a keyboard button, and the lock
+    screen's picture pie, the text pie and the timepiece pie have a
+    Show keyboard slice. A press on the background hides the keyboard.
+  * The login screen shows each user's chosen picture; the drawn figure
+    appears only where there is none.
+  * All Tick-Tock pages stand together in one section at the end of
+    System Settings.
+  * Paste from a context pie works in Konsole and other Qt applications,
+    also with slow animations or on a busy computer.
+  * The package recommends plasma-keyboard.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Thu, 31 Dec 2026 12:00:00 +0000
+
 tick-tock (0.1.0~20261230.1) resolute; urgency=medium
 
   * Release build from pins round 50: Ember draws icon sheet 5.
