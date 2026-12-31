@@ -143,8 +143,13 @@ test -n "%{kwin_evr}" || { echo "kwin-libs is not installed: cannot pin KWin" >&
 # BUILD_SHARED_LIBS: Fedora's %%cmake turns it on, debhelper leaves it unset.
 # Unset, as in the .deb: the core libraries are static, and Qt builds the QML
 # modules' libraries the way Qt itself is built (shared).
+# KDE_INSTALL_LIBEXECDIR: Fedora's folder for such programs. KDE's own default
+# is /usr/lib64/libexec, which SELinux labels as libraries (lib_t), not as
+# programs (bin_t), and scripts/deploy-dev-unit-fedora.sh starts
+# greeter-compositor from /usr/libexec.
 %cmake -G Ninja \
     -UBUILD_SHARED_LIBS \
+    -DKDE_INSTALL_LIBEXECDIR=%{_libexecdir} \
     -DBUILD_TESTING=OFF \
     -DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
     -DTICKTOCK_THEMES_GTK=ON \
