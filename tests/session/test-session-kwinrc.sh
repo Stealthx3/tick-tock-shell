@@ -5,7 +5,8 @@
 # Config lint for the session's kwinrc (audit SH-09): every group and key it
 # sets must be one KWin reads, by the installed kwin.kcfg. [Plugins] holds
 # <plugin id>Enabled keys, which no kcfg lists. Then the edge-tiling defaults
-# must read back from [Windows] through the session's XDG_CONFIG_DIRS.
+# must read back from [Windows] through the session's XDG_CONFIG_DIRS, and the
+# on-screen keyboard's input method from [Wayland], unless the user chose one.
 # Usage: test-session-kwinrc.sh <built tick-tock-session> <source dir>
 SESSION="$1"
 SRC="$2"
@@ -55,5 +56,17 @@ for kv in ElectricBorderTiling=true ElectricBorderMaximize=true ElectricBorderCo
     tt_check "session reads [Windows] ${kv%%=*} as ${kv#*=}" \
         test "$(TT_READ_DIRS="$dirs" tt_read kwinrc Windows "${kv%%=*}")" = "${kv#*=}"
 done
+
+# The on-screen keyboard: Plasma Keyboard is the session's input method by
+# default, and a choice of the user's own, "None" (an empty value) too, wins.
+im=/usr/share/applications/org.kde.plasma.keyboard.desktop
+tt_check "session reads [Wayland] InputMethod as Plasma Keyboard" \
+    test "$(TT_READ_DIRS="$dirs" tt_read kwinrc Wayland InputMethod)" = "$im"
+printf '[Wayland]\nInputMethod=\n' >"$TT/user/.config/kwinrc"
+tt_check "the user's own \"None\" wins" test -z "$(TT_READ_DIRS="$dirs" tt_read kwinrc Wayland InputMethod)"
+printf '[Wayland]\nInputMethod=/usr/share/applications/org.fcitx.Fcitx5.desktop\n' >"$TT/user/.config/kwinrc"
+tt_check "the user's own input method (Fcitx 5) wins" \
+    test "$(TT_READ_DIRS="$dirs" tt_read kwinrc Wayland InputMethod)" = /usr/share/applications/org.fcitx.Fcitx5.desktop
+rm -f "$TT/user/.config/kwinrc"
 
 tt_done

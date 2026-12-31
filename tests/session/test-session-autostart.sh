@@ -24,7 +24,16 @@ run TICKTOCK_SESSION=1 sh "$AUTOSTART" no-such-program
 tt_check "a missing program exits 0" test "$RC" -eq 0
 tt_check "a missing program is logged" grep -q "no-such-program is not installed" "$TT/log/logger"
 
-for entry in "$SRC"/session/xdg/autostart/*.desktop; do
+# The entries as installed: session/xdg/autostart as they are, and
+# session/autostart/*.in with the path the build writes (here Fedora's).
+mkdir -p "$TT/entries"
+cp "$SRC"/session/xdg/autostart/*.desktop "$TT/entries/"
+for entry in "$SRC"/session/autostart/*.desktop.in; do
+    sed 's#@TICKTOCK_KEYBOARD_WATCHER@#/usr/libexec/tick-tock/keyboard-watcher#g' "$entry" >"$TT/entries/$(basename "$entry" .in)"
+    OUT=$(grep -n '@' "$TT/entries/$(basename "$entry" .in)")
+    tt_check "$(basename "$entry"): every value the build writes is known here" test -z "$OUT"
+done
+for entry in "$TT"/entries/*.desktop; do
     name=$(basename "$entry")
     program=$(sed -n 's/^Exec=tick-tock-autostart \([^ ]*\).*/\1/p' "$entry")
     tryexec=$(sed -n 's/^TryExec=//p' "$entry")
@@ -51,18 +60,18 @@ OUT=$(grep -n "TICKTOCK_RESTARTED_AUTOSTART\|autostart-restart.conf\|@autostart.
 tt_check "restart drop-in: installed under each generated unit's name" grep -q 'DESTINATION "${KDE_INSTALL_SYSTEMDUSERUNITDIR}/app-${_entry}@autostart.service.d"' "$SRC/session/CMakeLists.txt"
 restarted=$(sed -n 's/^set(TICKTOCK_RESTARTED_AUTOSTART \(.*\))$/ \1 /p' "$SRC/session/CMakeLists.txt")
 count=0
-for entry in "$SRC"/session/xdg/autostart/*.desktop; do
+for entry in "$TT"/entries/*.desktop; do
     id=$(basename "$entry" .desktop)
     count=$((count + 1))
     OUT="restarted entries:$restarted"
     tt_check "$id: has the restart drop-in" sh -c "case '$restarted' in *' $id '*) exit 0 ;; esac; exit 1"
 done
 OUT="$count entries"
-tt_check "restart drop-in: all five components or more" test "$count" -ge 5
+tt_check "restart drop-in: all six components or more" test "$count" -ge 6
 if command -v systemd-analyze >/dev/null 2>&1; then
     # The drop-in on each unit as the generator writes it (ExitType=cgroup
     # and all): systemd reads both without a complaint.
-    for entry in "$SRC"/session/xdg/autostart/*.desktop; do
+    for entry in "$TT"/entries/*.desktop; do
         unit="app-$(basename "$entry" .desktop)@autostart.service"
         d=$(mktemp -d)
         mkdir -p "$d/$unit.d" "$d/runtime"

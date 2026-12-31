@@ -42,3 +42,14 @@ LayoutName[$i]=ticktock-deck
 ElectricBorderTiling=true
 ElectricBorderMaximize=true
 ElectricBorderCornerRatio=0.25
+
+# The on-screen keyboard (the maintainer, 2026-12-31: with no keyboard
+# connected, Plasma Keyboard comes up for any text field). KWin runs no input
+# method until one is chosen; this chooses Plasma Keyboard, as Fedora's
+# kde-settings does for every Plasma login. Defaults only: a choice in System
+# Settings' Virtual Keyboard page, "None" too, is written to ~/.config/kwinrc
+# and wins (KConfigXT writes an empty value there when this file has one).
+# Without plasma-keyboard installed the file is not there, and KWin runs no
+# input method, as before. Whether it shows is tick-tock-input's watcher's.
+[Wayland]
+InputMethod[$e]=/usr/share/applications/org.kde.plasma.keyboard.desktop
