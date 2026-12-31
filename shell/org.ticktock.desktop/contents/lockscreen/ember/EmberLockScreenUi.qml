@@ -390,9 +390,11 @@ Item {
             last = at;
         }
         // It went to another screen: the login goes with it. The open lock pie
-        // takes the hover from here too, but the pointer is still on this screen.
+        // takes the hover from here too, but the pointer is still on this screen;
+        // so does a finger, which ends the hover with its press.
         onHoveredChanged: {
-            if (!hovered && Qt.application.screens.length > 1 && !keyboardPanel.active && !pie.open)
+            const touched = point.device !== null && point.device.type === PointerDevice.TouchScreen;
+            if (!hovered && !touched && Qt.application.screens.length > 1 && !keyboardPanel.active && !pie.open)
                 lock.uiVisible = false;
         }
     }

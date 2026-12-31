@@ -599,6 +599,30 @@ private Q_SLOTS:
         QTRY_VERIFY((QTest::mouseMove(g.views[0].get(), {g.awake() ? 310 : 320, 300}), g.awake()));
     }
 
+    // The login goes with the pointer to another screen. A finger ends the hover
+    // too, but the pointer went nowhere: the login and its buttons stay.
+    void whatThePointerTakesAway()
+    {
+        QCOMPARE(QGuiApplication::screens().size(), 2);
+        Greeter g;
+        QVERIFY(g.show() && g.complete());
+        QTest::mouseMove(g.views[0].get(), {310, 300});
+        QTRY_VERIFY((QTest::mouseMove(g.views[0].get(), {g.awake() ? 310 : 320, 300}), g.awake()));
+        QVERIFY(g.atLogin());
+        static QPointingDevice *touch = QTest::createTouchDevice();
+        QTest::touchEvent(g.views[0].get(), touch).press(0, QPoint(200, 200));
+        QTest::touchEvent(g.views[0].get(), touch).release(0, QPoint(200, 200));
+        QTest::qWait(100);
+        QVERIFY(g.awake());
+        // The pointer again, then gone.
+        QTest::mouseMove(g.views[0].get(), {330, 300});
+        QTest::qWait(100);
+        QVERIFY(g.awake());
+        QEvent leave(QEvent::Leave);
+        QCoreApplication::sendEvent(g.views[0].get(), &leave);
+        QTRY_VERIFY(!g.awake());
+    }
+
     void backToTheClock()
     {
         Greeter g;
