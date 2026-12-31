@@ -28,6 +28,7 @@
 #   TICKTOCK_PLASMASHELL_DROPIN another restart drop-in for plasmashell
 #   TICKTOCK_GMENU_DROPIN       another drop-in keeping Plasma's GTK menu proxy off
 #   TICKTOCK_KWIN_DROPIN        another drop-in for KWin's on-screen keyboard
+#   TICKTOCK_KEYBOARD_WATCHER   another tick-tock-input keyboard watcher
 #   TICKTOCK_GTK_MENUBAR        another tick-tock-gtk-menubar
 #   TICKTOCK_PROFILE            profile read at start (default /etc/profile)
 #   TICKTOCK_BUILT_WITH         another record of the build's Qt and KWin
@@ -36,6 +37,7 @@ SHELL_PACKAGE="@TICKTOCK_SHELL_PACKAGE@"
 SUPPORTED_FILE="${TICKTOCK_SUPPORTED_PLASMA:-@TICKTOCK_SUPPORTED_PLASMA_FILE@}"
 BUILT_WITH="${TICKTOCK_BUILT_WITH:-@TICKTOCK_BUILT_WITH_FILE@}"
 GTK_MENUBAR="${TICKTOCK_GTK_MENUBAR:-@TICKTOCK_GTK_MENUBAR@}"
+KEYBOARD_WATCHER="${TICKTOCK_KEYBOARD_WATCHER:-@TICKTOCK_KEYBOARD_WATCHER@}"
 
 log() {
     echo "tick-tock-session: $*" >&2
@@ -437,9 +439,11 @@ sh "$GTK_MENUBAR" in-window || log "warning: could not keep GTK menu bars in the
 # KWIN_IM_SHOW_ALWAYS once at its start; the drop-in gives it to KWin alone,
 # for this login. KWin 6.7 and later have a visibility mode in its place and
 # ignore the variable, so they get no drop-in. Whether the keyboard is on at
-# all, with or without a real keyboard, is tick-tock-input's to decide.
+# all, with or without a real keyboard, is tick-tock-input's keyboard watcher's
+# to decide; without it installed, KWin would show the keyboard for every
+# field even with a keyboard connected, so then there is no drop-in either.
 kwin_dir=""
-if [ "$(series_of "${KWIN_VERSION:-}" 2>/dev/null)" = 6.6 ]; then
+if [ "$(series_of "${KWIN_VERSION:-}" 2>/dev/null)" = 6.6 ] && [ -x "$KEYBOARD_WATCHER" ]; then
     kwin_dir="${XDG_RUNTIME_DIR:+$XDG_RUNTIME_DIR/systemd/user/plasma-kwin_wayland.service.d}"
 fi
 

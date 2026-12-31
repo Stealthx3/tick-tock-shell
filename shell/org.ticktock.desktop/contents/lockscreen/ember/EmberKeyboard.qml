@@ -17,11 +17,13 @@ Item {
     /// mouse, a controller's pointer or a key. The password field must have
     /// the focus first: the keyboard types there.
     function showHide() {
+        if (shown)
+            hide();
+        else
+            show();
+    }
+    function show() {
         const kwin = Keyboards.KWinVirtualKeyboard;
-        if (shown) {
-            kwin.active = false;
-            return;
-        }
         // KWin 6.6 runs the keyboard only while it is enabled (tick-tock-input
         // turns it off while a real keyboard is connected); 6.7 and later have
         // no such switch, and forceActivate shows it whatever its mode.
@@ -29,5 +31,8 @@ Item {
             kwin.enabled = true;
         // Not Qt.inputMethod.show(): KWin takes that only after a finger.
         kwin.forceActivate();
+    }
+    function hide() {
+        Keyboards.KWinVirtualKeyboard.active = false;
     }
 }

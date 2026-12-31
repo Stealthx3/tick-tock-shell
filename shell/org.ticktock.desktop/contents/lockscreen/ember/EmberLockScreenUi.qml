@@ -251,11 +251,68 @@ Item {
             console.warn("The Timepiece was not told:", error);
         }
     }
+    /// The on-screen keyboard was taken away with a press on the background: it
+    /// stays away, whatever moves the focus by itself, until the field is
+    /// chosen again (a press in it, Tab to it) or the keyboard's own button or
+    /// slice is. A new lock starts without it.
+    property bool keyboardDismissed: false
+    /// The control that had the focus before (fieldChosen), and whether the
+    /// lock screen itself is moving it (focusInput).
+    property Item focusBefore: null
+    property bool focusing: false
+    Connections {
+        target: root
+        function onLockedChanged() {
+            if (root.locked)
+                lock.keyboardDismissed = false;
+        }
+    }
+    Connections {
+        target: keyboardPanel.item
+        ignoreUnknownSignals: true
+        function onShownChanged() {
+            if (keyboardPanel.item.shown && lock.keyboardDismissed)
+                keyboardPanel.item.hide();
+        }
+    }
+    /// The field chosen again: the keyboard comes back, by the button's way, as
+    /// KWin shows it by itself only for a field that was not active already.
+    function fieldChosen() {
+        if (!keyboardDismissed)
+            return;
+        keyboardDismissed = false;
+        if (keyboardPanel.item !== null && !keyboardPanel.item.shown)
+            keyboardPanel.item.show();
+    }
+    Connections {
+        target: lock.Window.window
+        ignoreUnknownSignals: true
+        function onActiveFocusItemChanged() {
+            // Into the field from another control a person can reach with Tab
+            // (Tab, Shift+Tab, a press on it), not by the lock screen itself
+            // (focusInput) nor by the field coming back after being disabled.
+            const inField = item => {
+                for (let each = item; each !== null; each = each.parent) {
+                    if (each === password)
+                        return true;
+                }
+                return false;
+            };
+            const now = lock.Window.activeFocusItem;
+            const before = lock.focusBefore;
+            lock.focusBefore = now;
+            if (now !== null && inField(now) && !lock.focusing && before !== null && !inField(before) && before.activeFocusOnTab)
+                lock.fieldChosen();
+        }
+    }
+
     function focusInput() {
+        focusing = true;
         if (noPassword)
             unlock.forceActiveFocus();
         else
             password.focusText();
+        focusing = false;
     }
 
     // ---- somebody is there, or not
@@ -343,6 +400,12 @@ Item {
         anchors.fill: parent
         cursorShape: lock.uiVisible ? Qt.ArrowCursor : Qt.BlankCursor
         onPressed: {
+            // The background takes the on-screen keyboard away until the
+            // field is chosen again (the maintainer, 2026-12-31).
+            if (keyboardPanel.active) {
+                lock.keyboardDismissed = true;
+                keyboardPanel.item.hide();
+            }
             lock.wake();
             lock.focusInput();
         }
@@ -896,6 +959,22 @@ Item {
                     text = Qt.binding(() => PasswordSync.password);
                 }
             }
+            // A press in the field, by mouse or finger, also chooses it again
+            // (fieldChosen); the press goes on to the field as before. Not
+            // over the field's button at its end.
+            MouseArea {
+                objectName: "fieldChooser"
+                x: password.x
+                y: password.y
+                width: Math.max(0, password.width - password.height)
+                height: password.height
+                visible: password.visible && lock.keyboardDismissed
+                cursorShape: Qt.IBeamCursor
+                onPressed: mouse => {
+                    lock.fieldChosen();
+                    mouse.accepted = false;
+                }
+            }
             LoginPill {
                 id: unlock
                 objectName: "unlock"
@@ -1145,6 +1224,7 @@ Item {
             session.switchUser();
             break;
         case "keyboard":
+            keyboardDismissed = false;
             keyboardPanel.item.showHide();
             break;
         case "layout":
@@ -1171,7 +1251,11 @@ Item {
         const slice = (id, label, icon, allowed) => allowed ? [{ id: id, label: label, icon: icon, action: { type: id } }] : [];
         return [].concat(
             slice("user", plasma("@action:button", "Switch &User"), "tt-friends", session.canSwitchUser),
-            slice("keyboard", plasma("Button to show/hide virtual keyboard", "Virtual Keyboard"), "tt-keyboard", onScreen.on),
+            // Shows the on-screen keyboard, or hides it while it is up (the
+            // maintainer, 2026-12-31), as the text pie's item draws it. Plasma
+            // has words for showing and hiding it only from 6.8 on; its
+            // "Virtual Keyboard" is translated everywhere.
+            slice("keyboard", plasma("Button to show/hide virtual keyboard", "Virtual Keyboard"), keyboardPanel.active ? "tt-virtualkeyboardoff" : "tt-virtualkeyboard", onScreen.on),
             slice("hibernate", plasma("@action:button", "&Hibernate"), "system-suspend-hibernate", root.suspendToDiskSupported || session.canHibernate),
             slice("sleep", plasma("@action:button", "Slee&p"), "system-suspend", root.suspendToRamSupported || session.canSuspend),
             slice("layout", plasma("Button to change keyboard layout", "Switch layout"), "tt-web", layout.on));

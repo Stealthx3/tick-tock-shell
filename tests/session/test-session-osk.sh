@@ -5,7 +5,8 @@
 # The on-screen keyboard for any text field that gets the focus (the
 # maintainer, 2026-12-31): on KWin 6.6, tick-tock-session gives KWin
 # KWIN_IM_SHOW_ALWAYS=1 through a runtime drop-in on plasma-kwin_wayland.service
-# for its own login, and takes it away at the end. KWin 6.7 and later ignore the
+# for its own login, and takes it away at the end; only with tick-tock-input's
+# keyboard watcher installed, which turns it off while a keyboard is connected. KWin 6.7 and later ignore the
 # variable (a visibility mode replaced it), so they get no drop-in. The
 # variable never reaches the user manager's environment, and a drop-in left by
 # a crashed session goes at the start of the next login that is not Tick-Tock's,
@@ -18,9 +19,11 @@ tt_need_kconfig
 
 kwin_d="$TT/run/systemd/user/plasma-kwin_wayland.service.d"
 during='cp "$XDG_RUNTIME_DIR/systemd/user/plasma-kwin_wayland.service.d/50-tick-tock.conf" "'"$TT"'/during.dropin" 2>/dev/null'
-run() { # run <Plasma version>
+tt_stub keyboard-watcher-installed "exit 0"
+run() { # run <Plasma version> [watcher]
     rm -f "$TT/during.dropin" "$TT/log/systemctl"
-    tt_run TT_PLASMA="$1" TICKTOCK_KWIN_DROPIN="$SRC/session/systemd/plasma-kwin_wayland.conf" TT_STARTPLASMA_HOOK="$during"
+    tt_run TT_PLASMA="$1" TICKTOCK_KWIN_DROPIN="$SRC/session/systemd/plasma-kwin_wayland.conf" TT_STARTPLASMA_HOOK="$during" \
+        TICKTOCK_KEYBOARD_WATCHER="${2:-$TT/bin/keyboard-watcher-installed}"
 }
 
 run 6.6.7
@@ -32,6 +35,10 @@ tt_check "KWin 6.6: the variable is not in Plasma's environment" sh -c "! grep -
 tt_check "KWin 6.6: afterwards the drop-in is gone" test ! -e "$kwin_d/50-tick-tock.conf"
 tt_check "KWin 6.6: systemd reloaded after it went" grep -qx -- '--user daemon-reload' "$TT/log/systemctl"
 
+run 6.6.7 "$TT/no-watcher"
+tt_check "KWin 6.6 without tick-tock-input's watcher: the session starts" test "$RC" -eq 0
+tt_check "KWin 6.6 without the watcher: no drop-in (nothing would turn it off with a keyboard)" test ! -e "$TT/during.dropin"
+
 for v in 6.7.5 6.8.3; do
     run "$v"
     tt_check "KWin $v: the session starts" test "$RC" -eq 0
@@ -40,7 +47,7 @@ done
 
 # The drop-in can't be copied: the session warns and starts all the same.
 rm -f "$TT/during.dropin"
-tt_run TT_PLASMA=6.6.7 TICKTOCK_KWIN_DROPIN="$TT/missing.conf" TT_STARTPLASMA_HOOK="$during"
+tt_run TT_PLASMA=6.6.7 TICKTOCK_KWIN_DROPIN="$TT/missing.conf" TT_STARTPLASMA_HOOK="$during" TICKTOCK_KEYBOARD_WATCHER="$TT/bin/keyboard-watcher-installed"
 tt_check "missing drop-in: the session starts" test "$RC" -eq 0
 tt_check "missing drop-in: a warning says what is lost" sh -c "echo \"\$1\" | grep -q 'only for a finger'" _ "$OUT"
 

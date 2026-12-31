@@ -1201,16 +1201,20 @@ private Q_SLOTS:
     // run it first where it is off; 6.7 and later have no such switch. The
     // stand-in is the KWin of the Plasma installed here: Plasma's module has
     // `enabled` up to 6.6 only.
-    void theKeyboardButton()
+    static bool plasmaHasEnabled()
     {
         QQmlEngine probe;
         QQmlComponent plasma(&probe);
         plasma.setData("import QtQml\nimport org.kde.plasma.workspace.keyboardlayout as K\n"
                        "QtObject { property bool hasEnabled: K.KWinVirtualKeyboard.enabled !== undefined }\n", QUrl());
         std::unique_ptr<QObject> asked(plasma.create());
-        QVERIFY2(asked, qPrintable(plasma.errorString()));
-        const bool hasEnabled = asked->property("hasEnabled").toBool();
+        const bool hasEnabled = asked && asked->property("hasEnabled").toBool();
         qInfo() << "Plasma's keyboard module has enabled:" << hasEnabled;
+        return hasEnabled;
+    }
+    void theKeyboardButton()
+    {
+        const bool hasEnabled = plasmaHasEnabled();
         KWinKeyboard kwin(hasEnabled);
         QVERIFY(kwin.owned);
         Greeter g;
@@ -1246,6 +1250,171 @@ private Q_SLOTS:
         g.item("onScreenKeyboard")->forceActiveFocus(Qt::TabFocusReason);
         g.key(Qt::Key_Return);
         QTRY_COMPARE(kwin.calls(), QStringList{u"active=false"_s});
+    }
+
+    // The lock pie's keyboard slice (the maintainer, 2026-12-31): there where
+    // the button is, in its place in the order; chosen, it shuts the pie, puts
+    // the focus in the field and brings the keyboard up, and the pie going does
+    // not take it down again. Chosen while it is up, it hides it. Its icon says
+    // which.
+    void theKeyboardSlice()
+    {
+        const bool hasEnabled = plasmaHasEnabled();
+        KWinKeyboard kwin(hasEnabled);
+        QVERIFY(kwin.owned);
+        Greeter g;
+        QVERIFY(g.show() && g.complete());
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        QTRY_VERIFY(g.item("onScreenKeyboard")->isVisible());
+        QCOMPARE(g.slices(), QStringList({u"user"_s, u"keyboard"_s, u"sleep"_s}));
+        const auto icon = [&] {
+            QVariant all;
+            QMetaObject::invokeMethod(g.item("ember"), "slices", Q_RETURN_ARG(QVariant, all));
+            for (const QVariant &each : Greeter::list(all))
+                if (Greeter::map(each).value(u"id"_s) == u"keyboard"_s)
+                    return Greeter::map(each).value(u"icon"_s).toString();
+            return QString();
+        };
+        QCOMPARE(icon(), u"tt-virtualkeyboard"_s);
+        QQuickItem *password = g.item("password");
+        const auto typesThere = [&] {
+            QQuickItem *focus = g.views[0]->activeFocusItem();
+            return focus && (focus == password || password->isAncestorOf(focus));
+        };
+        // Three share the circle: the keyboard at 4 o'clock.
+        QVERIFY(g.openPie());
+        g.pointAt(g.slice(120));
+        QTRY_COMPARE(g.aimed(), u"keyboard"_s);
+        QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(120));
+        const QStringList up = hasEnabled ? QStringList{u"enabled=true"_s, u"forceActivate"_s} : QStringList{u"forceActivate"_s};
+        QTRY_COMPARE(kwin.calls(), up);
+        QTRY_VERIFY(!g.pieOpen());
+        QVERIFY(typesThere());
+        QTest::qWait(300); // the pie gone, its focusInput() done
+        QCOMPARE(kwin.calls(), up);
+        QCOMPARE(icon(), u"tt-virtualkeyboardoff"_s);
+        // While it is up: away.
+        kwin.forget();
+        QVERIFY(g.openPie());
+        g.pointAt(g.slice(120));
+        QTRY_COMPARE(g.aimed(), u"keyboard"_s);
+        QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, g.slice(120));
+        QTRY_COMPARE(kwin.calls(), QStringList{u"active=false"_s});
+        QTRY_VERIFY(!g.pieOpen());
+        QVERIFY(typesThere());
+        QCOMPARE(icon(), u"tt-virtualkeyboard"_s);
+        // By keys, as a controller's pad sends them: opened with Enter on the
+        // picture, aimed with the arrows, chosen with Enter.
+        kwin.forget();
+        QTest::qWait(300);
+        g.item("avatar")->forceActiveFocus(Qt::TabFocusReason);
+        g.key(Qt::Key_Return);
+        QTRY_VERIFY(g.pieOpen());
+        for (int i = 0; i < 6 && g.aimed() != u"keyboard"_s; ++i) {
+            g.key(Qt::Key_Right);
+            QTest::qWait(50);
+        }
+        QCOMPARE(g.aimed(), u"keyboard"_s);
+        g.key(Qt::Key_Return);
+        QTRY_VERIFY(!g.pieOpen());
+        QTRY_VERIFY(kwin.calls().endsWith(u"forceActivate"_s));
+        QVERIFY(typesThere());
+    }
+
+    // A press on the background takes the keyboard away until the field is
+    // chosen again (the maintainer, 2026-12-31): by a mouse or a finger; then
+    // nothing that moves the focus by itself brings it back, and KWin showing it
+    // by itself is undone; letters still go to the password. A press in the
+    // field or Tab to it brings it back, as the button does, also where the
+    // field had the focus all along. Never up, the background only wakes. A new
+    // lock starts fresh.
+    void theBackgroundTakesTheKeyboardAway_data()
+    {
+        QTest::addColumn<bool>("finger");
+        QTest::newRow("mouse") << false;
+        QTest::newRow("finger") << true;
+    }
+    void theBackgroundTakesTheKeyboardAway()
+    {
+        QFETCH(bool, finger);
+        const bool hasEnabled = plasmaHasEnabled();
+        KWinKeyboard kwin(hasEnabled);
+        QVERIFY(kwin.owned);
+        Greeter g;
+        QVERIFY(g.show() && g.complete());
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        QTRY_VERIFY(g.item("onScreenKeyboard")->isVisible());
+        QQuickItem *ember = g.item("ember");
+        static QPointingDevice *touch = QTest::createTouchDevice();
+        const auto press = [&](QPoint at) {
+            if (finger) {
+                QTest::touchEvent(g.views[0].get(), touch).press(0, at);
+                QTest::touchEvent(g.views[0].get(), touch).release(0, at);
+            } else {
+                QTest::mouseClick(g.views[0].get(), Qt::LeftButton, {}, at);
+            }
+        };
+        QQuickItem *password = g.item("password");
+        const auto typesThere = [&] {
+            QQuickItem *focus = g.views[0]->activeFocusItem();
+            return focus && (focus == password || password->isAncestorOf(focus));
+        };
+        const QPoint background(200, 200);
+        const QRectF field = g.rect("password");
+        const QPoint inField = QPointF(field.left() + field.height(), field.center().y()).toPoint();
+        // Never up: the background does only what it did.
+        press(background);
+        QTest::qWait(200);
+        QCOMPARE(kwin.calls(), QStringList());
+        QVERIFY(!ember->property("keyboardDismissed").toBool());
+        // Up from the button, then the background.
+        g.click("onScreenKeyboard");
+        QTRY_VERIFY(kwin.calls().endsWith(u"forceActivate"_s));
+        QTest::qWait(100);
+        kwin.forget();
+        press(background);
+        QTRY_COMPARE(kwin.calls(), QStringList{u"active=false"_s});
+        QVERIFY(ember->property("keyboardDismissed").toBool());
+        // What moves the focus by itself leaves it away; KWin showing it anyway
+        // (a field it takes for new) is undone.
+        kwin.forget();
+        QMetaObject::invokeMethod(ember, "focusInput");
+        QMetaObject::invokeMethod(ember, "wake");
+        QTest::qWait(200);
+        QCOMPARE(kwin.calls(), QStringList());
+        QMetaObject::invokeMethod(&kwin, [&kwin] { kwin.set(u"active"_s, true); kwin.set(u"visible"_s, true); }, Qt::BlockingQueuedConnection);
+        QTRY_COMPARE(kwin.calls(), QStringList{u"active=false"_s});
+        // Letters typed on keys still go to the password.
+        g.type("abc");
+        QCOMPARE(g.typed(), u"abc"_s);
+        // A press in the field, which had the focus all along: back.
+        kwin.forget();
+        press(inField);
+        QTRY_COMPARE(kwin.calls(), QStringList{u"forceActivate"_s});
+        QVERIFY(!ember->property("keyboardDismissed").toBool());
+        // Away again; Tab to the field brings it back.
+        QTest::qWait(100);
+        kwin.forget();
+        press(background);
+        QTRY_COMPARE(kwin.calls(), QStringList{u"active=false"_s});
+        kwin.forget();
+        g.item("onScreenKeyboard")->forceActiveFocus(Qt::TabFocusReason);
+        QTest::qWait(100);
+        QCOMPARE(kwin.calls(), QStringList());
+        // Shift+Tab from the button, through what lies between, to the field.
+        for (int i = 0; i < 6 && !typesThere(); ++i)
+            g.key(Qt::Key_Backtab, Qt::ShiftModifier);
+        QVERIFY(typesThere());
+        QTRY_COMPARE(kwin.calls(), QStringList{u"forceActivate"_s});
+        // A new lock starts fresh.
+        QTest::qWait(100);
+        press(background);
+        QTRY_VERIFY(ember->property("keyboardDismissed").toBool());
+        g.root()->setProperty("locked", false);
+        g.root()->setProperty("locked", true);
+        QVERIFY(!ember->property("keyboardDismissed").toBool());
     }
 
     // One switch for what is behind it all.
