@@ -52,9 +52,10 @@ dnf="dnf -y -q --setopt=retries=5"
 # 1. SDDM first, so a display manager is there before the other one goes:
 # SDDM with KWin's Wayland greeter (sddm-wayland-plasma) and Fedora's KDE
 # settings for it, the System Settings page, Breeze's login screen as the
-# fallback SDDM shows if a theme fails, and the on-screen keyboard the theme
-# offers (the Deck has no keyboard).
-want="sddm sddm-wayland-plasma kde-settings-sddm sddm-kcm sddm-breeze qt6-qtvirtualkeyboard"
+# fallback SDDM shows if a theme fails, the on-screen keyboard the theme
+# offers (the Deck has no keyboard), and Plasma Keyboard, the one KWin shows
+# for the greeter's text fields (step 4).
+want="sddm sddm-wayland-plasma kde-settings-sddm sddm-kcm sddm-breeze qt6-qtvirtualkeyboard plasma-keyboard"
 missing=""
 for p in $want; do rpm -q "$p" >/dev/null 2>&1 || missing="$missing $p"; done
 if [ -n "$missing" ]; then
@@ -94,12 +95,39 @@ say "display manager: sddm"
 # 4. Ember's login screen. A file of our own, after Fedora's settings
 # (/usr/lib/sddm/sddm.conf.d) and before what System Settings writes
 # (kde_settings.conf in /etc/sddm.conf.d), so a choice made there wins.
+#
+# And Plasma Keyboard for every text field of the greeter when no real
+# keyboard is connected, not only one touched with a finger (the maintainer,
+# 2026-12-31): the greeter's KWin starts through tick-tock-input's
+# greeter-compositor, which decides that once, as it starts, and then runs
+# kwin_wayland with the arguments it was given. They are those of Fedora's own
+# CompositorCommand (sddm-wayland-plasma's plasma-wayland.conf), so the
+# greeter is otherwise Fedora's; with the input method added if it lacks one.
+# SDDM's own InputMethod stays empty, as Fedora's file sets it: SDDM's default,
+# qtvirtualkeyboard, gives the greeter QT_IM_MODULE=qtvirtualkeyboard, and its
+# fields would then never ask KWin for text input. A choice made in System
+# Settings (kde_settings.conf, read after this file) still wins.
+# Without greeter-compositor (an older tick-tock RPM), Fedora's command stays.
 conf=/etc/sddm.conf.d/10-tick-tock-dev-unit.conf
 mkdir -p /etc/sddm.conf.d
+compositor=/usr/libexec/tick-tock/greeter-compositor
+fedora_conf=/usr/lib/sddm/sddm.conf.d/plasma-wayland.conf
+flags=$(sed -n 's/^CompositorCommand=kwin_wayland\( \|$\)//p' "$fedora_conf" 2>/dev/null | tail -n 1)
+[ -n "$flags" ] || flags="--no-global-shortcuts --no-lockscreen --locale1"
+case " $flags " in
+    *" --inputmethod "*) ;;
+    *) flags="$flags --inputmethod plasma-keyboard" ;;
+esac
 new=$(printf '# Written by tick-tock-shell scripts/deploy-dev-unit-fedora.sh (development units).\n[Theme]\nCurrent=%s\n' "$theme")
+if [ -x "$compositor" ]; then
+    new=$(printf '%s\n\n[General]\nInputMethod=\n\n[Wayland]\nCompositorCommand=%s %s\n' "$new" "$compositor" "$flags")
+    greeter="greeter compositor: $compositor $flags"
+else
+    greeter="greeter compositor: Fedora's ($compositor is not installed)"
+fi
 if [ "$(cat "$conf" 2>/dev/null)" != "$new" ]; then
     printf '%s\n' "$new" >"$conf"
-    say "login theme: $theme ($conf)"
+    say "login theme: $theme; $greeter ($conf)"
 fi
 restorecon -F "$conf" 2>/dev/null || :
 

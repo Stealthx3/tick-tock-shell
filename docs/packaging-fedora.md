@@ -129,6 +129,7 @@ packaging guidelines want listed. Two more that `debian/control` gets through
 | `fonts-inter` | `rsms-inter-fonts` | Recommends |
 | `fonts-sora` | none in Fedora 45: the package has Sora ExtraLight and Regular itself (`-DTICKTOCK_THEMES_SORA=ON`, tick-tock-themes `fonts/sora/`), in `/usr/share/fonts/tick-tock-sora/`, so `License` adds `OFL-1.1` | in the package |
 | `qml6-module-qtquick-virtualkeyboard` | `qt6-qtvirtualkeyboard` | Recommends |
+| `plasma-keyboard` | `plasma-keyboard`: the on-screen keyboard KWin shows for text fields | Recommends |
 | `kde-config-gtk-style` | `kde-gtk-config` | Recommends |
 | `gtk2-engines-pixbuf` | `gtk2` (has the pixmap engine) | Recommends |
 | `librsvg2-common` | `librsvg2` | Recommends |
@@ -145,7 +146,12 @@ packaging guidelines want listed. Two more that `debian/control` gets through
 takes both from the system, so nothing in the sources changes; the spec's
 removals use `%{_libdir}` where `debian/rules` uses `usr/lib/*`. Qt's plugins
 and QML modules go to `/usr/lib64/qt6/{plugins,qml}`. The boot splash helper is
-in `/usr/libexec/tick-tock` on both.
+in `/usr/libexec/tick-tock` on both. tick-tock-input's on-screen keyboard
+helpers (`keyboard-present`, `greeter-compositor`, `keyboard-watcher`) go to
+`<libexecdir>/tick-tock`, which is `/usr/libexec/tick-tock` in the RPM and
+`/usr/lib/x86_64-linux-gnu/libexec/tick-tock` with KDE's defaults in the
+`.deb`; the session's autostart entry for the watcher gets its path from the
+build, so nothing names one path for both.
 
 **`BUILD_SHARED_LIBS`.** Fedora's `%cmake` turns it on; debhelper leaves it
 unset. The spec unsets it, so the build is the `.deb`'s: the core libraries
@@ -273,14 +279,23 @@ what it installs and removes in `/var/log/tick-tock/deploy-dev-unit.log`:
 1. Installs SDDM with KWin's Wayland greeter and Fedora's settings for it
    (`sddm`, `sddm-wayland-plasma`, `kde-settings-sddm`), its System Settings
    page (`sddm-kcm`), Breeze's login screen as the fallback (`sddm-breeze`)
-   and the on-screen keyboard (`qt6-qtvirtualkeyboard`).
+   and the on-screen keyboards (`qt6-qtvirtualkeyboard` for the theme,
+   `plasma-keyboard` for KWin).
 2. Removes `plasma-login-manager`, `kcm-plasmalogin` and
    `kde-settings-plasmalogin`, logging every package that goes.
 3. Makes SDDM the display manager (`display-manager.service`) and boots to
    the graphical target.
 4. Selects Ember's login screen in `/etc/sddm.conf.d/10-tick-tock-dev-unit.conf`
    (`TT_LOGIN_THEME=ticktock-ember-still` for the still one); a choice made
-   later in System Settings wins over it.
+   later in System Settings wins over it. The same file starts the greeter's
+   KWin through `/usr/libexec/tick-tock/greeter-compositor` (tick-tock-input),
+   which shows Plasma Keyboard for every text field when no real keyboard is
+   connected: `[Wayland] CompositorCommand=` the wrapper with the arguments of
+   Fedora's own command in `sddm-wayland-plasma`'s `plasma-wayland.conf`
+   (today `--no-global-shortcuts --no-lockscreen --inputmethod plasma-keyboard
+   --locale1`), so the greeter is otherwise Fedora's. Where the wrapper is not
+   installed, Fedora's command stays and the log says so. The RPM itself
+   changes no login manager.
 5. Marks Fedora's first-run wizard done (`/etc/plasma-setup-done`) when a
    user already exists. `plasma-setup.service` runs before the display
    manager until then, so SDDM never shows while it waits; on the lab guest

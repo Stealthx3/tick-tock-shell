@@ -106,13 +106,15 @@ Requires:       systemd
 # (TICKTOCK_THEMES_SORA, TICKTOCK_THEMES_FIGTREE, docs/packaging-fedora.md).
 # IBM Plex Mono, its fixed-width face, is Fedora's.
 # The window that says why the session refused to start; Ember's font; the
-# on-screen keyboard; the GTK theme follower (kde-gtk-config), the theme's
+# on-screen keyboard (Qt's, for the login screen, and Plasma Keyboard, which
+# KWin shows for text fields when no keyboard is connected); the GTK theme follower (kde-gtk-config), the theme's
 # GTK 2 part (gtk2's pixbuf engine) and its SVG check marks (librsvg2);
 # Breeze's Qt style, which Ember's (TickTockEmber) draws over.
 Recommends:     kdialog
 Recommends:     rsms-inter-fonts
 Recommends:     ibm-plex-mono-fonts
 Recommends:     qt6-qtvirtualkeyboard
+Recommends:     plasma-keyboard
 Recommends:     kde-gtk-config
 Recommends:     gtk2
 Recommends:     librsvg2
