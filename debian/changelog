@@ -1,3 +1,9 @@
+tick-tock (0.1.0~20261230.1) resolute; urgency=medium
+
+  * Release build from pins round 50: Ember draws icon sheet 5.
+
+ -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Wed, 30 Dec 2026 18:00:00 +0000
+
 tick-tock (0.1.0~20261230) resolute; urgency=medium
 
   * Release build from pins round 49: Ember draws icon sheet 4.
