@@ -39,6 +39,7 @@ session sets them when it starts or resumes a thread, and passes the §4.1 usage
 | pii-scan | scripts/pii-scan.mjs | shared (PII standard) | reading diffs for personal data |
 | progress | scripts/progress.mjs | shared (progress standard) | hand-editing the progress page |
 | lab | scripts/lab.sh, scripts/in-container.sh | shared (VM lab standard) | ad-hoc VM and container commands |
+| maestro | scripts/maestro.mjs | shared (maestro/thread standard) | keeping track of component threads by hand |
 | queue-pr | scripts/queue-pr.sh | project | scanning a PR's diff for personal data and queuing its auto-merge (done 100+ times on 2026-12-01/02) |
 | open-prs | scripts/open-prs.sh | project | listing every repository's open PRs and their state |
 | pins-refresh | scripts/pins-refresh.py | project | moving every pin in version-pins.txt to its repository's main |
@@ -91,6 +92,7 @@ threads rereading their own history, at almost half a million tokens a step on a
 - 2026-12-03 — threads had run on opus/high throughout; feature work re-routed to sonnet/medium from the next resume.
 - 2026-12-03 — new tools: queue-pr.sh, open-prs.sh, pins-refresh.py (repeated integration steps).
 - 2026-12-16 — working rules added after the thread audit; controls, pie-engine, windows, input, progress-page and upstream-filings threads archived.
+- 2026-12-30 — Maestro-Thread Standard v1.1 added (the maintainer). The limit stays at four component threads. An ultracode run counts as one L session, one at a time, at most 5 agents unless a reason is logged here.
 
 ## Handoff
 Development paused 2026-12-03. 15 open PRs to scan and queue (`scripts/open-prs.sh`). Waiting on the
