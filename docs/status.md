@@ -287,3 +287,15 @@ The maintainer approved on 2026-12-31: with no real keyboard connected, Plasma K
 
 - **Decided** (the maintainer, 2026-12-31): release 2 work starts after pins round 51, with touch gestures for the Steam Deck first. IceTheme no longer holds up any other step; its receiver is added when IceTheme is ready.
 - **Changes the 2026-12-23 entry above:** the pen row of 3.5 and the whole of 4.5 no longer hold up the start of release 2 work. They must pass before release 2 ships.
+
+## The lock screen picture's press and hold (2026-12-31, branch `feat/touch-holds`)
+
+The hold on the picture was Qt's own: 800 ms, with no limit on how far the press moves. It opened the lock pie, and the slide and the lift after it did nothing. It is now the gesture vocabulary's shared one, and hold, slide, lift on the lock pie is one stroke (artbook rule 2.17). `docs/lock-screen.md`, "The lock pie".
+
+- **`ember/HoldArea.qml`:** a MouseArea that gives one result for a press, `tapped` or `held`, or neither. The events' own times decide, so a busy computer neither turns a quick tap into a hold nor loses a hold whose lift came before the timer. A second finger (`ember/Fingers.qml`) or a lost touch gives neither. The same two files are in tick-tock-windows, tick-tock-home-search and tick-tock-notifications.
+- **The lock screen still loads without tick-tock-input:** only the lock pie imports it, in its Loader, and the shared numbers come from there. Until then the picture has the same two numbers of its own.
+- **With the mouse:** the pie comes after 500 ms instead of 800 ms, and no longer once the press has moved more than 12 px; a held left button goes on as the stroke. Clicks, the right button and the keys are as they were. The pie is loaded as the picture is pressed, not as it is let go.
+- **Two screens:** a slice chosen by such a stroke hid the login, since the closing pie takes the hover from the lock screen. The login now stays until the pie is gone.
+- **Tests:** `host.lock-screen` `thePictureHeld` (by finger and by mouse), `theSharedHold`, `withoutTheInputModule` (not there, and broken in four ways); `e2e.lock-screen` runs kscreenlocker's own greeter without tick-tock-input.
+- **Pins:** this builds and passes with tick-tock-input at the present pin, which has no `GestureValues` yet: `theSharedHold` is skipped there. The numbers follow tick-tock-input once its pin has matrix format 16.
+- **Open:** a press that moved more than 12 px and is let go on the picture still opens the pie, as in any MouseArea; the vocabulary does not say. The two files could live in tick-tock-input instead of in four repositories.

@@ -26,7 +26,7 @@ trap 'rm -rf "$home"' EXIT
 
 cat >"$home/probe.sh" <<PROBE
 #!/bin/sh
-export QML_IMPORT_PATH="$QML" QT_FORCE_STDERR_LOGGING=1
+export QML_IMPORT_PATH="\$(cat "$home/modules")" QT_FORCE_STDERR_LOGGING=1
 "$greeter" --testing --shell "$SHELL_ID" >"$home/greeter.log" 2>&1 &
 pid=\$!
 for i in \$(seq 1 60); do
@@ -41,6 +41,7 @@ wait \$pid 2>/dev/null
 exit 0
 PROBE
 
+echo "$QML" >"$home/modules"
 # run <share dir> <global theme>: leaves greeter.log
 run() {
     rm -rf "$home/nested" "$home/result" "$home/greeter.log"
@@ -64,6 +65,18 @@ echo "ok: Ember's lock screen"
 run "$STAGE" org.kde.breeze.desktop
 grep -q 'did not load: file:///usr/share' "$home/greeter.log" && fail "Plasma's lock screen did not load"
 echo "ok: Plasma's lock screen with another global theme"
+
+# The lock pie is loaded when the picture is pressed, and nothing else of
+# Ember's needs tick-tock-input.
+mkdir -p "$home/qml/org/ticktock"
+for module in "$QML"/org/ticktock/*; do
+    [ "${module##*/}" = input ] || ln -s "$module" "$home/qml/org/ticktock/"
+done
+echo "$home/qml" >"$home/modules"
+run "$STAGE" org.ticktock.ember.desktop
+grep -v '"org.kde.plasma.private.volume" is not installed' "$home/greeter.log" | grep -q 'lockscreen/ember/\|did not load' && fail "Ember's lock screen needs tick-tock-input"
+echo "$QML" >"$home/modules"
+echo "ok: Ember's lock screen without tick-tock-input"
 
 mkdir "$home/share"
 cp -R "$STAGE/plasma" "$home/share/"

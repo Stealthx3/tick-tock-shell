@@ -14,6 +14,7 @@
 #include <QDBusVirtualObject>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QElapsedTimer>
 #include <QFont>
 #include <QFontDatabase>
@@ -37,8 +38,10 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
+#include <QPointingDevice>
 #include <QTest>
 #include <QThread>
+#include <QTouchEvent>
 #include <QtMath>
 
 #include <memory>
@@ -310,10 +313,15 @@ struct Greeter {
     QUrl source;
     std::vector<std::unique_ptr<QQuickView>> views;
 
-    explicit Greeter(const QString &folder = QStringLiteral(LOCK_SCREEN))
+    explicit Greeter(const QString &folder = QStringLiteral(LOCK_SCREEN), const QString &modules = QStringLiteral(QML_IMPORT_DIR))
         : source(QUrl::fromLocalFile(folder + u"/LockScreen.qml"_s))
     {
-        engine.addImportPath(QStringLiteral(QML_IMPORT_DIR));
+        if (modules != QStringLiteral(QML_IMPORT_DIR)) { // which is also this program's own folder
+            QStringList paths = engine.importPathList();
+            paths.removeIf([](const QString &path) { return QFileInfo(path).canonicalFilePath() == QFileInfo(QStringLiteral(QML_IMPORT_DIR)).canonicalFilePath(); });
+            engine.setImportPathList(paths);
+        }
+        engine.addImportPath(modules);
         config.insert(u"alwaysShowClock"_s, true);
         config.insert(u"hideClockWhenIdle"_s, false);
         config.insert(u"showMediaControls"_s, true);
@@ -460,6 +468,16 @@ struct Greeter {
         for (const int x : {300, 320, 340}) // Plasma's takes Enter once it shows itself
             QTest::mouseMove(views[0].get(), {x, 300});
         return QTest::qWaitFor([this] { key(Qt::Key_Return); return unlocks > 0; }, 3000);
+    }
+    /// Awake, with Switch User at 12 o'clock and Sleep at 6.
+    bool ready()
+    {
+        if (!show() || !atClock())
+            return false;
+        offer(false, false);
+        root()->setProperty("suspendToRamSupported", true);
+        key(Qt::Key_Shift);
+        return atLogin() && slices() == QStringList{u"user"_s, u"sleep"_s};
     }
     void click(const char *name) { QTest::mouseClick(views.at(0).get(), Qt::LeftButton, {}, rect(name).center().toPoint()); }
 };
@@ -952,6 +970,154 @@ private Q_SLOTS:
         g.type("secret");
         g.key(Qt::Key_Return);
         QCOMPARE(g.unlocks, 1);
+    }
+
+    // The shared press and hold on the picture (500 ms within 12 px), and the
+    // stroke it goes on as: aimed as it moves, chosen as it is let go (artbook
+    // rule 2.17). A finger and the mouse's button alike.
+    void thePictureHeld_data()
+    {
+        QTest::addColumn<bool>("finger");
+        QTest::newRow("finger") << true;
+        QTest::newRow("mouse") << false;
+    }
+    void thePictureHeld()
+    {
+        QFETCH(bool, finger);
+        Greeter g;
+        QVERIFY(g.ready());
+        QSignalSpy sleep(g.root(), SIGNAL(suspendToRam()));
+        QQuickView *view = g.views[0].get();
+        static QPointingDevice *touch = QTest::createTouchDevice();
+        const auto press = [&](QPoint at) { finger ? void(QTest::touchEvent(view, touch).press(0, at)) : QTest::mousePress(view, Qt::LeftButton, {}, at); };
+        const auto move = [&](QPoint at) { finger ? void(QTest::touchEvent(view, touch).move(0, at)) : QTest::mouseMove(view, at); };
+        const auto lift = [&](QPoint at) { finger ? void(QTest::touchEvent(view, touch).release(0, at)) : QTest::mouseRelease(view, Qt::LeftButton, {}, at); };
+        const QPoint picture = g.rect("avatar").center().toPoint();
+        const auto slide = [&](qreal angle) {
+            for (const qreal far : {40, 90, 140, 180}) {
+                move(g.slice(angle, far));
+                QTest::qWait(20);
+            }
+        };
+        // Held until the pie is there.
+        const auto hold = [&] {
+            press(picture);
+            QTest::qWait(250);
+            if (g.pieOpen())
+                return false;
+            return QTest::qWaitFor([&] { return g.pieOpen(); }, 10000);
+        };
+        const auto shut = [&] {
+            g.key(Qt::Key_Escape);
+            return QTest::qWaitFor([&] { return !g.pieOpen(); });
+        };
+
+        // Let go before the pie was loaded, here with the timer late too: it
+        // opens as after a click, and nothing is chosen.
+        press(picture);
+        QThread::msleep(600);
+        lift(picture);
+        QTRY_VERIFY_WITH_TIMEOUT(g.pieOpen(), 10000);
+        QVERIFY(shut());
+
+        // Hold, slide, lift.
+        QVERIFY(hold());
+        slide(180);
+        QTRY_COMPARE(g.aimed(), u"sleep"_s);
+        QCOMPARE(sleep.count(), 0);
+        lift(g.slice(180));
+        QTRY_COMPARE(sleep.count(), 1);
+        QTRY_VERIFY(!g.pieOpen());
+
+        // Held and lifted where it is: the pie stays, for a tap.
+        QVERIFY(hold());
+        lift(picture);
+        QTest::qWait(200);
+        QVERIFY(g.pieOpen());
+        press(g.slice(180));
+        QTest::qWait(50);
+        lift(g.slice(180));
+        QTRY_COMPARE(sleep.count(), 2);
+        QTRY_VERIFY(!g.pieOpen());
+
+        // Moved meanwhile: no hold.
+        press(picture);
+        move(picture + QPoint(14, 0));
+        QTest::qWait(900);
+        QVERIFY(!g.pieOpen());
+        move(g.slice(90));
+        lift(g.slice(90));
+        QTest::qWait(100);
+        QVERIFY(!g.pieOpen());
+
+        if (finger) {
+            // A second finger before the hold: nothing opens.
+            press(picture);
+            QTest::qWait(50);
+            QTest::touchEvent(view, touch).stationary(0).press(1, g.slice(180));
+            QTest::qWait(900);
+            QTest::touchEvent(view, touch).stationary(0).release(1, g.slice(180));
+            lift(picture);
+            QTest::qWait(100);
+            QVERIFY(!g.pieOpen());
+            // After it, on a slice: neither finger chooses, whichever is up first.
+            for (const int first : {1, 0}) {
+                QVERIFY(hold());
+                QTest::touchEvent(view, touch).stationary(0).press(1, g.slice(180));
+                QTest::qWait(50);
+                QTest::touchEvent(view, touch).move(0, g.slice(0)).stationary(1);
+                QTest::qWait(50);
+                QTest::touchEvent(view, touch).stationary(1 - first).release(first, g.slice(first ? 180 : 0));
+                QTest::qWait(50);
+                QTest::touchEvent(view, touch).release(1 - first, g.slice(first ? 0 : 180));
+                QTest::qWait(200);
+                QVERIFY(g.pieOpen());
+                QCOMPARE(sleep.count(), 2);
+                QVERIFY(g.session.asked.isEmpty());
+                QVERIFY(shut());
+            }
+            // The touch is lost over a slice.
+            QVERIFY(hold());
+            slide(180);
+            QTouchEvent cancel(QEvent::TouchCancel, touch);
+            QCoreApplication::sendEvent(view, &cancel);
+            QTest::qWait(200);
+            QCOMPARE(sleep.count(), 2);
+            QVERIFY(g.pieOpen());
+            // And the pie takes the next finger again.
+            press(g.slice(180));
+            QTest::qWait(50);
+            lift(g.slice(180));
+            QTRY_COMPARE(sleep.count(), 3);
+        }
+        QCOMPARE(g.unlocks, 0);
+        QVERIFY(g.awake());
+        g.type("secret");
+        g.key(Qt::Key_Return);
+        QCOMPARE(g.unlocks, 1);
+    }
+
+    // Until the pie is loaded the picture has the shared values as numbers of
+    // its own: they are tick-tock-input's, and stay so once it is.
+    void theSharedHold()
+    {
+        Greeter g;
+        QVERIFY(g.ready());
+        QQmlComponent shared(&g.engine);
+        shared.setData("import QtQuick\nimport org.ticktock.input\nQtObject {\n"
+                       "property int ms: typeof GestureValues === 'undefined' ? 0 : GestureValues.pressHoldMs\n"
+                       "property real px: typeof GestureValues === 'undefined' ? 0 : GestureValues.pressHoldDistance }",
+                       QUrl());
+        std::unique_ptr<QObject> values(shared.create());
+        QVERIFY2(values, qPrintable(shared.errorString()));
+        if (values->property("ms").toInt() == 0)
+            QSKIP("this org.ticktock.input has no GestureValues yet");
+        QQuickItem *press = g.item("picturePress");
+        QCOMPARE(press->property("holdMs"), values->property("ms"));
+        QCOMPARE(press->property("holdDistance"), values->property("px"));
+        QVERIFY(g.openPie());
+        QCOMPARE(press->property("holdMs"), values->property("ms"));
+        QCOMPARE(press->property("holdDistance"), values->property("px"));
     }
 
     // What Plasma's lock screen offers, where it offers it, in a fixed order, and
@@ -1509,7 +1675,7 @@ private Q_SLOTS:
         QTest::newRow("EmberLockScreenUi.qml that does not finish") << u"ember/EmberLockScreenUi.qml"_s
             << QByteArray("import QtQuick\nItem { property bool ready: false; Component.onCompleted: { nonsense(); ready = true; } }\n");
         QTest::newRow("nor Plasma's") << QString() << gone;
-        for (const char *file : {"LoginField.qml", "Avatar.qml", "LoginPill.qml", "dial/EmberBackdrop.qml", "dial/EmberRing.qml", "dial/Geometry.js"})
+        for (const char *file : {"LoginField.qml", "Avatar.qml", "LoginPill.qml", "HoldArea.qml", "Fingers.qml", "dial/EmberBackdrop.qml", "dial/EmberRing.qml", "dial/Geometry.js"})
             QTest::newRow(file) << u"ember/"_s + QLatin1String(file) << QByteArray("import QtQuick\nnonsense\n");
     }
     void aBrokenFile()
@@ -1595,6 +1761,80 @@ private Q_SLOTS:
         } else {
             QTRY_VERIFY_WITH_TIMEOUT(g.pieOpen(), 10000);
         }
+        g.type("secret");
+        QCOMPARE(g.typed(), u"secret"_s);
+        g.key(Qt::Key_Return);
+        QCOMPARE(g.unlocks, 1);
+    }
+
+    // tick-tock-input is not there, or is broken in one way or another: the
+    // password works, and the picture does nothing, clicked or held.
+    void withoutTheInputModule_data()
+    {
+        QTest::addColumn<QByteArray>("qmldir");
+        QTest::newRow("not there") << QByteArray();
+        QTest::newRow("a broken qmldir") << QByteArray("nonsense nonsense nonsense nonsense\n");
+        QTest::newRow("its plugin is gone") << QByteArray("module org.ticktock.input\nplugin gone\n");
+        QTest::newRow("a file with an error") << QByteArray("module org.ticktock.input\nsingleton GestureValues 1.0 Broken.qml\nPieInputArea 1.0 Broken.qml\n");
+        QTest::newRow("nothing in it") << QByteArray("module org.ticktock.input\n");
+    }
+    void withoutTheInputModule()
+    {
+        QFETCH(QByteArray, qmldir);
+        // In a process of its own: one that had the module once keeps it.
+        if (!qEnvironmentVariableIsSet("LOCK_SCREEN_TEST_ALONE")) {
+            QProcess alone;
+            QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+            environment.insert(u"LOCK_SCREEN_TEST_ALONE"_s, u"1"_s);
+            alone.setProcessEnvironment(environment);
+            alone.setProcessChannelMode(QProcess::ForwardedChannels);
+            alone.start(QCoreApplication::applicationFilePath(), {u"withoutTheInputModule:"_s + QString::fromLatin1(QTest::currentDataTag())});
+            QTRY_COMPARE_WITH_TIMEOUT(alone.state(), QProcess::NotRunning, 60000);
+            QCOMPARE(alone.exitStatus(), QProcess::NormalExit);
+            QCOMPARE(alone.exitCode(), 0);
+            return;
+        }
+        QTemporaryDir dir;
+        QVERIFY(copy(dir.filePath(u"screen"_s)));
+        // Every other module, as links.
+        const QString modules = dir.filePath(u"qml"_s);
+        const QDir built(QStringLiteral(QML_IMPORT_DIR) + u"/org/ticktock"_s);
+        QVERIFY(QDir().mkpath(modules + u"/org/ticktock"_s));
+        QVERIFY(built.exists(u"input"_s));
+        for (const QString &name : built.entryList(QDir::AllEntries | QDir::NoDotAndDotDot)) {
+            if (name != u"input"_s)
+                QVERIFY(QFile::link(built.filePath(name), modules + u"/org/ticktock/"_s + name));
+        }
+        if (!qmldir.isEmpty()) {
+            const QString input = modules + u"/org/ticktock/input/"_s;
+            QVERIFY(QDir().mkpath(input));
+            for (const auto &[name, content] : {std::pair(u"qmldir"_s, qmldir), std::pair(u"Broken.qml"_s, QByteArray("import QtQuick\nItem { nonsense }\n"))}) {
+                QFile out(input + name);
+                QVERIFY(out.open(QIODevice::WriteOnly));
+                out.write(content);
+            }
+        }
+        Greeter g(dir.filePath(u"screen"_s), modules);
+        for (const QString &path : g.engine.importPathList()) {
+            if (path != modules && QFile::exists(path + u"/org/ticktock/input/qmldir"_s))
+                QSKIP("tick-tock-input is installed on this computer as well");
+        }
+        QVERIFY(g.show());
+        QVERIFY(g.isEmber());
+        QVERIFY(g.complete());
+        g.key(Qt::Key_Shift);
+        QVERIFY(g.atLogin());
+        g.click("avatar");
+        QTest::qWait(500);
+        QVERIFY(!g.pieOpen());
+        const QPoint picture = g.rect("avatar").center().toPoint();
+        static QPointingDevice *touch = QTest::createTouchDevice();
+        QTest::touchEvent(g.views[0].get(), touch).press(0, picture);
+        QTest::qWait(700);
+        QTest::touchEvent(g.views[0].get(), touch).move(0, g.slice(180));
+        QTest::touchEvent(g.views[0].get(), touch).release(0, g.slice(180));
+        QVERIFY(!g.pieOpen());
+        QVERIFY(g.awake());
         g.type("secret");
         QCOMPARE(g.typed(), u"secret"_s);
         g.key(Qt::Key_Return);

@@ -389,12 +389,12 @@ Item {
             seen = seen || hovered;
             last = at;
         }
-        // It went to another screen: the login goes with it. The open lock pie
-        // takes the hover from here too, but the pointer is still on this screen;
-        // so does a finger, which ends the hover with its press.
+        // It went to another screen: the login goes with it. The lock pie takes
+        // the hover from here too, until it is gone, but the pointer is still on
+        // this screen; so does a finger, which ends the hover with its press.
         onHoveredChanged: {
             const touched = point.device !== null && point.device.type === PointerDevice.TouchScreen;
-            if (!hovered && !touched && Qt.application.screens.length > 1 && !keyboardPanel.active && !pie.open)
+            if (!hovered && !touched && Qt.application.screens.length > 1 && !keyboardPanel.active && !pie.drawn)
                 lock.uiVisible = false;
         }
     }
@@ -909,12 +909,34 @@ Item {
                         pie.ask();
                     }
                 }
-                MouseArea {
+                // A click opens the lock pie; a press held opens it too and goes
+                // on as its stroke (artbook rule 2.17): aimed as it moves,
+                // chosen as it is let go.
+                HoldArea {
+                    id: picturePress
+                    objectName: "picturePress"
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: pie.ask()
-                    onPressAndHold: pie.ask()
+                    // The shared values come with the pie, as they are
+                    // tick-tock-input's. Until it is there, or without it, the
+                    // numbers here, which are the same.
+                    holdMs: pie.item !== null && pie.item.holdMs > 0 ? pie.item.holdMs : 500
+                    holdDistance: pie.item !== null && pie.item.holdDistance > 0 ? pie.item.holdDistance : 12
+                    severalFingers: fingers.several
+                    function inLock(mouse) { return mapToItem(lock, mouse.x, mouse.y); }
+                    onPressed: pie.load()
+                    onTapped: pie.ask()
+                    onHeld: (x, y, button) => pie.ask(button === Qt.LeftButton)
+                    onPositionChanged: mouse => {
+                        if (picturePress.stage === HoldArea.Held)
+                            pie.moved(inLock(mouse));
+                    }
+                    onReleased: mouse => {
+                        if (picturePress.stage === HoldArea.Held)
+                            pie.letGo(inLock(mouse));
+                    }
+                    onLost: pie.lost()
                 }
             }
             Text {
@@ -1273,12 +1295,20 @@ Item {
         asynchronous: true
         source: "EmberLockPie.qml"
         readonly property bool open: item !== null && item.open
+        readonly property bool drawn: item !== null && item.visible
         property bool asked: false
-        function ask() {
+        /// The press that asked is still held: the pie opens under it.
+        property bool held: false
+        function load() {
+            if (lock.uiVisible && !lock.leaving)
+                active = true;
+        }
+        function ask(byHold) {
             if (!lock.uiVisible || lock.leaving || open)
                 return;
             lock.wake();
             asked = true;
+            held = byHold === true;
             active = true;
             if (item !== null)
                 show();
@@ -1287,7 +1317,24 @@ Item {
             asked = false;
             const all = lock.slices();
             if (lock.uiVisible && !lock.leaving && all.length > 0)
-                item.show(all, avatar.mapToItem(lock, avatar.width / 2, avatar.height / 2), login.u);
+                item.show(all, avatar.mapToItem(lock, avatar.width / 2, avatar.height / 2), login.u, held);
+        }
+        // The held press goes on. Let go before the pie was there, it opens as
+        // after a click.
+        function moved(at) {
+            if (held && open)
+                item.moved(at);
+        }
+        function letGo(at) {
+            if (held && open)
+                item.letGo(at);
+            held = false;
+        }
+        /// A second finger, or the touch was lost: nothing is chosen.
+        function lost() {
+            if (held && open)
+                item.lost();
+            held = asked = false;
         }
         function shut() {
             asked = false;
@@ -1303,6 +1350,7 @@ Item {
         onLoaded: {
             item.picture = Qt.binding(() => lock.picture);
             item.still = Qt.binding(() => lock.still);
+            item.severalFingers = Qt.binding(() => fingers.several);
             if (asked)
                 show();
         }
@@ -1322,6 +1370,8 @@ Item {
             }
         }
     }
+
+    Fingers { id: fingers }
 
     Loader {
         id: keyboardPanel

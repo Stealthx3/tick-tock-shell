@@ -22,6 +22,17 @@ Item {
     property string picture
     property bool still: false
     readonly property bool open: controller.open
+    /// The shared press and hold, for the picture; 0 from an input module that
+    /// does not have it (before its matrix format 16).
+    readonly property int holdMs: typeof GestureValues === "undefined" ? 0 : GestureValues.pressHoldMs
+    readonly property real holdDistance: typeof GestureValues === "undefined" ? 0 : GestureValues.pressHoldDistance
+    /// More than one finger is on the screen.
+    property bool severalFingers: false
+    onSeveralFingersChanged: if (!severalFingers && over) stroke = over = false
+    /// The press that opened the pie is still held, and is the pie's; `over`
+    /// once it can choose nothing any more.
+    property bool stroke: false
+    property bool over: false
     /// What a slice does, by its id; a letter that was typed; anything was done;
     /// the pie is gone.
     signal chosen(string what)
@@ -29,8 +40,9 @@ Item {
     signal used()
     signal gone()
 
-    /// `slices` round `at`, where a length of the login's is `unit`.
-    function show(slices, at, unit) {
+    /// `slices` round `at`, where a length of the login's is `unit`; `held` when
+    /// the press that asked for it is still down, for moved(), letGo() and lost().
+    function show(slices, at, unit, held) {
         // Without the input rows nothing could be chosen in it.
         if (input.lastError !== "") {
             console.warn("The lock pie takes no input:", input.lastError);
@@ -40,12 +52,31 @@ Item {
         hub.unit = unit;
         hub.at = at;
         const menu = { format: "org.ticktock.menu", version: 2, menu: { id: "lock", label: i18ndc("tick-tock-shell", "@info", "Locked"), items: slices } };
-        if (!controller.summonJson(JSON.stringify(menu), at.x / stage.scale, at.y / stage.scale, PieController.NodeChain, false, false, "", "pie")) {
+        if (!controller.summonJson(JSON.stringify(menu), at.x / stage.scale, at.y / stage.scale, PieController.NodeChain, false, held, "", "pie")) {
             console.warn("The lock pie did not open:", controller.lastError);
             return;
         }
         input.resetPointer();
         input.forceActiveFocus();
+        stroke = held;
+        over = false;
+    }
+    function moved(at) {
+        if (stroke && !over)
+            controller.pointerMoved(at.x / stage.scale, at.y / stage.scale);
+    }
+    function letGo(at) {
+        if (!stroke || over)
+            return;
+        stroke = false;
+        controller.pointerReleased(at.x / stage.scale, at.y / stage.scale);
+    }
+    function lost() {
+        if (!stroke)
+            return;
+        controller.pointerCancelled();
+        over = severalFingers;
+        stroke = over;
     }
     function shut() {
         controller.dismiss();
@@ -77,7 +108,10 @@ Item {
             onActivated: (path, type) => layer.chosen(type)
             onChanged: layer.used()
             onPointerChanged: layer.used()
-            onClosed: layer.gone()
+            onClosed: {
+                layer.stroke = layer.over = false;
+                layer.gone();
+            }
         }
         PieView {
             id: view
@@ -129,6 +163,14 @@ Item {
             enabled: controller.open
             onClicked: controller.dismiss()
         }
+    }
+
+    // While that press is held, and until the second finger that ended it is up,
+    // another finger reaches nothing of the pie.
+    MultiPointTouchArea {
+        anchors.fill: parent
+        mouseEnabled: false
+        enabled: layer.stroke
     }
 
     // What is pointed at, by its name beside its slice: the hub has no room.
