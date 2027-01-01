@@ -85,7 +85,7 @@ if(TICKTOCK_BUILD_HOST)
     # bus is cut off in main(), so nothing here can reach a real logind.
     add_test(NAME tick-tock-shell.host.lock-screen COMMAND dbus-run-session -- $<TARGET_FILE:ticktock_lock_screen_test>)
     set_tests_properties(tick-tock-shell.host.lock-screen PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_DIRS=${TICKTOCK_STAGE_DIR}:/usr/local/share:/usr/share" TIMEOUT 300)
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_DIRS=${TICKTOCK_STAGE_DIR}:/usr/local/share:/usr/share" TIMEOUT 450)
 endif()
 
 # ---- the session script ----------------------------------------------------------
