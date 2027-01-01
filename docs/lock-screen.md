@@ -48,6 +48,8 @@ A letter typed over the pie shuts it and goes into the password. The pie engine 
 
 **Press and hold** on the picture is the gesture vocabulary's (`docs/design/gesture-vocabulary.md`): 500 ms within 12 px, for a finger, a pen and the mouse's button alike. It goes on as one stroke (rule 2.17): the pie opens under the held press, a slide aims, and the lift chooses. Lifted where it is, it leaves the pie open, as a click does. A second finger, or a touch that is lost, chooses nothing; the pie stays. Where the press ends before the pie is loaded (the first time), the pie opens as after a click.
 
+**The pie's mode** is that of the input that asked: for a finger the touch screen's row of the input matrix (child rings on a PC handheld), for everything else the node chain. The lock pie has no submenus, so it looks and works the same in both. Without tick-tock-input nothing here is asked.
+
 The two numbers are tick-tock-input's (`GestureValues`), and come with the pie. Until it is loaded, or where it does not load, the picture has the same two of its own in `ember/EmberLockScreenUi.qml`: nothing that the password field needs asks for tick-tock-input. `host.lock-screen` checks that they agree.
 
 ## The parts that can fail

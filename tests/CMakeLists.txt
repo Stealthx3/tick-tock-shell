@@ -86,6 +86,11 @@ if(TICKTOCK_BUILD_HOST)
     add_test(NAME tick-tock-shell.host.lock-screen COMMAND dbus-run-session -- $<TARGET_FILE:ticktock_lock_screen_test>)
     set_tests_properties(tick-tock-shell.host.lock-screen PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_DIRS=${TICKTOCK_STAGE_DIR}:/usr/local/share:/usr/share" TIMEOUT 450)
+    # By a finger on a PC handheld (the input matrix's rows for it).
+    add_test(NAME tick-tock-shell.host.lock-screen-handheld
+        COMMAND dbus-run-session -- $<TARGET_FILE:ticktock_lock_screen_test> theLockPiesMode thePictureHeld thePie withoutTheInputModule)
+    set_tests_properties(tick-tock-shell.host.lock-screen-handheld PROPERTIES
+        ENVIRONMENT "TICKTOCK_HANDHELD=1;TICKTOCK_INPUT_DEVICE=auto;QT_QPA_PLATFORM=offscreen;XDG_DATA_DIRS=${TICKTOCK_STAGE_DIR}:/usr/local/share:/usr/share" TIMEOUT 200)
 endif()
 
 # ---- the session script ----------------------------------------------------------
