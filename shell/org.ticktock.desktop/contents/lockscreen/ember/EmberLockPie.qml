@@ -41,8 +41,11 @@ Item {
     signal gone()
 
     /// `slices` round `at`, where a length of the login's is `unit`; `held` when
-    /// the press that asked for it is still down, for moved(), letGo() and lost().
-    function show(slices, at, unit, held) {
+    /// the press that asked for it is still down, for moved(), letGo() and lost();
+    /// `touch` when that is a finger: the pie opens in the touch screen's mode
+    /// in the input matrix (child rings on a PC handheld), else, and with an
+    /// input module that does not say, in the node chain.
+    function show(slices, at, unit, held, touch) {
         // Without the input rows nothing could be chosen in it.
         if (input.lastError !== "") {
             console.warn("The lock pie takes no input:", input.lastError);
@@ -52,7 +55,12 @@ Item {
         hub.unit = unit;
         hub.at = at;
         const menu = { format: "org.ticktock.menu", version: 2, menu: { id: "lock", label: i18ndc("tick-tock-shell", "@info", "Locked"), items: slices } };
-        if (!controller.summonJson(JSON.stringify(menu), at.x / stage.scale, at.y / stage.scale, PieController.NodeChain, false, held, "", "pie")) {
+        let mode = touch === true && typeof input.modeFor === "function" ? input.modeFor("touch-screen") : -1;
+        if (mode === PieController.ChildRing)
+            controller.input = "touch"; // the press stays with the picture
+        else
+            mode = PieController.NodeChain;
+        if (!controller.summonJson(JSON.stringify(menu), at.x / stage.scale, at.y / stage.scale, mode, false, held, "", "pie")) {
             console.warn("The lock pie did not open:", controller.lastError);
             return;
         }

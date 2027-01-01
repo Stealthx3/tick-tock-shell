@@ -299,3 +299,13 @@ The hold on the picture was Qt's own: 800 ms, with no limit on how far the press
 - **Tests:** `host.lock-screen` `thePictureHeld` (by finger and by mouse), `theSharedHold`, `withoutTheInputModule` (not there, and broken in four ways); `e2e.lock-screen` runs kscreenlocker's own greeter without tick-tock-input.
 - **Pins:** this builds and passes with tick-tock-input at the present pin, which has no `GestureValues` yet: `theSharedHold` is skipped there. The numbers follow tick-tock-input once its pin has matrix format 16.
 - **Open:** a press that moved more than 12 px and is let go on the picture still opens the pie, as in any MouseArea; the vocabulary does not say. The two files could live in tick-tock-input instead of in four repositories.
+
+## Child rings for a finger on a PC handheld (2026-12-31, branch `feat/handheld-rings`)
+
+The device matrix gives a handheld's touch screen child rings (`docs/design/device-input-matrix.md`), but every surface opened its pies as node chains. This is the lock pie's part; each component has its own status entry of the same day.
+
+- **The lock pie** opens in the touch screen's mode when a finger asks for it, else as a node chain. It has no submenus, so nothing looks different. The password field still loads without tick-tock-input.
+- **Merge order:** tick-tock-pie-engine (rings stay on the screen); The Timepiece, home and search, the context pies, the notifications and this, in any order; tick-tock-table; tick-tock-input last, which turns the handheld's rows on by default on a handheld. One pins round can take them all.
+- **A desktop** keeps its node chains.
+- **Tests:** `host.lock-screen` `theLockPiesMode`, and the same as a handheld in `host.lock-screen-handheld`, with the picture's hold and the password without tick-tock-input.
+- **Open:** not tried on a real handheld.

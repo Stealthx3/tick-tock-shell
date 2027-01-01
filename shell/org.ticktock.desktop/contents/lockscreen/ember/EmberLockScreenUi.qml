@@ -902,10 +902,11 @@ Item {
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: i18ndc("tick-tock-shell", "@action:button opens the lock screen's pie: sleep, switch user and more", "More actions")
-                Accessible.onPressAction: pie.ask()
+                Accessible.onPressAction: { pie.byFinger = false; pie.ask(); }
                 Keys.onPressed: event => {
                     if ([Qt.Key_Space, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Menu].includes(event.key)) {
                         event.accepted = true;
+                        pie.byFinger = false;
                         pie.ask();
                     }
                 }
@@ -925,7 +926,10 @@ Item {
                     holdDistance: pie.item !== null && pie.item.holdDistance > 0 ? pie.item.holdDistance : 12
                     severalFingers: fingers.several
                     function inLock(mouse) { return mapToItem(lock, mouse.x, mouse.y); }
-                    onPressed: pie.load()
+                    onPressed: {
+                        pie.byFinger = touching.active;
+                        pie.load();
+                    }
                     onTapped: pie.ask()
                     onHeld: (x, y, button) => pie.ask(button === Qt.LeftButton)
                     onPositionChanged: mouse => {
@@ -1299,6 +1303,8 @@ Item {
         property bool asked: false
         /// The press that asked is still held: the pie opens under it.
         property bool held: false
+        /// That press is a finger's.
+        property bool byFinger: false
         function load() {
             if (lock.uiVisible && !lock.leaving)
                 active = true;
@@ -1317,7 +1323,7 @@ Item {
             asked = false;
             const all = lock.slices();
             if (lock.uiVisible && !lock.leaving && all.length > 0)
-                item.show(all, avatar.mapToItem(lock, avatar.width / 2, avatar.height / 2), login.u, held);
+                item.show(all, avatar.mapToItem(lock, avatar.width / 2, avatar.height / 2), login.u, held, byFinger);
         }
         // The held press goes on. Let go before the pie was there, it opens as
         // after a click.
@@ -1372,6 +1378,15 @@ Item {
     }
 
     Fingers { id: fingers }
+    // An item of its own: a third handler on that one would follow a third finger.
+    Item {
+        anchors.fill: parent
+        z: 10001
+        PointHandler {
+            id: touching
+            acceptedDevices: PointerDevice.TouchScreen
+        }
+    }
 
     Loader {
         id: keyboardPanel

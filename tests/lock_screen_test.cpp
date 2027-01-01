@@ -1097,6 +1097,57 @@ private Q_SLOTS:
         QCOMPARE(g.unlocks, 1);
     }
 
+    // The lock pie opens in the mode of the input that asks for it (the input
+    // matrix): a finger on a PC handheld has child rings. It has no submenu, so
+    // it looks the same. Run a second time with the handheld's rows
+    // (tests/CMakeLists.txt).
+    void theLockPiesMode()
+    {
+        const bool handheld = qgetenv("TICKTOCK_HANDHELD") == "1";
+        Greeter g;
+        QVERIFY(g.ready());
+        QSignalSpy sleep(g.root(), SIGNAL(suspendToRam()));
+        QQuickView *view = g.views[0].get();
+        static QPointingDevice *touch = QTest::createTouchDevice();
+        const QPoint picture = g.rect("avatar").center().toPoint();
+        QVERIFY(g.openPie());
+        QQuickItem *input = g.item("lockPieInput");
+        QVERIFY(input);
+        QObject *pie = input->property("controller").value<QObject *>();
+        QVERIFY(pie);
+        int row = -1;
+        QMetaObject::invokeMethod(input, "modeFor", Q_RETURN_ARG(int, row), Q_ARG(QString, u"touch-screen"_s));
+        if (handheld && row != 1)
+            QSKIP("this org.ticktock.input has no rows for a handheld");
+        QCOMPARE(row, handheld ? 1 : 0);
+        const auto shut = [&] {
+            g.key(Qt::Key_Escape);
+            return QTest::qWaitFor([&] { return !g.pieOpen(); });
+        };
+        QCOMPARE(pie->property("mode").toInt(), 0); // by a click
+        QVERIFY(shut());
+        for (int round = 1; round <= 2; ++round) {
+            QTest::touchEvent(view, touch).press(0, picture);
+            QTRY_VERIFY_WITH_TIMEOUT(g.pieOpen(), 10000);
+            QCOMPARE(pie->property("mode").toInt(), row);
+            for (const qreal far : {40, 90, 140, 180}) {
+                QTest::touchEvent(view, touch).move(0, g.slice(180, far));
+                QTest::qWait(20);
+            }
+            QTRY_COMPARE(g.aimed(), u"sleep"_s);
+            QTest::touchEvent(view, touch).release(0, g.slice(180));
+            QTRY_COMPARE(sleep.count(), round);
+            QTRY_VERIFY(!g.pieOpen());
+        }
+        // The mouse after the finger, and the password as ever.
+        QVERIFY(g.openPie());
+        QCOMPARE(pie->property("mode").toInt(), 0);
+        QVERIFY(shut());
+        g.type("secret");
+        g.key(Qt::Key_Return);
+        QCOMPARE(g.unlocks, 1);
+    }
+
     // Until the pie is loaded the picture has the shared values as numbers of
     // its own: they are tick-tock-input's, and stay so once it is.
     void theSharedHold()
