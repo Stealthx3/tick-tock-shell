@@ -282,3 +282,8 @@ The maintainer approved on 2026-12-31: with no real keyboard connected, Plasma K
 - **Blank keys in the first pictures:** the harness gave Plasma Keyboard no platform theme and no icon theme, so Qt looked its `-symbolic` icons up in hicolor only. With what a Tick-Tock session gives KWin's children (`QT_QPA_PLATFORMTHEME=ticktock`, Ember's icons and colours) every glyph shows, light on Ember's dark keys; Ember's theme inherits Breeze Dark, which has the `-symbolic` names. Not a fault of the session.
 - **Seen live (nested KWin 6.6.7 on Xvfb, `kscreenlocker_greet --testing`, Plasma Keyboard 6.6.6, mouse clicks only):** with `KWIN_IM_SHOW_ALWAYS=1` the keyboard comes up by itself on the password field; with the keyboard off at start, one click on the button brings it up and a second takes it away. Pictures are kept outside the repository.
 - **Open:** on KWin 6.6, plasmashell's "On-Screen Keyboard Deactivated" notice at each login with a keyboard connected, when the watcher turns `enabled` off. The greeter on Fedora's KWin 6.8 needs the visibility mode, not `KWIN_IM_SHOW_ALWAYS` (greeter-compositor, tick-tock-input). SDDM and the Deck are still to be checked on the device.
+
+## Release 2 work starts (2026-12-31, branch `docs/release-2-start`)
+
+- **Decided** (the maintainer, 2026-12-31): release 2 work starts after pins round 51, with touch gestures for the Steam Deck first. IceTheme no longer holds up any other step; its receiver is added when IceTheme is ready.
+- **Changes the 2026-12-23 entry above:** the pen row of 3.5 and the whole of 4.5 no longer hold up the start of release 2 work. They must pass before release 2 ships.

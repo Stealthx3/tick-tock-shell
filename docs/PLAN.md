@@ -68,24 +68,27 @@ project edits this file.
 
 ## Deferred checks
 
-Decided by the maintainer, 2026-12-23. Two exit checks are deferred, not passed. They no longer hold
-up release 1.5 (gestures and game controllers), and **release 2 does not start until both pass**.
-Their boxes above stay open until then.
+Decided by the maintainer, 2026-12-23. Two exit checks are deferred, not passed. Since 2026-12-31 they
+no longer hold up the start of release 2 work either (see "Order after release 1"). Both are still owed:
+**release 2 does not ship until both pass**. Their boxes above stay open until then.
 
-| Check | Deferred part | Why | Needed before release 2 starts |
+| Check | Deferred part | Why | Needed before release 2 ships |
 |---|---|---|---|
 | 3.5 | The pen row on real hardware | No pen tablet to test with | A pen alone summons, aims, selects, goes back and goes home |
 | 4.5 | The whole check | Daily use on the workstation and the Steam Deck has only just started | The maintainer confirms day-to-day use with no Plasma panel |
 
 Nothing else is deferred: the mouse, touchpad, keyboard and touch screen rows of 3.5, and 5.5 and 7.4,
-are still due before release 1.5 starts.
+are still due.
 
 ## Order after release 1
 
-Decided by the maintainer, 2026-12-23, unless a row says otherwise:
+Decided by the maintainer, 2026-12-23, unless a row says otherwise. **Changed 2026-12-31:** release 2 work
+starts now, and touch gestures for the Steam Deck come first. IceTheme holds nothing up: its receiver is
+added when IceTheme is ready.
 
 1. **Release 1.5:** the gesture vocabulary and game controllers. It comes first because how it turns
-   out will guide the input methods that follow.
+   out will guide the input methods that follow. Its touch gestures are the first piece of work, built and
+   tested on the Steam Deck (2026-12-31).
 2. **The video pie, the Music pie and the on-screen keyboard**, in an order not yet decided:
    - The video pie and the Music pie (`docs/design/r1-development-plan.md`, section 5.10), after release 1.5.
    - Tick-Tock's own on-screen keyboard, because release 2 targets the Steam Deck. Approved 2026-12-19
@@ -95,10 +98,10 @@ Decided by the maintainer, 2026-12-23, unless a row says otherwise:
    - The themes designed so far besides Ember: Petal, Automotive, Zephyr, Frutiger, Field of flowers, AMOLED
      and Skydome. Built-in themes change look and sound only, never layout or behavior.
    - The IceTheme receiver, as one more theme source in `tick-tock-themes` (`docs/theme-format.md` there, "Theme
-     sources"). It depends on IceTheme's own compiled-pack format and Qt receiver, which the maintainer expects
-     to be ready by the time the themes are built.
+     sources"). It depends on IceTheme's own compiled-pack format and Qt receiver, and is added whenever those
+     are ready. No other step waits for it (2026-12-31).
    - The maintainer expects this step to take the longest of the three.
-4. **Release 2:** PC handhelds, once the deferred checks above have passed. Switching to a game mode is
+4. **Release 2:** PC handhelds. It ships once the deferred checks above have passed. Switching to a game mode is
    built during release 2: a session the shell launches, not gamescope running full time (decided 2026-12-18).
    Midway through release 2, work starts on the big-screen (10-foot) layout. Release 2 ships a primitive
    version of it beside the desktop layout.
