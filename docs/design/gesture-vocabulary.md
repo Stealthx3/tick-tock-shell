@@ -1,7 +1,7 @@
 # Tick-Tock gesture vocabulary
 
 **Approved by the maintainer on 30 December 2026, with all six answers below as proposed (drafted 23 December 2026).
-No code follows it until release 1.5 starts.**
+Work on it started on 31 December 2026, with touch gestures on the Steam Deck first.**
 
 This is the first part of release 1.5. It names the gestures every device shares and gives each timing one home.
 Devices still differ in how a gesture is made; the matrix still decides what it does. Nothing here changes which
@@ -91,7 +91,7 @@ The matrix already sets these; this gives them gesture names.
 Open: letting the stick spring back to center must neither choose nor lose the aimed slice before A is pressed. The
 design documents do not say how long the aim lasts; the proposal is until another slice is aimed or the pie closes.
 
-## Next, when release 1.5 starts
+## Next
 
 - The gestures become matrix format 16 or later. The December 4 evaluation says format 10, but the project has since
   reached 15.
