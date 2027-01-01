@@ -13,6 +13,8 @@ tick-tock (0.1.0~20261231) resolute; urgency=medium
     System Settings.
   * Paste from a context pie works in Konsole and other Qt applications,
     also with slow animations or on a busy computer.
+  * With two screens, a finger on the lock screen no longer fades the
+    login out.
   * The package recommends plasma-keyboard.
 
  -- Stealthx3 <6005279+Stealthx3@users.noreply.github.com>  Thu, 31 Dec 2026 12:00:00 +0000

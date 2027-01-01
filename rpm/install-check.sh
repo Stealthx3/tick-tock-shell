@@ -28,6 +28,14 @@ for f in /usr/share/wayland-sessions/tick-tock.desktop /usr/share/tick-tock/supp
         /usr/share/tick-tock/built-with /usr/libexec/tick-tock/boot-splash-name; do
     [ -e "$f" ] || { echo "missing after install: $f" >&2; exit 1; }
 done
+# The keyboard tools, where Fedora keeps such programs: SELinux labels
+# /usr/lib64/libexec as libraries, and the login screen starts the first one.
+for f in greeter-compositor keyboard-present keyboard-watcher; do
+    [ -x "/usr/libexec/tick-tock/$f" ] || { echo "missing after install: /usr/libexec/tick-tock/$f" >&2; exit 1; }
+done
+if [ -e /usr/lib64/libexec ]; then echo "installed into /usr/lib64/libexec:" >&2; find /usr/lib64/libexec >&2; exit 1; fi
+watcher=$(sed -n 's/^TryExec=//p' /etc/xdg/autostart/org.ticktock.KeyboardWatcher.desktop)
+[ -x "$watcher" ] || { echo "the keyboard watcher's autostart entry names a missing program: $watcher" >&2; exit 1; }
 grep -q '^Exec=.*tick-tock-session' /usr/share/wayland-sessions/tick-tock.desktop
 # Each autostart component's restart drop-in, in a folder the package owns.
 for u in app-org.ticktock.Notifications@autostart.service \
